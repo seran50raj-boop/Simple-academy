@@ -27,7 +27,7 @@
   <div class="studio-stats" aria-label="Module details"><span id="module-time"></span><span id="module-count"></span><span id="module-questions"></span></div>
   <nav id="journey" class="route-grid" aria-label="Learning cards along the illustrated route"></nav>
   <div class="map-legend"><span><b>▤</b> Learning</span><span><b>?</b> Question</span><span><b>✓</b> Completed</span></div>
-  <div class="map-actions"><button id="resume" class="nav primary" type="button">Start learning →</button><small id="map-summary" aria-live="polite"></small><a id="next-module" class="nav primary" hidden href="./academy.html">Next module →</a></div>
+  <div class="map-actions"><button id="resume" class="nav primary" type="button">Start the classic course →</button><a id="clearline-launch" class="nav primary" hidden href="./knowles-clearline.html">Explore illustrated Clearline →</a><small id="map-summary" aria-live="polite"></small><a id="next-module" class="nav primary" hidden href="./academy.html">Next module →</a></div>
   <div class="studio-finish" id="complete-note" hidden role="status">Module completed. Revisit any card or continue to the next module.</div>
   <details class="studio-reading"><summary>Further reading and course information</summary><div id="references"></div><p>This is formative education only, not accredited certification or proof of clinical competence. Your progress remains in this browser.</p></details>
  </section>
@@ -59,5 +59,8 @@
 <script src="./studio-data.js?v=6.5.1"></script>
 <script src="./knowles-art.js?v=6.5.1"></script>
 <script src="./studio.js?v=6.5.1"></script>
+<script>
+(function(){var launch=document.getElementById("clearline-launch");if(launch)launch.hidden=new URLSearchParams(location.search).get("module")!=="knowles";})();
+</script>
 </body>
 </html>
