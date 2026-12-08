@@ -44,7 +44,7 @@ footer{padding:25px;text-align:center;font-size:.82rem;color:#69807a;border-top:
   <div class="module-main"><div class="no">MODULE 01 · ADULT LEARNING</div><h2>Foundations of Andragogy</h2><p>Why do adults learn differently? Explore purpose, prior experience and self-direction.</p></div>
   <div class="module-footer"><span class="meta" id="p-andragogy">14 cards · 6 questions</span><span class="open">Explore →</span></div>
  </a>
- <a href="./learn.html?module=knowles" class="module kolb" aria-label="Open Module 2: Knowles's Six Assumptions">
+ <a href="./knowles-clearline.html" class="module kolb" aria-label="Open Module 2: Knowles's Six Assumptions, Clearline edition">
   <div class="art"><svg class="v-animation" viewBox="0 0 360 230" role="img" aria-label="Six colourful assumption cards connected around an adult learning idea">
    <circle cx="181" cy="113" r="84" fill="none" stroke="#cbbef1" stroke-width="4" stroke-dasharray="3 10"/>
    <g class="tile float"><rect x="115" y="8" width="129" height="51" rx="15" fill="#ffcfac"/><text x="179" y="38" font-family="Segoe UI,Arial" font-size="14" font-weight="800" fill="#654432" text-anchor="middle">NEED TO KNOW</text></g>
@@ -57,8 +57,8 @@ footer{padding:25px;text-align:center;font-size:.82rem;color:#69807a;border-top:
    <text x="180" y="112" text-anchor="middle" font-family="Segoe UI,Arial" font-size="12" font-weight="800" fill="#6956bb">KNOWLES</text>
    <text x="180" y="130" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" font-weight="700" fill="#557a71">6 IDEAS</text>
    </svg></div>
-  <div class="module-main"><div class="no">MODULE 02 · ADULT LEARNING</div><h2>Knowles’s Six Assumptions</h2><p>Why learn, who chooses, what experience matters, and how readiness, relevance and motivation shape teaching.</p></div>
-  <div class="module-footer"><span class="meta" id="p-knowles">14 cards · 6 questions</span><span class="open">Explore →</span></div>
+  <div class="module-main"><div class="no">MODULE 02 · CLEARLINE EDITION</div><h2>Knowles’s Six Assumptions</h2><p>Clinical comic stories on Need to Know, Self-Concept and Experience. Three more illustrated assumptions are being developed.</p></div>
+  <div class="module-footer"><span class="meta" id="p-knowles">3 illustrated chapters ready · 6 assumptions</span><span class="open">Start Clearline →</span></div>
  </a>
  <a href="./learn.html?module=kolb" class="module kolb" aria-label="Open Module 2: Kolb's Experiential Learning Cycle">
   <div class="art"><svg class="v-animation" viewBox="0 0 360 230" role="img" aria-label="Four colorful stages in a connected experiential learning cycle">
@@ -91,6 +91,9 @@ footer{padding:25px;text-align:center;font-size:.82rem;color:#69807a;border-top:
  const entries=[["knowles","simple-academy-module-knowles-v1"],["kolb","simple-academy-module-kolb-v1"],["rcdp","simple-academy-module-rcdp-v1"]];
  entries.forEach(function(entry){try{var x=JSON.parse(localStorage.getItem(entry[1])||"null");if(!x)return;var n=document.getElementById("p-"+entry[0]);n.textContent=x.done?"Completed · Review anytime":Math.max(1,Math.min(14,(x.furthest||0)+1))+" of 14 cards unlocked";}catch(_){}});
  try{var x=JSON.parse(localStorage.getItem("simple-academy-andragogy-foundations-v2")||"null");if(x){document.getElementById("p-andragogy").textContent=Math.max(1,Math.min(14,(x.furthest||0)+1))+" of 14 cards unlocked";}}catch(_){}
+ // The Clearline edition has its own non-destructive progress record; classic progress stays intact.
+ try{var v=localStorage.getItem("simple-academy-knowles-clearline-v1")||localStorage.getItem("simple-academy-clearline-lab-v1");
+ if(v){var k=JSON.parse(v);if(Array.isArray(k.done)&&k.done.length===3){var c=k.done.filter(Boolean).length;document.getElementById("p-knowles").textContent=c+" of 3 illustrated chapters done · 6 assumptions";}}}catch(_){}
 })();
 </script>
 </body>
