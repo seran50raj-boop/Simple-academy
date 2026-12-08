@@ -233,7 +233,7 @@ function updatePage(){
 function renderMap(){
  const adapted=module.cards.map(c=>({word:c.word,q:interactive(c)?["Question"]:null}));
  renderCourseMap($("journey"),adapted,furthest,solved,showLesson);
- $("resume").textContent=done?"Review completed module →":furthest?"Continue learning →":"Start learning →";
+ $("resume").textContent=done?"Review completed module →":furthest?"Continue learning →":(module.id==="knowles"?"Start classic 14-card course →":"Start learning →");
  $("map-summary").textContent=done?"All "+module.cards.length+" cards completed":(furthest+1)+" of "+module.cards.length+" cards unlocked";
  $("complete-note").hidden=!done;
  if(done){
