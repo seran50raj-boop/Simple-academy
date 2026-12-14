@@ -325,6 +325,21 @@ async function league() {
   $("[data-back]").onclick = () => home(); $("[data-home]").onclick = () => home();
 }
 
+/* ---------- appearance: auto (follow the phone), light or dark ---------- */
+const THEMES = { auto: "Auto", light: "Light", dark: "Dark" };
+const themePick = () => { try { return localStorage.getItem("sa-theme") || "auto"; } catch (_) { return "auto"; } };
+function applyTheme() {
+  const p = themePick(), dark = p === "dark" || (p === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.classList.toggle("dark", dark);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0e0f12" : "#f6f6f7");
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
+function cycleTheme() {
+  const order = ["auto", "light", "dark"], next = order[(order.indexOf(themePick()) + 1) % 3];
+  try { localStorage.setItem("sa-theme", next); } catch (_) {}
+  applyTheme(); return next;
+}
+
 /* ---------- extras on the home screen ---------- */
 function homeExtras() {
   const d = store.daily, today = dayStr(), left = daysToEvent();
@@ -683,6 +698,7 @@ function home() {
     <div class="spacer"></div>
     ${syncLine()}
     <button class="center-link" data-out>Not ${esc(p?.name || "you")}? <u>Sign out</u></button>
+    <button class="theme-btn" data-theme>Appearance: ${THEMES[themePick()]}</button>
     <p class="footer-note credits">Sounds: real recordings from SPRSound (SJTU, CC BY 4.0) and ESC-50 / Freesound (CC0). <a href="audio/CREDITS.md" target="_blank" rel="noopener">Credits</a></p>
     ${guide(null)}`);
   $$("[data-lesson]").forEach(b => b.onclick = () => lesson(b.dataset.lesson));
@@ -691,6 +707,7 @@ function home() {
   $("[data-sheet]").onclick = () => cheatSheet();
   $("[data-daily]").onclick = () => partOneDone() ? daily() : pop("Finish the six lessons first");
   $("[data-league]").onclick = () => league();
+  $("[data-theme]").onclick = e => { e.currentTarget.textContent = "Appearance: " + THEMES[cycleTheme()]; };
   $$("[data-pcase]").forEach(b => b.onclick = () => partOneDone() ? caseIntro(PRACTICE.find(pc => pc.id === b.dataset.pcase)) : pop("Finish the six lessons first"));
   checkBadges();
   const gm = $(".gmap"), here = $(".gstop.next") || $(".gstop.done:last-of-type");

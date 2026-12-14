@@ -649,3 +649,43 @@ button.gstop:hover .medal{transform:translateY(-3px) scale(1.04)}
 .pt-st{font-size:12.5px;color:var(--red);margin-top:2px}
 .pt-card.locked{opacity:.55}
 .badges ul{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))!important}
+
+/* ---------- dark mode (follows the phone, or the student's choice) ---------- */
+html.dark{color-scheme:dark;--ink:#eceef2;--muted:#b6bbc4;--soft:#8d939e;--line:#2a2d33;--line2:#363a42;--bg:#17181c;--green:#4cc38a;--green-bg:#12301f;--red:#ff6b57;--red-d:#ff8d7c;--red-bg:#3a1d18}
+html.dark,html.dark body{background:#0e0f12}
+@media (min-width:600px){html.dark .app{box-shadow:0 20px 60px rgba(0,0,0,.45)}}
+html.dark .icon-btn:hover,html.dark .pill,html.dark .mode.learn{background:#24262c}
+html.dark .opt,html.dark .btn.ghost,html.dark .case-card,html.dark .field input,html.dark .field select,html.dark .field textarea,html.dark .lk-b,html.dark .chip,
+html.dark .cs-card,html.dark .ex-tile,html.dark .badges li.on,html.dark .g,html.dark .node,html.dark .medal,html.dark .medal .lt,html.dark .pt.shut,html.dark .pt.shut .pt-n,html.dark .pt.ghost,html.dark .pt.ghost .pt-n{background:#1f2126}
+html.dark .gstop.todo .medal,html.dark .gstop.todo .medal .lt{background:#1b1c21}
+html.dark .guide{background:rgba(23,24,28,.94)}
+html.dark .cmap-h{background:#1d1f24}
+html.dark .cmap-ring{background:radial-gradient(closest-side,#1d1f24 78%,transparent 80% 100%),conic-gradient(var(--ink) calc(var(--p)*1%),var(--line2) 0)}
+html.dark .btn,html.dark .row.done .badge,html.dark .stop.done .node,html.dark .here,html.dark .gstop.done .medal,html.dark .lk-b[aria-pressed=true],html.dark .xp-pop.resume{color:#121317}
+html.dark .gstop.done .medal .lt{border-color:#121317}
+html.dark .badges li{background:#1b1c21;color:#6f7580}
+html.dark .badges li .md{background:#272a30}
+html.dark .ex-tile .ex-ic{background:#2a2238;color:#b99bf0}
+html.dark .ex-tile:nth-child(2) .ex-ic{background:#3a261d;color:#ff9c72}
+html.dark .ex-tile:nth-child(3) .ex-ic{background:#183330;color:#5fd0c4}
+html.dark .pt-card{background:linear-gradient(160deg,#1f2126,#2a1f1d)}
+html.dark .league li.me{background:#231d31;border-color:#9b74e6}
+html.dark .lg-bar,html.dark .badges li .md{background:#272a30}
+html.dark .do-slots li.in{background:#12301f}
+html.dark .snd-tag{background:#eceef2;color:#121317}
+html.dark .snd-wrap.quiet .snd{background:#eceef2}
+html.dark .snd-wrap.quiet .snd svg path{fill:#121317;stroke:#121317}
+html.dark .snd-wrap.quiet .snd::before,html.dark .snd-wrap.quiet .snd::after{border-color:#eceef2}
+/* pictures keep their light paper so the line drawings stay clear */
+html.dark .scene,html.dark .bedside,html.dark .do-tap svg,html.dark .do-dial svg,html.dark .cnt-vis svg{border-radius:18px}
+html.dark .do-dial svg,html.dark .cnt-vis svg{background:#f3f4f7}
+html.dark .cert-wrap{padding:4px}
+.theme-btn{border:0;background:none;font:inherit;font-size:13px;color:var(--soft);text-decoration:underline;cursor:pointer;justify-self:center}
+html.dark .reg.p1{fill:#1d1f25}
+html.dark .reg.p2{fill:#2a1b19}
+html.dark .reg.p3{fill:#152620}
+html.dark .road-bed{stroke:#2c2f36}
+html.dark .road-dash{stroke:#17181c}
+html.dark .pt{--t:color-mix(in srgb,var(--pc) 18%,#17181c);--b:color-mix(in srgb,var(--pc) 55%,#17181c)}
+html.dark .chain .link path{stroke:currentColor}
+html.dark .pin{color:#121317}
