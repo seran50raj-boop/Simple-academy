@@ -16,7 +16,7 @@ const ICON = {
 };
 const badgeFor = l => l.letter || "→";
 /* one colour per teaching point on a card (red is kept for alarms and assessment) */
-const POINT = ["#2563c9", "#c26a0a", "#7b4bd1", "#c2367a", "#0e7c86"];
+const POINT = ["#c26a0a", "#7b4bd1", "#c2367a", "#0e7c86", "#6b7a1f"];
 const pc = k => POINT[k % POINT.length];
 const SPK = on => on
   ? `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#16171a"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="#16171a" stroke-width="1.8" stroke-linecap="round"/></svg>`
@@ -36,12 +36,36 @@ const KINDS = [
   { k: "practice", t: "Practice", s: "Try · no marks" },
   { k: "assess", t: "Assess", s: "Scored · 3 hearts" },
 ];
-function guide(now) {
+/* one shape per kind of card: Teach a dot, Practice a rhombus, Assess an asterisk */
+const SHAPE = {
+  teach: `<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5"/></svg>`,
+  practice: `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.3 12.7 7 7 12.7 1.3 7z"/></svg>`,
+  assess: `<svg viewBox="0 0 14 14" aria-hidden="true"><path class="ast" d="M7 1.4v11.2M2.15 4.2l9.7 5.6M2.15 9.8l9.7-5.6"/></svg>`,
+};
+const NAME = { teach: "Teach", practice: "Practice", assess: "Assess" };
+/* track: { kinds:[...], done:[bool...], i: current index or -1 } — one mark per card */
+function marks(track) {
+  if (!track) return "";
+  const n = track.kinds.length, done = track.done.filter(Boolean).length;
+  const at = track.i >= 0 ? `Card ${track.i + 1} of ${n}` : `${n} cards`;
+  return `<div class="g-track" role="img" aria-label="${at}, ${done} done">
+    ${track.kinds.map((k, j) => `<span class="mk ${k} ${track.done[j] ? "done" : ""} ${j === track.i ? "now" : ""}" title="${NAME[k]}">${SHAPE[k]}</span>`).join("")}
+    <span class="g-count">${track.i >= 0 ? `${track.i + 1}<small>/${n}</small>` : `${done}<small>/${n}</small>`}</span>
+  </div>`;
+}
+function guide(now, track) {
   const lab = now ? "This card is" : "How the course works";
-  return `<nav class="guide ${now ? "" : "legend"}" aria-label="${lab}"><div class="guide-in">
+  return `<nav class="guide ${now ? "" : "legend"}" aria-label="${lab}">${marks(track)}<div class="guide-in">
     <span class="g-lab">${lab}</span>
-    ${KINDS.map(x => `<div class="g ${x.k} ${x.k === now ? "on" : ""}" ${x.k === now ? 'aria-current="step"' : ""}><b><i></i>${x.t}</b><span>${x.s}</span></div>`).join("")}
+    ${KINDS.map(x => `<div class="g ${x.k} ${x.k === now ? "on" : ""}" ${x.k === now ? 'aria-current="step"' : ""}><b>${SHAPE[x.k]}${x.t}</b><span>${x.s}</span></div>`).join("")}
   </div></nav>`;
+}
+const kindOf = c => c.type === "check" ? "practice" : "teach";
+function lessonTrack(l, i, curDone) {
+  return { kinds: l.cards.map(kindOf), i, done: l.cards.map((_, k) => k < i || (k === i && curDone)) };
+}
+function caseTrack(i, doneFn) {
+  return { kinds: CASE.steps.map(() => "assess"), i, done: CASE.steps.map((_, k) => doneFn(k)) };
 }
 let vitalsTimer = null, counterRaf = 0;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -283,7 +307,8 @@ function card() {
       <div class="spacer"></div>
       <button class="btn" data-next ${solved ? "" : "disabled"}>Continue</button>`;
   }
-  show(head + body + guide(c.type === "check" ? "practice" : "teach"), null, !L.stay);
+  const curDone = c.type === "check" ? (L.picked[i] || []).some(k => c.options[k].ok) : c.type === "idea" ? L.seen.size >= c.tabs.items.length : false;
+  show(head + body + guide(kindOf(c), lessonTrack(l, i, curDone)), null, !L.stay);
   L.stay = false;
   $("[data-back]").onclick = () => leaveLesson();
   if (c.type === "idea") { const key = `${l.id}:${L.tab}`; sound.scene(key); wireSound(() => sound.scene(key)); } else { sound.stopScene(); wireSound(); }
@@ -330,7 +355,7 @@ function lessonDone() {
     ${L.returnTo ? `<button class="btn" data-ret>Back to Mr Rao</button>`
       : nextL ? `<button class="btn" data-next>Next: ${esc(nextL.title)}</button><button class="btn ghost" data-home>Back to the course</button>`
       : `<button class="btn red" data-case>Meet the patient: ${esc(CASE.title)}</button><button class="btn ghost" data-home>Back to the course</button>`}
-    ${guide(null)}`);
+    ${guide(null, lessonTrack(l, -1, false) && { ...lessonTrack(l, -1, false), done: l.cards.map(() => true) })}`);
   const ret = L.returnTo;
   $("[data-ret]") && ($("[data-ret]").onclick = () => ret());
   $("[data-next]") && ($("[data-next]").onclick = () => lesson(nextL.id));
@@ -351,7 +376,7 @@ function caseIntro() {
     <p class="note">Stuck? Each step has a link back to the guideline. Your score counts the answers you get right first time.</p>
     <div class="spacer"></div>
     <button class="btn red" data-go>Go to the bedside</button>
-    ${guide("assess")}`);
+    ${guide("assess", caseTrack(-1, () => false))}`);
   $("[data-back]").onclick = () => home();
   wireSound();
   $("[data-go]").onclick = () => { C = { step: 0, hearts: CASE.hearts, picked: {}, order: {}, start: Date.now(), justLost: false }; step(); };
@@ -424,7 +449,7 @@ function step() {
     ${solved ? `<button class="btn" data-next>${C.step + 1 < n ? "Next" : "See how he is doing"}</button>` : ""}
     ${lessonRef ? `<button class="center-link" data-review>Unsure? Review <u>Guidelines · ${esc(lessonRef.short)}</u></button>` : ""}
     </div></div>
-    ${guide("assess")}`, null, !stay);
+    ${guide("assess", caseTrack(C.step, k => k < C.step || (k === C.step && solved)))}`, null, !stay);
   C.justLost = false;
   liveVitals(s.vitals);
   const startMon = () => { if (s.vitals) sound.startMonitor(s.vitals.HR[0], s.vitals.SpO2[0], Object.values(s.vitals).some(x => x[1])); };
@@ -475,7 +500,7 @@ function caseEnd(survived) {
     ${syncLine()}
     <button class="btn red" data-again>Try the case again</button>
     <button class="btn ghost" data-home>Back to the course</button></div></div>
-    ${guide("assess")}`);
+    ${guide("assess", caseTrack(-1, k => !!(C.picked[k] && C.picked[k].some(j => CASE.steps[k].options[j].ok))))}`);
   if (survived) { sound.win(); setTimeout(() => sound.startMonitor(CASE.outro.vitals.HR[0], CASE.outro.vitals.SpO2[0], false), 900); }
   $("[data-again]").onclick = () => caseIntro();
   $("[data-home]").onclick = () => home();
