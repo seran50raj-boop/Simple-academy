@@ -228,6 +228,59 @@ function profileScreen(err = "") {
 }
 
 /* ================= home ================= */
+/* ---------- the course map: a winding path, one illustrated stop per section ---------- */
+const STOP_ART = {
+  approach: `<path d="M24 7L42 39H6Z"/><path d="M24 19V28M24 33V34"/>`,
+  airway: `<path d="M17 41V35H12C10 35 9 33 9 31V27L6 25L10 19C10 11 16 6 24 6C33 6 40 13 40 22C40 28 37 32 34 35V41"/><path d="M29 19C33 24 34 30 34 41" stroke-dasharray="3 3"/>`,
+  breathing: `<path d="M24 5V19M24 19L19 24M24 19L29 24"/><path d="M19 13C13 13 7 22 7 32C7 38 10 42 15 42C19 42 21 39 21 35V16C21 14 20 13 19 13Z"/><path d="M29 13C35 13 41 22 41 32C41 38 38 42 33 42C29 42 27 39 27 35V16C27 14 28 13 29 13Z"/>`,
+  circulation: `<path d="M24 40C14 33 6 27 6 18C6 12 10 8 15 8C19 8 22 10 24 13C26 10 29 8 33 8C38 8 42 12 42 18C42 27 34 33 24 40Z"/><path d="M10 23H18L21 17L25 29L28 23H38"/>`,
+  disability: `<path d="M19 9C14 9 11 13 11 16C7 17 6 21 7 24C5 26 5 31 9 33C9 37 13 40 17 39C19 41 22 41 24 39V11C23 10 21 9 19 9Z"/><path d="M29 9C34 9 37 13 37 16C41 17 42 21 41 24C43 26 43 31 39 33C39 37 35 40 31 39C29 41 26 41 24 39V11C25 10 27 9 29 9Z"/><path d="M15 20C17 21 18 23 17 26M33 20C31 21 30 23 31 26"/>`,
+  exposure: `<circle cx="20" cy="20" r="12"/><path d="M29 29L41 41"/><path d="M15 20H25M20 15V25"/>`,
+  case: `<path d="M5 34V18M5 30H43V38M43 30V26C43 23 41 22 38 22H22V30"/><circle cx="14" cy="24" r="4"/><path d="M5 38V40M43 38V40"/>`,
+  finish: `<path d="M12 42V6"/><path d="M12 8C18 5 22 11 28 8C32 6 35 7 38 8V24C35 23 32 22 28 24C22 27 18 21 12 24"/>`,
+};
+function gameMap({ lessonDone, cardsIn, nextIdx, caseNext, caseFilled, best, nCase }) {
+  const markRow = (kinds, filled) => kinds.map((k, j) => `<span class="mk ${k} ${j < filled ? "done" : ""}">${SHAPE[k]}</span>`).join("");
+  const passed = !!(best && best.survived);
+  const stops = LESSONS.map((l, i) => {
+    const got = cardsIn(l, i), done = lessonDone[i], next = i === nextIdx;
+    return { id: l.id, attr: `data-lesson="${l.id}"`, badge: l.letter || "", title: l.title, sub: done ? "Done" : got ? `${got} of ${l.cards.length} cards` : `${l.cards.length} cards`,
+      state: done ? "done" : next ? "next" : "todo", part: !done && got > 0, marks: markRow(l.cards.map(kindOf), got), region: 1 };
+  });
+  stops.push({ id: "case", attr: "data-case", badge: "", title: CASE.title, sub: best ? `Best ${best.score}/${nCase}` : `${nCase} decisions · 3 ♥`,
+    state: passed ? "done" : caseNext ? "next" : "todo", part: !passed && caseFilled > 0, marks: markRow(CASE.steps.map(() => "assess"), caseFilled), region: 2 });
+  stops.push({ id: "finish", attr: "", badge: "", title: "SimWar 2026", sub: passed ? "Ready for OSMECON" : "The finish", state: passed ? "done" : "todo", marks: "", region: 3 });
+  const n = stops.length, GAP = innerWidth >= 1100 ? 136 : 168, W = 96 + GAP * (n - 1) + 96, H = 330;
+  const P = stops.map((_, i) => [96 + i * GAP, i % 2 ? 214 : 112]);
+  let d = `M${P[0][0]} ${P[0][1]}`;
+  for (let i = 1; i < n; i++) { const [x0, y0] = P[i - 1], [x1, y1] = P[i]; d += `C${x0 + GAP * .55} ${y0} ${x1 - GAP * .55} ${y1} ${x1} ${y1}`; }
+  const reached = Math.max(0, stops.findIndex(s => s.state !== "done")), upto = reached < 0 ? n - 1 : reached;
+  const frac = Math.min(100, (upto / (n - 1)) * 100);
+  const reg = (i0, i1, cls, label) => { const x0 = P[i0][0] - 80, x1 = P[i1][0] + 80; return `<rect class="reg ${cls}" x="${x0}" y="18" width="${x1 - x0}" height="${H - 30}" rx="34"/><text class="reg-t ${cls}" x="${x0 + 22}" y="44">${label}</text>`; };
+  return `<div class="gmap" tabindex="0" aria-label="Course map. Scroll sideways to see every stop.">
+    <div class="gworld" style="width:${W}px;height:${H}px">
+      <svg class="groad" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
+        ${reg(0, LESSONS.length - 1, "p1", "PART 1 · GUIDELINES  ·  ● Teach  ◆ Practice")}
+        ${reg(LESSONS.length, LESSONS.length, "p2", "PART 2 · PATIENT")}
+        ${reg(n - 1, n - 1, "p3", "SIMWAR")}
+        <g class="hills">${P.map(([x, y], i) => `<path d="M${x - 70} ${y + (i % 2 ? -54 : 70)}q18-14 36 0t36 0" /><circle cx="${x + (i % 2 ? 58 : -60)}" cy="${y + (i % 2 ? 46 : -44)}" r="3"/>`).join("")}</g>
+        <path class="road-bed" d="${d}"/>
+        <path class="road-dash" d="${d}"/>
+        <path class="road-done" d="${d}" pathLength="100" style="stroke-dasharray:${frac} 100"/>
+        <circle class="walker" r="5"><animateMotion dur="2.6s" repeatCount="indefinite" keyPoints="0;${(frac / 100).toFixed(3)}" keyTimes="0;1" calcMode="linear" path="${d}"/></circle>
+      </svg>
+      ${stops.map((st, i) => {
+        const [x, y] = P[i], tag = st.attr ? "button" : "div";
+        return `<${tag} class="gstop ${st.state} ${st.part ? "part" : ""} s-${st.id}" style="left:${x}px;top:${y}px" ${st.attr} aria-label="${esc(st.title)}: ${esc(st.sub)}">
+          ${st.state === "next" ? `<span class="pin">${st.part ? "Continue" : "You are here"}</span>` : ""}
+          <span class="medal"><svg viewBox="0 0 48 48" aria-hidden="true">${STOP_ART[st.id]}</svg>${st.badge ? `<i class="lt">${esc(st.badge)}</i>` : ""}${st.state === "done" ? `<i class="tick">✓</i>` : ""}</span>
+          <span class="gl"><b>${esc(st.title)}</b><small>${esc(st.sub)}</small>${st.marks ? `<span class="st-marks">${st.marks}</span>` : ""}</span>
+        </${tag}>`;
+      }).join("")}
+    </div>
+  </div>
+  <p class="gmap-hint">Swipe the map sideways · tap a stop to open it</p>`;
+}
 function home() {
   const p = auth.profile;
   const best = store.caseBest;
@@ -275,14 +328,7 @@ function home() {
           <p class="cmap-big">${stopsDone}<small> of ${stops} stops</small></p></div>
         <div class="cmap-ring" style="--p:${Math.round(cardsDone / cardsAll * 100)}" role="img" aria-label="${cardsDone} of ${cardsAll} cards done"><b>${cardsDone}</b><small>/${cardsAll} cards</small></div>
       </div>
-      <ol class="route">
-        <li class="leg"><span class="leg-t">Part 1 · Guidelines</span><span class="leg-k"><i class="mk teach done">${SHAPE.teach}</i>Teach <i class="mk practice done">${SHAPE.practice}</i>Practice · no marks</span></li>
-        ${LESSONS.map(stop).join("")}
-        <li class="leg red"><span class="leg-t">Part 2 · The patient</span><span class="leg-k"><i class="mk assess done">${SHAPE.assess}</i>Assess · scored</span></li>
-        ${caseStop}
-        <li class="stop finish ${best && best.survived ? "done" : ""}"><div><span class="node" aria-hidden="true">⚑</span>
-          <span class="st"><b>SimWar 2026</b><span class="st-sub">${best && best.survived ? "Pre-course complete. See you at OSMECON." : "Finish every stop before the day"}</span></span></div></li>
-      </ol>
+      ${gameMap({ lessonDone, cardsIn, nextIdx, caseNext, caseFilled, best, nCase })}
     </section>
     <div class="spacer"></div>
     ${syncLine()}
@@ -291,6 +337,8 @@ function home() {
     ${guide(null)}`);
   $$("[data-lesson]").forEach(b => b.onclick = () => lesson(b.dataset.lesson));
   $("[data-case]").onclick = () => caseIntro();
+  const gm = $(".gmap"), here = $(".gstop.next") || $(".gstop.done:last-of-type");
+  if (gm && here) gm.scrollLeft = Math.max(0, here.offsetLeft - gm.clientWidth / 2);
   $("[data-out]").onclick = async () => { await auth.signOut(); pendingEmail = ""; signIn(); };
   wireSync();
 }
