@@ -49,6 +49,16 @@ function redrawSound() {
   w.outerHTML = soundBtn(has); wireSound(soundRestart);
 }
 sound.onChange(() => { const w = root.querySelector("[data-snd-wrap]"); if (w && w.classList.contains("quiet") !== (w.classList.contains("has") && !(sound.on && sound.live))) redrawSound(); });
+/* XP falls with each try: first try 10, second 5, later 2 (case steps 15, 7, 3) */
+const QXP = [10, 5, 2], SXP = [15, 7, 3];
+const triesXp = (table, tries) => tries ? table[Math.min(tries, table.length) - 1] : 0;
+/* tries it took to get a lesson question right (0 = not right yet) */
+function qTries(k) {
+  const c = L.l.cards[k], p = L.picked[k];
+  if (p) { const at = p.findIndex(o => c.options[o].ok); return at < 0 ? 0 : at + 1; }
+  const pr = L.prior?.[k]; return pr ? (pr.ok ? 1 : 2) : 0;
+}
+const lessonQXp = () => L.l.cards.reduce((t, c, k) => t + (c.type === "check" ? triesXp(QXP, qTries(k)) : 0), 0);
 /* Show answer options in a random order (kept fixed while the question is on screen). */
 function shuffled(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -508,7 +518,7 @@ function card() {
   const { l, i } = L, c = l.cards[i];
   const pct = (i / l.cards.length) * 100;
   const checksBefore = l.cards.slice(0, i).filter(x => x.type === "check").length;
-  const xp = Object.values(L.results).filter(Boolean).length * 10;
+  const xp = lessonQXp();
   const head = `<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button>
       <div class="track" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Lesson progress"><i style="width:${pct}%"></i></div>
       <span class="xp">+${xp} XP</span>${soundBtn(c.type === "idea" && sound.has(`${l.id}:${L.tab}`))}</div>
@@ -546,7 +556,7 @@ function card() {
         const cls = picked.includes(k) ? (o.ok ? "right" : "wrong") : solved ? "dim" : "";
         return `<button class="opt ${cls}" data-opt="${k}" ${picked.includes(k) || solved ? "disabled" : ""}>${esc(o.t)}</button>`;
       }).join("")}</div>
-      ${last ? `<div class="feedback ${last.ok ? "ok" : "no"}" role="status"><b>${last.ok ? (picked.length === 1 ? "Correct. +10 XP" : "Correct.") : "Not quite. Try again."}</b><p>${esc(last.why)}</p></div>` : ""}
+      ${last ? `<div class="feedback ${last.ok ? "ok" : "no"}" role="status"><b>${last.ok ? `Correct. +${triesXp(QXP, picked.length)} XP${picked.length > 1 ? ` <small>(try ${picked.length})</small>` : ""}` : `Not quite. Try again${picked.length < 2 ? " for +5 XP" : ""}.`}</b><p>${esc(last.why)}</p></div>` : ""}
       <div class="spacer"></div>
       <button class="btn" data-next ${solved ? "" : "disabled"}>Continue</button>`;
   }
@@ -580,7 +590,7 @@ function card() {
     (L.picked[i] = L.picked[i] || []).push(k);
     if (L.picked[i].length === 1) L.results[i] = !!c.options[k].ok;
     L.stay = true; card();
-    if (c.options[k].ok) { sound.right(); if (L.picked[i].length === 1) { pop("+10 XP"); sound.xp(); } } else { sound.wrong(); shake(".opts"); }
+    if (c.options[k].ok) { sound.right(); pop(`+${triesXp(QXP, L.picked[i].length)} XP`); sound.xp(); } else { sound.wrong(); shake(".opts"); }
     $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
 }
@@ -592,8 +602,8 @@ function lessonDone() {
   const { l } = L;
   const checks = l.cards.map((c, k) => c.type === "check" ? k : -1).filter(k => k >= 0);
   const score = checks.filter(k => L.results[k]).length;
-  const first = !store.lesson(l.id);
-  const xp = score * 10 + (first ? 20 : 0);
+  const total = lessonQXp() + 20;   // questions, plus 20 for finishing the lesson
+  const { gain: xp, prev } = store.award("lesson:" + l.id, total);
   const answers = checks.map(k => ({ q: l.cards[k].q, first: L.picked[k] ? l.cards[k].options[L.picked[k][0]].t : L.prior?.[k]?.first ?? null, ok: !!L.results[k] }));
   store.finishLesson(l.id, { score, max: checks.length, xp, at: new Date().toISOString() },
     { score, max_score: checks.length, seconds: Math.round((Date.now() - L.start) / 1000), answers });
@@ -604,6 +614,7 @@ function lessonDone() {
     <h1>${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</h1>
     <div class="score"><b>${score}/${checks.length}</b><span>right first time</span></div>
     <div class="stat-grid"><div class="stat"><span>XP earned</span><b>+${xp}</b></div><div class="stat"><span>Total XP</span><b>${store.xp}</b></div></div>
+    ${prev ? `<p class="note">${xp ? `New best for this lesson: ${total} XP.` : `Replays only add XP when you beat your best (${prev} XP).`}</p>` : ""}
     <div class="spacer"></div>
     ${syncLine()}
     ${L.returnTo ? `<button class="btn" data-ret>Back to Arjun</button>`
@@ -719,7 +730,7 @@ function step() {
     if (C.hearts <= 0) sound.lose();
     if (C.hearts <= 0) return caseEnd(false);
     C.stay = true; step();
-    if (s.options[k].ok) { store.saveCaseStep(C.step + 1); pop("Good call"); sound.right(); } else { sound.heartLost(); shake(".opts"); pop("♥", "heart-break"); root.querySelector(".screen")?.classList.add("flash-red"); }
+    if (s.options[k].ok) { store.saveCaseStep(C.step + 1); pop(`Good call · +${triesXp(SXP, C.picked[C.step].length)} XP`); sound.right(); } else { sound.heartLost(); shake(".opts"); pop("♥", "heart-break"); root.querySelector(".screen")?.classList.add("flash-red"); }
     $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
 }
@@ -729,7 +740,9 @@ function caseEnd(survived) {
   const score = CASE.steps.filter((_, k) => firstOk(k)).length;
   const hearts = Math.max(0, C.hearts);
   const seconds = Math.round((Date.now() - C.start) / 1000);
-  const xp = survived ? score * 15 + hearts * 10 : score * 5;
+  const stepXp = CASE.steps.reduce((t, s, k) => { const p = C.picked[k]; if (!p) return t; const at = p.findIndex(o => s.options[o].ok); return t + (at < 0 ? 0 : triesXp(SXP, at + 1)); }, 0);
+  const total = survived ? stepXp + hearts * 10 : Math.round(stepXp / 2);
+  const { gain: xp, prev } = store.award("case", total);
   const answers = CASE.steps.map((s, k) => {
     const p = C.picked[k];
     return { step: k + 1, letter: s.letter, q: s.q, first: p ? s.options[p[0]].t : null, ok: firstOk(k), tries: p ? p.length : 0 };
@@ -749,6 +762,7 @@ function caseEnd(survived) {
       <div class="stat"><span>XP earned</span><b>+${xp}</b></div>
       <div class="stat"><span>Total XP</span><b>${store.xp}</b></div>
     </div>
+    ${prev ? `<p class="note">${xp ? `New best for the case: ${total} XP.` : `Replays only add XP when you beat your best (${prev} XP).`}</p>` : `<p class="note">Right first time +15 · second try +7 · later +3 · +10 for each heart left.</p>`}
     <h2>Your decisions</h2>
     <ul class="answers">${answers.map(a => `<li><span class="mk ${a.ok ? "y" : "n"}" aria-label="${a.ok ? "Right first time" : "Not first time"}">${a.ok ? "✓" : "✕"}</span><div>${esc(a.letter)}: ${esc(a.q)}<small>${a.first ? "You chose: " + esc(a.first) : "Not reached"}</small></div></li>`).join("")}</ul>
     ${syncLine()}

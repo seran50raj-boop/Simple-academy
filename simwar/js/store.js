@@ -12,7 +12,7 @@ export const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {
   auth: { persistSession: true, autoRefreshToken: true, storageKey: "sa-ps2-auth" },
 });
 
-const blank = () => ({ v: 3, lessons: {}, cards: {}, caseSteps: 0, caseBest: null, caseRuns: 0, xp: 0, queue: [], updated: 0 });
+const blank = () => ({ v: 3, lessons: {}, cards: {}, bestXp: {}, caseSteps: 0, caseBest: null, caseRuns: 0, xp: 0, queue: [], updated: 0 });
 const keyFor = uid => `sa-ps2-progress-${uid}`;
 
 let user = null;      // supabase auth user
@@ -46,6 +46,8 @@ function merge(local, remote) {
     out.cards[id] = !a ? b : !b ? a : (b.n > a.n ? { n: b.n, r: { ...a.r, ...b.r } } : { n: a.n, r: { ...b.r, ...a.r } });
   });
   out.caseSteps = Math.max(local.caseSteps || 0, remote.caseSteps || 0);
+  out.bestXp = { ...(remote.bestXp || {}) };
+  Object.entries(local.bestXp || {}).forEach(([k, v]) => { out.bestXp[k] = Math.max(v, out.bestXp[k] || 0); });
   out.caseRuns = Math.max(local.caseRuns || 0, remote.caseRuns || 0);
   out.xp = Math.max(local.xp || 0, remote.xp || 0);
   out.queue = local.queue || [];
@@ -141,6 +143,14 @@ export const store = {
   get sync() { return syncState; },
   get pending() { return data.queue.length; },
   get xp() { return data.xp; },
+  /* XP for a lesson or the case counts once: a replay only adds what beats your best */
+  bestXp(key) { return (data.bestXp || {})[key] || 0; },
+  award(key, total) {
+    data.bestXp = data.bestXp || {};
+    const prev = data.bestXp[key] || 0, gain = Math.max(0, total - prev);
+    data.bestXp[key] = Math.max(prev, total);
+    return { gain, prev };
+  },
   lesson(id) { return data.lessons[id] || null; },
   get caseBest() { return data.caseBest; },
   get caseRuns() { return data.caseRuns; },
