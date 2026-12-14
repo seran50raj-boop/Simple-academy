@@ -21,11 +21,34 @@ const pc = k => POINT[k % POINT.length];
 const SPK = on => on
   ? `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#16171a"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="#16171a" stroke-width="1.8" stroke-linecap="round"/></svg>`
   : `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#9aa1ab"/><path d="M16 9l5 6M21 9l-5 6" stroke="#9aa1ab" stroke-width="1.8" stroke-linecap="round"/></svg>`;
-const soundBtn = () => `<button class="icon-btn snd" data-sound aria-pressed="${sound.on}" aria-label="${sound.on ? "Mute sounds" : "Turn sounds on"}">${SPK(sound.on)}</button>`;
+/* speaker: pulses with a "Tap for sound" tag while this card has sound the student cannot hear yet; slider for volume */
+const soundBtn = (has = true) => {
+  const quiet = has && (!sound.on || !sound.live);
+  return `<span class="snd-wrap ${has ? "has" : ""} ${quiet ? "quiet" : ""}" data-snd-wrap>
+    ${quiet ? `<span class="snd-tag" aria-hidden="true">${sound.on ? "Tap for sound" : "Turn sound on"}</span>` : ""}
+    ${sound.on && has ? `<input class="snd-vol" type="range" min="0" max="100" step="1" value="${Math.round(sound.volume * 100)}" aria-label="Volume" style="--v:${Math.round(sound.volume * 100)}%">` : ""}
+    <button class="icon-btn snd" data-sound aria-pressed="${sound.on}" aria-label="${sound.on ? "Mute sounds" : "Turn sounds on"}">${SPK(sound.on)}</button></span>`;
+};
+let soundRestart = null;
 function wireSound(restart) {
-  const b = root.querySelector("[data-sound]"); if (!b) return;
-  b.onclick = () => { const on = sound.toggle(); b.outerHTML = soundBtn(); wireSound(restart); if (on && restart) restart(); };
+  soundRestart = restart || null;
+  const w = root.querySelector("[data-snd-wrap]"); if (!w) return;
+  const has = w.classList.contains("has");
+  const b = w.querySelector("[data-sound]");
+  b.onclick = () => {
+    if (sound.on && !sound.live) { sound.unlock(); setTimeout(redrawSound, 120); if (restart) restart(); return; }  // first tap just wakes the sound up
+    const on = sound.toggle(); redrawSound(); if (on && restart) restart();
+  };
+  const r = w.querySelector(".snd-vol");
+  if (r) r.oninput = () => { sound.setVolume(r.value / 100); r.style.setProperty("--v", r.value + "%"); if (!sound.live) sound.unlock(); };
+  w.dataset.has = has ? "1" : "";
 }
+function redrawSound() {
+  const w = root.querySelector("[data-snd-wrap]"); if (!w) return;
+  const has = w.classList.contains("has");
+  w.outerHTML = soundBtn(has); wireSound(soundRestart);
+}
+sound.onChange(() => { const w = root.querySelector("[data-snd-wrap]"); if (w && w.classList.contains("quiet") !== (w.classList.contains("has") && !(sound.on && sound.live))) redrawSound(); });
 /* Show answer options in a random order (kept fixed while the question is on screen). */
 function shuffled(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -244,7 +267,7 @@ const LIKERT = [
   ["clear", "The guidelines were clear and easy to follow"],
   ["visuals", "The pictures and animations helped me understand"],
   ["sounds", "The real breath sounds helped me recognise problems"],
-  ["case", "Mr Rao's case felt realistic"],
+  ["case", "Arjun's trauma case felt realistic"],
   ["confident", "I feel more confident doing a primary survey"],
 ];
 function survey() {
@@ -280,7 +303,7 @@ function survey() {
     ans.liked = $("#liked").value.trim(); ans.improve = $("#improve").value.trim();
     const btn = $("#sv .btn"); btn.disabled = true; btn.textContent = "Sending…";
     try { await store.saveSurvey(ans); await store.certificate(); certificate(); }
-    catch (ex) { btn.disabled = false; btn.textContent = "Submit and get my certificate"; $("#err").textContent = /not completed/.test(ex.message || "") ? "Finish every lesson and Mr Rao's case first." : friendly(ex); }
+    catch (ex) { btn.disabled = false; btn.textContent = "Submit and get my certificate"; $("#err").textContent = /not completed/.test(ex.message || "") ? "Finish every lesson and Arjun's case first." : friendly(ex); }
   };
 }
 async function openCertificate() {
@@ -488,7 +511,7 @@ function card() {
   const xp = Object.values(L.results).filter(Boolean).length * 10;
   const head = `<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button>
       <div class="track" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Lesson progress"><i style="width:${pct}%"></i></div>
-      <span class="xp">+${xp} XP</span>${soundBtn()}</div>
+      <span class="xp">+${xp} XP</span>${soundBtn(c.type === "idea" && sound.has(`${l.id}:${L.tab}`))}</div>
     <p class="eyebrow ${l.letter ? "red" : ""}">Part 1 · ${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</p>`;
   let body = "";
   if (c.type === "idea") {
@@ -583,7 +606,7 @@ function lessonDone() {
     <div class="stat-grid"><div class="stat"><span>XP earned</span><b>+${xp}</b></div><div class="stat"><span>Total XP</span><b>${store.xp}</b></div></div>
     <div class="spacer"></div>
     ${syncLine()}
-    ${L.returnTo ? `<button class="btn" data-ret>Back to Mr Rao</button>`
+    ${L.returnTo ? `<button class="btn" data-ret>Back to Arjun</button>`
       : nextL ? `<button class="btn" data-next>Next: ${esc(nextL.title)}</button><button class="btn ghost" data-home>Back to the course</button>`
       : `<button class="btn red" data-case>Meet the patient: ${esc(CASE.title)}</button><button class="btn ghost" data-home>Back to the course</button>`}
     ${guide(null, lessonTrack(l, -1, false) && { ...lessonTrack(l, -1, false), done: l.cards.map(() => true) })}`);
@@ -637,7 +660,7 @@ function wave(kind, beats) {
   return d;
 }
 function vitalsHtml(v) {
-  if (!v) return `<div class="mon off"><div class="mon-top"><span>Bed 4 · Mr Rao, 68</span><span>No leads attached</span></div><div class="mon-flat"><svg viewBox="0 0 240 40" preserveAspectRatio="none"><path d="M0 26h240" stroke="#2e5c3e" stroke-width="1.5" fill="none"/></svg></div></div>`;
+  if (!v) return `<div class="mon off"><div class="mon-top"><span>Trauma bay · Arjun, 24</span><span>No leads attached</span></div><div class="mon-flat"><svg viewBox="0 0 240 40" preserveAspectRatio="none"><path d="M0 26h240" stroke="#2e5c3e" stroke-width="1.5" fill="none"/></svg></div></div>`;
   const hr = v.HR[0], rr = v.RR[0], sp = v.SpO2[0];
   const [sys, dia] = String(v.BP[0]).split("/").map(Number);
   const map = Math.round((sys + 2 * dia) / 3);
@@ -646,7 +669,7 @@ function vitalsHtml(v) {
   const trace = (kind, n, dur, color) => `<div class="mon-wave"><svg viewBox="0 0 480 40" preserveAspectRatio="none" style="--dur:${dur}s"><g class="trk"><path d="${wave(kind, n)}" stroke="${color}"/><path d="${wave(kind, n)}" stroke="${color}" transform="translate(240 0)"/></g></svg></div>`;
   const now = new Date(), clock = now.toTimeString().slice(0, 5);
   return `<div class="mon ${alarms.length ? "alarming" : ""}" role="img" aria-label="Monitor: heart rate ${hr}, SpO2 ${sp} percent, blood pressure ${v.BP[0]}, respiratory rate ${rr}">
-    <div class="mon-top"><span>Bed 4 · Mr Rao, 68</span>${alarms.length ? `<span class="mon-alarm">*** ${alarms[0]}</span>` : `<span class="mon-ok">Adult</span>`}<span>${clock}</span></div>
+    <div class="mon-top"><span>Trauma bay · Arjun, 24</span>${alarms.length ? `<span class="mon-alarm">*** ${alarms[0]}</span>` : `<span class="mon-ok">Adult</span>`}<span>${clock}</span></div>
     <div class="mon-row"><span class="lbl ecg">II</span>${trace("ecg", beats, ecgDur, "#39ff7a")}<div class="num ecg ${v.HR[1] ? "hot" : ""}"><span>HR <i class="beat" style="--beat:${(60 / hr).toFixed(2)}s">♥</i></span><b data-v="HR">${hr}</b></div></div>
     <div class="mon-row"><span class="lbl spo">Pleth</span>${trace("pleth", beats, ecgDur, "#3fd8ff")}<div class="num spo ${v.SpO2[1] ? "hot" : ""}"><span>SpO₂ %</span><b data-v="SpO2">${sp}</b></div></div>
     <div class="mon-row"><span class="lbl rr">Resp</span>${trace("resp", respBeats, respDur, "#ffe14d")}<div class="num rr ${v.RR[1] ? "hot" : ""}"><span>RR</span><b>${rr}</b></div></div>
@@ -684,7 +707,7 @@ function step() {
   C.justLost = false;
   liveVitals(s.vitals);
   const startMon = () => { if (s.vitals) sound.startMonitor(s.vitals.HR[0], s.vitals.SpO2[0], Object.values(s.vitals).some(x => x[1])); };
-  const breathe = () => s.vitals && sound.patient(s.vitals.RR[0], { wheeze: /wheeze/i.test(s.text) });
+  const breathe = () => s.vitals && sound.patient(s.vitals.RR[0], { wheeze: /wheeze/i.test(s.text), gurgle: /gurgl/i.test(s.text) && !solved });
   startMon(); breathe(); wireSound(() => { startMon(); breathe(); });
   $("[data-back]").onclick = () => { if (confirm("Leave the case? Your progress on this attempt will be lost.")) home(); };
   $("[data-review]") && ($("[data-review]").onclick = () => lesson(s.lesson, () => step()));
@@ -718,7 +741,7 @@ function caseEnd(survived) {
     <div class="bar"><span class="bar-title">Part 2 · ${esc(CASE.title)}</span>${heartsHtml()}</div>
     <div class="split"><div class="lay-vis">${survived ? bedside(8, CASE.outro.vitals.RR[0]) + vitalsHtml(CASE.outro.vitals) : ""}</div><div class="lay-txt">
     <p class="eyebrow ${survived ? "" : "red"}">${survived ? "Case complete" : "Out of hearts"}</p>
-    <h1 class="md">${survived ? esc(CASE.outro.good) : "Mr Rao deteriorated. The outreach team takes over."}</h1>
+    <h1 class="md">${survived ? esc(CASE.outro.good) : "Arjun deteriorated. The trauma team leader takes over."}</h1>
     <div class="score"><b>${score}/${n}</b><span>right first time</span></div>
     <div class="stat-grid">
       <div class="stat"><span>Hearts left</span><b>${hearts}/${CASE.hearts}</b></div>

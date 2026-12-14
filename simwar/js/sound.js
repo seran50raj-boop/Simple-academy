@@ -5,6 +5,8 @@
 const KEY = "sa-ps2-sound";
 let ctx = null, master = null;
 let on = (() => { try { return localStorage.getItem(KEY) !== "off"; } catch (_) { return true; } })();
+const VKEY = "sa-ps2-volume";
+let vol = (() => { try { const v = parseFloat(localStorage.getItem(VKEY)); return isNaN(v) ? 0.7 : Math.max(0, Math.min(1, v)); } catch (_) { return 0.7; } })();
 let beatTimer = null, alarmTimer = null;
 const listeners = new Set();
 
@@ -13,7 +15,8 @@ function audio() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
-    master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = vol * 0.72; master.connect(ctx.destination);
+    ctx.onstatechange = () => listeners.forEach(f => f(on));
   }
   if (ctx.state === "suspended") ctx.resume();
   return ctx;
@@ -88,6 +91,16 @@ let sceneTimer = null, sceneKey = null, sceneStop = null, patientStop = null;
 
 export const sound = {
   get on() { return on; },
+  /* true once the browser is really playing (it stays silent until the first tap) */
+  get live() { return !!ctx && ctx.state === "running"; },
+  has(key) { return !!SCENE_SOUNDS[key]; },
+  get volume() { return vol; },
+  setVolume(v) {
+    vol = Math.max(0, Math.min(1, v));
+    try { localStorage.setItem(VKEY, String(vol)); } catch (_) {}
+    if (master) master.gain.setTargetAtTime(vol * 0.72, ctx.currentTime, 0.05);
+  },
+  unlock() { if (on) audio(); },
   toggle() {
     on = !on;
     try { localStorage.setItem(KEY, on ? "on" : "off"); } catch (_) {}
@@ -129,12 +142,13 @@ export const sound = {
     if (sceneStop) { sceneStop(); sceneStop = null; }
   },
 
-  /* Mr Rao: real breathless breathing, with a real wheeze underneath when present */
-  patient(rr, { wheeze = false } = {}) {
+  /* the case patient: real fast breathing, with real gurgling or wheeze on top when present */
+  patient(rr, { wheeze = false, gurgle = false } = {}) {
     if (patientStop) { patientStop(); patientStop = null; }
     if (!on || !rr) return;
     const stops = [loop("breathless", 0.35)];
     if (wheeze) stops.push(loop("wheeze", 0.55));
+    if (gurgle) stops.push(loop("gurgling", 0.7));
     patientStop = () => stops.forEach(f => f());
   },
 
