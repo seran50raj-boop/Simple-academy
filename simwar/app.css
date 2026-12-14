@@ -640,3 +640,12 @@ button.gstop:hover .medal{transform:translateY(-3px) scale(1.04)}
 @keyframes cntb{0%,100%{transform:scaleY(1) scaleX(1)}40%{transform:scaleY(1.07) scaleX(1.05)}}
 .cnt-t{position:absolute;top:6px;right:8px;font-size:13px;color:var(--soft)}.cnt-t b{font-size:22px;font-weight:400;color:var(--red)}
 .cnt-tap{height:64px;font-size:19px}.cnt-tap span{margin-left:8px;opacity:.85}
+.more-pts{display:grid;gap:10px}
+.pt-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.pt-row{grid-template-columns:1fr}}
+.pt-card{display:grid;gap:4px;text-align:left;padding:14px 16px;border-radius:18px;border:1.5px solid var(--line2);background:linear-gradient(160deg,#fff,#fff6f2);font:inherit;color:var(--ink);cursor:pointer}
+.pt-card:hover{border-color:var(--ink)}
+.pt-card b{font-weight:500;font-size:16px}.pt-card small{font-size:13px;font-weight:300;color:var(--muted)}
+.pt-st{font-size:12.5px;color:var(--red);margin-top:2px}
+.pt-card.locked{opacity:.55}
+.badges ul{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))!important}

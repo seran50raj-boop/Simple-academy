@@ -12,7 +12,7 @@ export const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {
   auth: { persistSession: true, autoRefreshToken: true, storageKey: "sa-ps2-auth" },
 });
 
-const blank = () => ({ v: 3, lessons: {}, cards: {}, bestXp: {}, stars: {}, daily: null, seen: [], caseSteps: 0, caseBest: null, caseRuns: 0, xp: 0, queue: [], updated: 0 });
+const blank = () => ({ v: 3, lessons: {}, cards: {}, bestXp: {}, stars: {}, daily: null, seen: [], practice: {}, caseSteps: 0, caseBest: null, caseRuns: 0, xp: 0, queue: [], updated: 0 });
 const keyFor = uid => `sa-ps2-progress-${uid}`;
 
 let user = null;      // supabase auth user
@@ -55,6 +55,8 @@ function merge(local, remote) {
   const da = local.daily, db = remote.daily;
   out.daily = !da ? db || null : !db ? da : ((db.last || "") > (da.last || "") ? { ...db, best: Math.max(db.best || 0, da.best || 0) } : { ...da, best: Math.max(db.best || 0, da.best || 0) });
   out.seen = [...new Set([...(local.seen || []), ...(remote.seen || [])])];
+  const pk = new Set([...Object.keys(local.practice || {}), ...Object.keys(remote.practice || {})]);
+  pk.forEach(id => { out.practice[id] = better(local.practice?.[id], remote.practice?.[id]); });
   out.xp = Math.max(local.xp || 0, remote.xp || 0);
   out.queue = local.queue || [];
   out.updated = Math.max(local.updated || 0, remote.updated || 0);
@@ -201,6 +203,16 @@ export const store = {
     data.xp += rec.xp || 0;
     data.updated = Date.now();
     data.queue.push({ course: CONFIG.course, kind: "case", item_id: "mr-rao", ...attempt });
+    writeLocal(); emit(); return push();
+  },
+  /* extra practice patients: kept apart from the main case and the certificate */
+  practiceBest(id) { return (data.practice || {})[id] || null; },
+  finishPractice(id, rec, attempt) {
+    data.practice = data.practice || {};
+    data.practice[id] = better(data.practice[id], rec);
+    data.xp += rec.xp || 0;
+    data.updated = Date.now();
+    data.queue.push({ course: CONFIG.course, kind: "practice", item_id: id, ...attempt });
     writeLocal(); emit(); return push();
   },
   /* card by card: how far a student got in a lesson, and their first answers so far */

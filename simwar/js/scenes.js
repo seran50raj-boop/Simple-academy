@@ -211,6 +211,51 @@ export function bedside(step, rr) {
     <text x="22" y="11" font-family="Jost,sans-serif" font-size="9.5" fill="${warm ? GREEN : RED}">${warm ? "Ready for theatre" : step === 0 ? "Just arrived" : "Trauma bay · RR " + (rr || "?")}</text>`)}</div>`;
 }
 
+/* A practice patient on a ward bed, seen from above, head to the left (his or her right side at the bottom).
+   "look" is how they look at the start; each solved step adds its "kit" to the bedside. */
+export function wardBed(pc, step, rr) {
+  const period = rr ? (60 / rr).toFixed(2) : 3.5, done = step >= pc.steps.length;
+  const kit = new Set(pc.steps.slice(0, step).flatMap(x => x.kit || []));
+  const look = new Set(pc.look || []), skin = SKIN;
+  const hives = look.has("hives"), lips = look.has("lips") && !done, sweat = look.has("sweat") && !kit.has("toast");
+  const raised = kit.has("legs");
+  const half = (cls, d) => `<g class="${cls}"><path d="${d}" fill="${skin}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/></g>`;
+  const legY = raised ? [44, 76] : [48, 72];
+  return `<div class="bedside topview ward" style="--rr:${period}s">${TV(`${pc.title} seen from above in a ward bed`, `
+    <rect x="10" y="12" width="304" height="96" rx="10" fill="#dfe6ee"/>
+    <rect x="16" y="18" width="292" height="84" rx="8" fill="#fbfcfe" stroke="#cfd5de" stroke-width="1.2"/>
+    <rect x="20" y="36" width="34" height="48" rx="10" fill="#eef2f7" stroke="#d5dbe4" stroke-width="1.2"/>
+    ${raised ? `<rect x="226" y="34" width="50" height="52" rx="12" fill="#eef2f7" stroke="#cfd5de" stroke-width="1.2"/>` : ""}
+    <path d="M156 22H300C305 22 306 26 306 30V90C306 94 305 98 300 98H156Z" fill="#cfe0f0" stroke="${INK}" stroke-width="1.4"/>
+    <path d="M180 24C186 48 186 72 180 96M214 24C220 48 220 72 214 96M248 24C254 48 254 72 248 96" fill="none" stroke="#b6cde4" stroke-width="1.2"/>
+    ${limb("M84 40C102 32 124 28 150 28L166 30", 9, skin)}${limb("M84 80C102 88 124 92 150 92L166 90", 9, skin)}
+    <ellipse cx="170" cy="30" rx="6" ry="5" fill="${skin}" stroke="${INK}" stroke-width="1.6"/><ellipse cx="170" cy="90" rx="6" ry="5" fill="${skin}" stroke="${INK}" stroke-width="1.6"/>
+    <path d="M300 ${legY[0] - 8}c6 0 8 4 8 8s-2 8-8 8M300 ${legY[1] - 8}c6 0 8 4 8 8s-2 8-8 8" fill="${skin}" stroke="${INK}" stroke-width="1.6"/>
+    ${half("tv-l", "M80 60V44C80 38 86 36 96 36H128C138 36 146 40 148 46V60Z")}
+    ${half("tv-r", "M80 60V76C80 82 86 84 96 84H128C138 84 146 80 148 74V60Z")}
+    <path d="M128 40C140 44 152 46 152 60C152 74 140 76 128 80" fill="${skin}" stroke="${INK}" stroke-width="1.6"/>
+    <path d="M150 40C160 38 166 40 166 46V74C166 80 160 82 150 80" fill="#9fb7d4" stroke="${INK}" stroke-width="1.4"/>
+    <path d="M86 60H126" stroke="${RIB}" stroke-width="1.6" stroke-linecap="round"/>
+    ${hives ? `<g class="hives" fill="#e0574a" opacity="${done ? .25 : .55}"><ellipse cx="100" cy="46" rx="5" ry="3.5"/><ellipse cx="118" cy="52" rx="6" ry="4"/><ellipse cx="96" cy="72" rx="5" ry="4"/><ellipse cx="124" cy="74" rx="4" ry="3"/><ellipse cx="138" cy="62" rx="5" ry="3.5"/><ellipse cx="112" cy="31" rx="4" ry="3"/><ellipse cx="130" cy="90" rx="5" ry="3"/><ellipse cx="148" cy="28" rx="4" ry="3"/></g>` : ""}
+    <ellipse cx="44" cy="60" rx="17" ry="15" fill="${skin}" stroke="${INK}" stroke-width="2"/>
+    <path d="M29 52C28 58 28 62 29 68C32 74 36 75 38 74C34 68 34 52 38 46C36 45 32 46 29 52Z" fill="#2f2622"/>
+    <path d="M48 54h4M48 66h4" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/><path d="M54 58q4 2 0 4" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>
+    ${lips ? `<path d="M57 55C62 56 63 64 57 65C59 62 59 58 57 55Z" fill="#d9574a" stroke="${INK}" stroke-width="1"/>` : `<path d="M57 57v6" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>`}
+    ${sweat ? `<g class="sweat" fill="#8cc6ee" stroke="#4d8fc2" stroke-width=".8"><path d="M34 42c2 3 3 5 0 6-3-1-2-3 0-6z"/><path d="M52 44c2 3 3 5 0 6-3-1-2-3 0-6z"/><path d="M110 36c2 3 3 5 0 6-3-1-2-3 0-6z"/><path d="M98 80c2 3 3 5 0 6-3-1-2-3 0-6z"/></g>` : ""}
+    ${kit.has("tilt") && !kit.has("toast") ? `<g class="br-in"><path d="M8 50C18 48 24 50 30 54" fill="none" stroke="#5a7fb5" stroke-width="8" stroke-linecap="round"/><path d="M26 50C32 48 36 52 34 56" fill="${skin}" stroke="${INK}" stroke-width="1.4"/><path d="M58 72C62 76 62 82 58 86" fill="none" stroke="#5a7fb5" stroke-width="7" stroke-linecap="round"/></g>` : ""}
+    ${kit.has("mask") ? `<g class="br-in"><ellipse cx="52" cy="60" rx="9" ry="11" fill="#e9f6ff" fill-opacity=".85" stroke="${INK}" stroke-width="1.6"/><path d="M60 64C68 70 68 96 74 108" fill="none" stroke="#7fbce8" stroke-width="2.4"/></g>` : ""}
+    ${kit.has("leads") || kit.has("mask") ? `<g class="br-in"><circle cx="92" cy="46" r="3" fill="#fff" stroke="${INK}" stroke-width="1.2"/><circle cx="92" cy="74" r="3" fill="#fff" stroke="${INK}" stroke-width="1.2"/><circle cx="138" cy="74" r="3" fill="#fff" stroke="${INK}" stroke-width="1.2"/><path d="M92 43C88 30 80 22 70 14M92 71C84 60 80 40 72 14" fill="none" stroke="#c94b4b" stroke-width="1" opacity=".7"/></g>` : ""}
+    ${pc.id === "meera" ? `<g><path d="M134 30C150 16 190 10 214 4" fill="none" stroke="${kit.has("stop") ? "#bfc5cc" : "#d9a13a"}" stroke-width="2" ${kit.has("stop") ? 'stroke-dasharray="3 3"' : ""}/><rect x="130" y="26" width="9" height="6" rx="1.5" fill="#fff" stroke="${INK}" stroke-width="1.2"/>
+      <g transform="translate(214 -2)"><rect x="0" y="-4" width="42" height="14" rx="4" fill="${kit.has("stop") ? "#e4e7eb" : "#f6d38b"}" stroke="${INK}" stroke-width="1.2"/><text x="21" y="6" text-anchor="middle" font-family="Jost,sans-serif" font-size="6.5" fill="${INK}">ANTIBIOTIC</text></g>
+      ${kit.has("stop") ? `<path class="br-in" d="M170 6l10 10M180 6l-10 10" stroke="${RED}" stroke-width="2.4" stroke-linecap="round"/>` : ""}</g>` : ""}
+    ${kit.has("iv") ? `<g class="br-in"><path d="M134 90C150 104 190 110 214 116" fill="none" stroke="${kit.has("glucose") ? "#f2a33a" : "#7fbce8"}" stroke-width="2"/><rect x="130" y="88" width="9" height="6" rx="1.5" fill="#fff" stroke="${INK}" stroke-width="1.2"/>
+      <g transform="translate(214 110)"><rect x="0" y="0" width="${kit.has("glucose") ? 56 : 42}" height="14" rx="4" fill="${kit.has("glucose") ? "#fde3b8" : "#e3f1fb"}" stroke="${INK}" stroke-width="1.2"/><text x="${kit.has("glucose") ? 28 : 21}" y="10" text-anchor="middle" font-family="Jost,sans-serif" font-size="6.5" fill="${INK}">${kit.has("glucose") ? "10% GLUCOSE" : "SALINE"}</text></g></g>` : ""}
+    ${kit.has("adrenaline") ? `<g class="br-in"><rect x="214" y="${legY[0] - 13}" width="26" height="7" rx="3" fill="#f2c14b" stroke="${INK}" stroke-width="1.2"/><path d="M227 ${legY[0] - 6}v4" stroke="${INK}" stroke-width="1.6"/><text x="246" y="${legY[0] - 8}" font-family="Jost,sans-serif" font-size="7" fill="${INK}">IM 0.5 mg${kit.has("adrenaline2") ? " ×2" : ""}</text></g>` : ""}
+    ${kit.has("band") ? `<g class="br-in"><rect x="160" y="84" width="8" height="12" rx="2" fill="${RED}" stroke="${INK}" stroke-width="1"/><text x="172" y="112" font-family="Jost,sans-serif" font-size="7" fill="${RED}">ALLERGY</text></g>` : ""}
+    ${kit.has("toast") ? `<g class="br-in"><circle cx="200" cy="18" r="11" fill="#fff" stroke="${INK}" stroke-width="1.4"/><rect x="193" y="12" width="14" height="12" rx="3" fill="#e0a85c" stroke="${INK}" stroke-width="1"/></g>` : ""}
+    <text x="22" y="11" font-family="Jost,sans-serif" font-size="9.5" fill="${done ? GREEN : RED}">${done ? "Settled" : step === 0 ? "Just arrived" : `${pc.monitor.split(" · ")[0]} · RR ${rr || "?"}`}</text>`)}</div>`;
+}
+
 /* ---------- pictures for every "rules" step (key  lesson:rN) ---------- */
 const T = (x, y, s, { size = 13, fill = INK, a = "start", w = 400, cls = "" } = {}) =>
   `<text class="${cls}" x="${x}" y="${y}" text-anchor="${a}" font-family="Jost,sans-serif" font-size="${size}" font-weight="${w}" fill="${fill}">${s}</text>`;
