@@ -35,7 +35,7 @@ body.clean-jump-open #clean-jump-menu{display:grid}
 <meta http-equiv="Pragma" content="no-cache"/>
 <meta http-equiv="Expires" content="0"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>SIMple Academy — CS One and SimWar 2026</title>
+<title>SIMple Academy — Small lessons. Big ideas.</title>
 <style>
     :root {
       --ink: #173135;
@@ -4790,6 +4790,42 @@ body.original-landing #home-view:not(.is-current){display:none!important}
   #home-view h1 .w,#home-view .sa2-lede,#home-view .sa2-card,#home-view .sa2-reveal{opacity:1!important;transform:none!important}
   #home-view .sa2-monitor path{stroke-dashoffset:0}
 }
+
+/* refined styling pass */
+#home-view .sa2-blob{opacity:.32;filter:blur(80px)}
+#home-view .sa2-hero{padding:56px 0 40px}
+#home-view h1{font-size:clamp(52px,8.4vw,108px)}
+#home-view .sa2-head{max-width:780px;margin:0 0 22px}
+#home-view .sa2-head h2{margin:6px 0 0;font:800 clamp(30px,3.6vw,44px)/1.02 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.03em;color:var(--ink)}
+#home-view .sa2-head p{margin:10px 0 0;font-size:17px;line-height:1.55;color:var(--muted)}
+#home-view .sa2-eyebrow{margin:0;display:inline-flex;align-items:center;gap:8px;font:800 12px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8a86a3}
+#home-view .sa2-eyebrow::before{content:"";width:22px;height:2px;border-radius:2px;background:currentColor}
+#home-view .sa2-cards{margin-top:0}
+#home-view .sa2-card{border-radius:30px;min-height:600px;box-shadow:0 24px 60px rgba(29,27,58,.16),inset 0 1px 0 rgba(255,255,255,.18)}
+#home-view .sa2-card.cs{background:radial-gradient(120% 80% at 0% 0%,#7d55f2 0%,transparent 60%),linear-gradient(160deg,#5b34d6 0%,#3a1ea3 55%,#24126b 100%)}
+#home-view .sa2-card.sw{background:radial-gradient(120% 80% at 0% 0%,#ff7656 0%,transparent 60%),linear-gradient(160deg,#e2432c 0%,#b42230 55%,#7a1020 100%)}
+#home-view .sa2-cover{border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#home-view .sa2-body h2{font-size:clamp(40px,4.2vw,54px)}
+#home-view .sa2-body p{font-size:16px;color:rgba(255,255,255,.86)}
+#home-view .sa2-meta span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);font-weight:600}
+#home-view .sa2-go{height:54px;font-size:16px}
+/* coming soon */
+#home-view .sa2-soon-wrap{margin-top:80px}
+#home-view .sa2-soon{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+#home-view .sa2-mini{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 30px rgba(29,27,58,.06);border:1px solid #efe9df;display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+#home-view .sa2-mini:hover{transform:translateY(-5px);box-shadow:0 18px 40px rgba(29,27,58,.10)}
+#home-view .sa2-mini-art svg{display:block;width:100%;height:auto}
+#home-view .sa2-mini-body{padding:20px 22px 24px;display:grid;gap:8px}
+#home-view .sa2-mini h3{margin:0;font:800 26px/1.05 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.025em;color:var(--ink)}
+#home-view .sa2-mini p{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+#home-view .sa2-soon-pill{justify-self:start;padding:6px 10px;border-radius:999px;font:800 11px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+#home-view .pb .sa2-soon-pill{background:#e3f3ef;color:#0e7f74}
+#home-view .gm .sa2-soon-pill{background:#fbf0d9;color:#9a6408}
+#home-view .db .sa2-soon-pill{background:#e4ecf6;color:#2f5d8a}
+#home-view .sa2-section-title{text-align:left;margin:90px 0 22px}
+#home-view .sa2-how{margin-top:0}
+#home-view .sa2-step{border:1px solid #efe9df;box-shadow:none}
+@media (max-width:900px){#home-view .sa2-soon{grid-template-columns:1fr}#home-view .sa2-head{margin-bottom:16px}}
 </style>
 </head><body class="original-landing"><div class="app-shell">
 <section aria-labelledby="welcome-title" class="sa2-home is-current" id="home-view">
@@ -4801,16 +4837,20 @@ body.original-landing #home-view:not(.is-current){display:none!important}
         <span><b>SIM<span>ple</span> Academy</b><small>SMALL LESSONS · BIG IDEAS</small></span>
       </a>
       <nav class="sa2-nav" aria-label="Programmes">
-        <a href="#prog-cs">CS One</a><a href="#prog-sw">SimWar 2026</a><a href="./site-info.html">About</a>
+        <a href="#prog-cs">CS One</a><a href="#prog-sw">SimWar 2026</a><a href="#coming-soon">Coming soon</a><a href="./site-info.html">About</a>
       </nav>
     </header>
 
     <div class="sa2-hero">
-      <p class="sa2-kicker"><i aria-hidden="true"></i>Two programmes, one academy</p>
+      <p class="sa2-kicker"><i aria-hidden="true"></i>Courses in simulation and emergency care</p>
       <h1 id="welcome-title"><span class="w">Small</span> <span class="w">lessons.</span><br><span class="w hl">Big</span> <span class="w hl">ideas.</span></h1>
       <p class="sa2-lede">Bite-sized, illustrated lessons and patient cases for people who teach and practise emergency care. Tap, explore, decide, and learn from what happens next.</p>
     </div>
 
+    <div class="sa2-head sa2-reveal in">
+      <p class="sa2-eyebrow">Live now</p>
+      <h2>Start learning today</h2>
+    </div>
     <div class="sa2-cards">
       <article class="sa2-card cs" id="prog-cs" aria-labelledby="cs-title">
         <div class="sa2-cover">
@@ -4855,7 +4895,33 @@ body.original-landing #home-view:not(.is-current){display:none!important}
 
 
   <div class="sa2-wrap">
-    <h2 class="sa2-section-title sa2-reveal">How it works</h2>
+    <div class="sa2-head sa2-reveal" id="coming-soon" style="margin-top:84px;scroll-margin-top:20px">
+      <p class="sa2-eyebrow">Coming next</p>
+      <h2>More courses on the way</h2>
+      <p>Three new programmes on the parts of a simulation that happen around the scenario.</p>
+    </div>
+    <div class="sa2-soon">
+      <article class="sa2-mini pb sa2-reveal" aria-labelledby="pb-title">
+        <div class="sa2-mini-art" aria-hidden="true">
+          <svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#e3f3ef"/><circle cx="160" cy="98" r="62" fill="none" stroke="#0e7f74" stroke-width="2" stroke-dasharray="4 7"/><rect x="118" y="86" width="84" height="26" rx="13" fill="#0e7f74"/><circle cx="104" cy="64" r="15" fill="#fff" stroke="#0e7f74" stroke-width="2.5"/><circle cx="160" cy="48" r="15" fill="#fff" stroke="#0e7f74" stroke-width="2.5"/><circle cx="216" cy="64" r="15" fill="#fff" stroke="#0e7f74" stroke-width="2.5"/><circle cx="104" cy="134" r="15" fill="#fff" stroke="#0e7f74" stroke-width="2.5"/><circle cx="216" cy="134" r="15" fill="#fff" stroke="#0e7f74" stroke-width="2.5"/><path d="M232 28h46a8 8 0 0 1 8 8v18a8 8 0 0 1-8 8h-30l-10 9v-9h-6a8 8 0 0 1-8-8V36a8 8 0 0 1 8-8z" fill="#fff" stroke="#0e7f74" stroke-width="2"/><path d="M240 41h32M240 49h20" stroke="#0e7f74" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div class="sa2-mini-body"><span class="sa2-soon-pill">Coming soon</span><h3 id="pb-title">Prebriefing</h3><p>Setting up a simulation so learners feel safe to try: objectives, the ground rules and a clear orientation to the room.</p></div>
+      </article>
+      <article class="sa2-mini gm sa2-reveal" style="transition-delay:.08s" aria-labelledby="gm-title">
+        <div class="sa2-mini-art" aria-hidden="true">
+          <svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#fbf0d9"/><rect x="58" y="70" width="58" height="58" rx="12" fill="#fff" stroke="#b9780c" stroke-width="2.5" transform="rotate(-10 87 99)"/><circle cx="76" cy="90" r="5" fill="#b9780c"/><circle cx="98" cy="108" r="5" fill="#b9780c"/><circle cx="87" cy="99" r="5" fill="#b9780c"/><path d="M150 52h40v18a20 20 0 0 1-40 0V52z" fill="#fff" stroke="#b9780c" stroke-width="2.5"/><path d="M150 58h-10a10 10 0 0 0 12 16M190 58h10a10 10 0 0 1-12 16M170 90v14M156 112h28" fill="none" stroke="#b9780c" stroke-width="2.5" stroke-linecap="round"/><rect x="214" y="60" width="66" height="10" rx="5" fill="#fff" stroke="#b9780c" stroke-width="2"/><rect x="214" y="60" width="46" height="10" rx="5" fill="#b9780c"/><rect x="214" y="84" width="66" height="10" rx="5" fill="#fff" stroke="#b9780c" stroke-width="2"/><rect x="214" y="84" width="28" height="10" rx="5" fill="#b9780c"/><rect x="214" y="108" width="66" height="10" rx="5" fill="#fff" stroke="#b9780c" stroke-width="2"/><rect x="214" y="108" width="58" height="10" rx="5" fill="#b9780c"/></svg>
+        </div>
+        <div class="sa2-mini-body"><span class="sa2-soon-pill">Coming soon</span><h3 id="gm-title">Gamification</h3><p>Using points, levels, timers and competition to drive deliberate practice, and knowing when game elements get in the way of learning.</p></div>
+      </article>
+      <article class="sa2-mini db sa2-reveal" style="transition-delay:.16s" aria-labelledby="db-title">
+        <div class="sa2-mini-art" aria-hidden="true">
+          <svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#e4ecf6"/><path d="M70 44h92a12 12 0 0 1 12 12v34a12 12 0 0 1-12 12H112l-18 16v-16H70a12 12 0 0 1-12-12V56a12 12 0 0 1 12-12z" fill="#fff" stroke="#2f5d8a" stroke-width="2.5"/><path d="M76 64h70M76 78h48" stroke="#2f5d8a" stroke-width="2.5" stroke-linecap="round"/><path d="M250 76h-92a12 12 0 0 0-12 12v34a12 12 0 0 0 12 12h50l18 16v-16h24a12 12 0 0 0 12-12V88a12 12 0 0 0-12-12z" fill="#2f5d8a"/><path d="M166 98h60M166 112h36" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M262 42a24 24 0 1 1-8-12" fill="none" stroke="#2f5d8a" stroke-width="2.5" stroke-linecap="round"/><path d="M256 22l-2 9 9 1" fill="none" stroke="#2f5d8a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="sa2-mini-body"><span class="sa2-soon-pill">Coming soon</span><h3 id="db-title">Debriefing</h3><p>Structured conversations after the scenario: reactions, analysis and take-aways, with practice on the questions that open people up.</p></div>
+      </article>
+    </div>
+
+    <div class="sa2-head sa2-reveal" style="margin-top:84px"><p class="sa2-eyebrow">How it works</p><h2>Learn by doing, a minute at a time</h2></div>
     <div class="sa2-how">
       <div class="sa2-step sa2-reveal"><span class="n" style="background:#6a3be4">1</span><h3>Read a little</h3><p>One idea per card, with a picture to hold it. A minute each, not a lecture.</p></div>
       <div class="sa2-step sa2-reveal" style="transition-delay:.1s"><span class="n" style="background:#0e9f8f">2</span><h3>Tap to explore</h3><p>Open the tabs, flip the cards and look closer, at your own pace.</p></div>
