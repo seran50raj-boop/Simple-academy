@@ -613,3 +613,30 @@ button.gstop:hover .medal{transform:translateY(-3px) scale(1.04)}
 .lg-bar{height:5px;border-radius:5px;background:#eceef1;overflow:hidden}
 .lg-bar i{display:block;height:100%;background:linear-gradient(90deg,#8a3fd6,#ec5a3c);border-radius:5px}
 .lg-x{font-size:18px;font-weight:300;text-align:right}.lg-x small{display:block;font-size:10.5px;color:var(--soft);letter-spacing:.06em}
+
+/* ---------- hands-on cards ---------- */
+.do-svg{width:100%;height:auto;display:block;max-height:46vh}
+.do-tap svg{cursor:crosshair;border-radius:18px;background:#f7f8fa}
+.do-tap .do-reveal{opacity:0;transition:opacity .4s}
+.do-tap.solved .do-reveal{opacity:1}
+.do-slots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;counter-reset:s}
+.do-slots li{min-height:40px;display:grid;place-items:center;text-align:center;padding:6px 8px;border-radius:12px;border:1.5px dashed var(--line2);font-size:13px;color:var(--soft)}
+.do-slots li.in{border-style:solid;border-color:#1f7a4d;background:#eef8f2;color:var(--ink);font-weight:500}
+.do-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:10px 14px;font:inherit;font-size:14.5px;color:var(--ink);cursor:pointer;transition:transform .12s,opacity .2s}
+.chip:hover{border-color:var(--ink);transform:translateY(-1px)}
+.chip.used{opacity:.25;cursor:default}
+.do-dial{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:center}
+@media (max-width:560px){.do-dial{grid-template-columns:1fr}}
+.do-dial .do-ball{transition:cy .15s}
+.dial-ctl{display:grid;gap:12px}
+.dial-v{font-size:40px;font-weight:300;line-height:1}.dial-v small{font-size:15px;color:var(--soft)}
+.dial-ctl input[type=range]{width:100%;accent-color:#1f7a4d;height:28px}
+.btn.sm{height:46px;font-size:15px}
+.do-count{display:grid;gap:12px}
+.cnt-vis{position:relative;max-width:300px;margin:0 auto;width:100%}
+.cnt-vis .cnt-chest{transform-box:fill-box;transform-origin:50% 100%}
+.cnt-vis.go .cnt-chest{animation:cntb var(--rr) ease-in-out infinite}
+@keyframes cntb{0%,100%{transform:scaleY(1) scaleX(1)}40%{transform:scaleY(1.07) scaleX(1.05)}}
+.cnt-t{position:absolute;top:6px;right:8px;font-size:13px;color:var(--soft)}.cnt-t b{font-size:22px;font-weight:400;color:var(--red)}
+.cnt-tap{height:64px;font-size:19px}.cnt-tap span{margin-left:8px;opacity:.85}

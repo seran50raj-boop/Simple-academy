@@ -47,6 +47,9 @@ export const LESSONS = [
           { t: "After you have finished A to E", ok: false, why: "Waiting wastes minutes. The ABCDE approach is ‘treat as you find’." },
           { t: "Only once a senior arrives", ok: false, why: "Call for help, but start treatment yourself in the meantime." },
         ] },
+      { type: "do", kind: "order", q: "Put the approach in order. Tap the steps from first to last.",
+        items: ["Check it is safe", "Speak to the patient", "Call for help", "Airway", "Breathing", "Circulation", "Disability", "Exposure"],
+        why: "Safe, speak, shout, then A to E. The same order every time means nothing gets missed." },
     ] },
 
   {
@@ -80,6 +83,10 @@ export const LESSONS = [
           { t: "Nothing; you still need an airway adjunct", ok: false, why: "A conscious, talking patient does not need an adjunct and will not tolerate one." },
           { t: "The patient must be hypoxic", ok: false, why: "Talking tells you about the airway, not the oxygen level. Check SpO₂ in B." },
         ] },
+      { type: "do", kind: "dial", q: "Set the oxygen flow for a reservoir (non-rebreather) mask.",
+        min: 0, max: 15, start: 4, okMin: 15, okMax: 15, unit: "L/min",
+        low: "Too low. Below 15 L/min the reservoir bag empties and the patient breathes in room air around the mask.",
+        why: "15 L/min keeps the reservoir bag full, so the patient breathes in close to 100% oxygen." },
     ] },
 
   {
@@ -112,6 +119,17 @@ export const LESSONS = [
           { t: "Left lower lobe pneumonia", ok: false, why: "Pneumonia is dull to percussion and does not push the trachea away." },
           { t: "Pleural effusion", ok: false, why: "An effusion is stony dull to percussion, not hyper-resonant." },
         ] },
+      { type: "do", kind: "count", q: "Count his breathing rate. Tap the button each time his chest rises.",
+        rate: 28, secs: 15,
+        options: [
+          { t: "About 12 a minute: normal", ok: false, why: "Count again: there were 7 breaths in 15 seconds. 7 × 4 = 28 a minute." },
+          { t: "About 20 a minute: normal", ok: false, why: "There were 7 breaths in 15 seconds, which is 28 a minute. That is fast." },
+          { t: "About 28 a minute: too fast", ok: true, why: "7 breaths in 15 seconds × 4 = 28. Above 20 is a warning sign: find out why." },
+          { t: "About 40 a minute", ok: false, why: "Not quite that fast: 7 breaths in 15 seconds is 28 a minute." },
+        ] },
+      { type: "do", kind: "tap", art: "triangle", q: "A chest drain goes in the ‘safe triangle’. Tap where it goes on his right side.",
+        miss: "Not quite. Aim for the side of the chest, level with the nipple, just in front of the armpit.",
+        why: "The safe triangle: below the armpit, in front of the back muscle, behind the chest muscle, at or above the nipple line (5th space)." },
     ] },
 
   {
@@ -176,6 +194,9 @@ export const LESSONS = [
           { t: "7 mmol/L", ok: false, why: "7 mmol/L is a normal level." },
           { t: "2 mmol/L", ok: false, why: "Waiting until 2 mmol/L is too late." },
         ] },
+      { type: "do", kind: "tap", art: "pupils", q: "After a head injury, one pupil is abnormal. Tap it.",
+        miss: "Tap one of the pupils: the black centre of each eye.",
+        why: "A large pupil on one side can mean pressure building inside the head. Call for senior help urgently." },
     ] },
 
   {

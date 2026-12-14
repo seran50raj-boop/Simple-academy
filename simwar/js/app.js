@@ -53,12 +53,15 @@ sound.onChange(() => { const w = root.querySelector("[data-snd-wrap]"); if (w &&
 const QXP = [10, 5], SXP = [10, 5];
 const triesXp = (table, tries) => tries ? table[Math.min(tries, table.length) - 1] : 0;
 /* tries it took to get a lesson question right (0 = not right yet) */
+const isQ = c => c.type === "check" || c.type === "do";
 function qTries(k) {
-  const c = L.l.cards[k], p = L.picked[k];
+  const c = L.l.cards[k];
+  if (c.type === "do") { const t = L.tries?.[k]; if (t) { const at = t.indexOf(true); return at < 0 ? 0 : at + 1; } const pr = L.prior?.[k]; return pr ? (pr.ok ? 1 : 2) : 0; }
+  const p = L.picked[k];
   if (p) { const at = p.findIndex(o => c.options[o].ok); return at < 0 ? 0 : at + 1; }
   const pr = L.prior?.[k]; return pr ? (pr.ok ? 1 : 2) : 0;
 }
-const lessonQXp = () => L.l.cards.reduce((t, c, k) => t + (c.type === "check" ? triesXp(QXP, qTries(k)) : 0), 0);
+const lessonQXp = () => L.l.cards.reduce((t, c, k) => t + (isQ(c) ? triesXp(QXP, qTries(k)) : 0), 0);
 /* Show answer options in a random order (kept fixed while the question is on screen). */
 function shuffled(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -93,7 +96,7 @@ function guide(now, track) {
     ${KINDS.map(x => `<div class="g ${x.k} ${x.k === now ? "on" : ""}" ${x.k === now ? 'aria-current="step"' : ""}><b>${SHAPE[x.k]}${x.t}</b><span>${x.s}</span></div>`).join("")}
   </div></nav>`;
 }
-const kindOf = c => c.type === "check" ? "practice" : "teach";
+const kindOf = c => c.type === "check" || c.type === "do" ? "practice" : "teach";
 function lessonTrack(l, i, curDone) {
   return { kinds: l.cards.map(kindOf), i, done: l.cards.map((_, k) => k < i || (k === i && curDone)) };
 }
@@ -640,7 +643,7 @@ function home() {
 
   const stop = (l, i) => {
     const r = store.lesson(l.id), done = lessonDone[i], next = i === nextIdx, got = cardsIn(l, i), part = !done && got > 0;
-    const checks = l.cards.filter(c => c.type === "check").length;
+    const checks = l.cards.filter(c => c.type === "check" || c.type === "do").length;
     const what = `${count(l, "teach")} teach · ${count(l, "practice")} practice`;
     return `<li class="stop ${done ? "done" : next ? "next" : "todo"} ${part ? "part" : ""}"><button data-lesson="${l.id}">
       <span class="node" aria-hidden="true">${done ? "✓" : esc(badgeFor(l))}</span>
@@ -706,11 +709,11 @@ function lesson(id, returnTo = null) {
 function card() {
   const { l, i } = L, c = l.cards[i];
   const pct = (i / l.cards.length) * 100;
-  const checksBefore = l.cards.slice(0, i).filter(x => x.type === "check").length;
+  const checksBefore = l.cards.slice(0, i).filter(isQ).length;
   const xp = lessonQXp();
   const head = `<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button>
       <div class="track" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Lesson progress"><i style="width:${pct}%"></i></div>
-      <span class="xp">${L.practice ? "Practice" : `+${xp} XP`}</span>${c.type !== "check" ? starBtn(`${l.id}:${i}`) : ""}${soundBtn(c.type === "idea" && sound.has(`${l.id}:${L.tab}`))}</div>
+      <span class="xp">${L.practice ? "Practice" : `+${xp} XP`}</span>${c.type === "idea" || c.type === "rules" ? starBtn(`${l.id}:${i}`) : ""}${soundBtn(c.type === "idea" && sound.has(`${l.id}:${L.tab}`))}</div>
     <p class="eyebrow ${l.letter ? "red" : ""}">Part 1 · ${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</p>`;
   let body = "";
   if (c.type === "idea") {
@@ -734,6 +737,8 @@ function card() {
       <div class="spacer"></div>
       ${L.rv < c.items.length ? `<p class="hint" style="text-align:center">Step ${L.rv} of ${c.items.length} · tap the next step</p>` : `<p class="swipe-hint">All ${c.items.length} steps · tap any step to see it again</p>`}
       <button class="btn" data-next ${L.rv < c.items.length ? "disabled" : ""}>Continue</button></div></div>`;
+  } else if (c.type === "do") {
+    body = doCard(c, i, checksBefore);
   } else {
     const picked = L.picked[i] || [];
     const solved = picked.some(k => c.options[k].ok);
@@ -749,17 +754,20 @@ function card() {
       <div class="spacer"></div>
       <button class="btn" data-next ${solved ? "" : "disabled"}>Continue</button>`;
   }
-  const curDone = c.type === "check" ? (L.picked[i] || []).some(k => c.options[k].ok) : c.type === "idea" ? L.seen.size >= c.tabs.items.length : (L.rv || 1) >= c.items.length;
+  const curDone = c.type === "do" ? (L.tries?.[i] || []).includes(true) : c.type === "check" ? (L.picked[i] || []).some(k => c.options[k].ok) : c.type === "idea" ? L.seen.size >= c.tabs.items.length : (L.rv || 1) >= c.items.length;
   show(head + body + guide(kindOf(c), lessonTrack(l, i, curDone)), null, !L.stay);
   L.fresh = -1;
   L.stay = false;
   $("[data-back]").onclick = () => leaveLesson();
   if (c.type === "idea") { const key = `${l.id}:${L.tab}`; sound.scene(key); wireSound(() => sound.scene(key)); } else { sound.stopScene(); wireSound(); }
   wireStar();
+  if (c.type === "do") wireDo(c, i);
   const next = $("[data-next]");
   if (next) next.onclick = () => {
-    const rec = c.type === "check" && L.picked[i] ? { [i]: { ok: !!L.results[i], first: c.options[L.picked[i][0]].t } } : {};
+    const rec = c.type === "check" && L.picked[i] ? { [i]: { ok: !!L.results[i], first: c.options[L.picked[i][0]].t } }
+      : c.type === "do" && L.tries?.[i] ? { [i]: { ok: !!L.results[i], first: L.results[i] ? "Right first try" : "Needed another try" } } : {};
     store.saveCard(l.id, i + 1, rec);
+    clearInterval(cntTimer);
     L.i++; L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.rcur = null; L.fresh = -1; L.i >= l.cards.length ? lessonDone() : card(); };
   /* one point leads to the next: reveal it, draw the arrow, switch the picture */
   const reveal = $("[data-reveal]");
@@ -784,17 +792,145 @@ function card() {
     $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
 }
+/* ---------- hands-on cards: order, dial, count, tap ---------- */
+const DO_ART = {
+  triangle: `<svg class="do-svg" viewBox="0 0 320 250" role="img" aria-label="A patient's chest from the front with his right arm raised">
+    <path d="M70 52C58 30 50 14 44 2h-20c8 18 18 40 30 60z" fill="#f4ddd0" stroke="#16171a" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M70 52C90 40 120 36 160 36s70 4 90 16c12 8 16 24 16 40v18c0 40-6 80-14 128H86C78 190 72 150 72 110V92c0-14-2-28-2-40z" fill="#f4ddd0" stroke="#16171a" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M250 52c14 10 20 30 22 60l4 70" fill="none" stroke="#16171a" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M100 58c20 6 40 8 56 4M220 58c-20 6-40 8-56 4" fill="none" stroke="#c9a493" stroke-width="2" stroke-linecap="round"/>
+    <path d="M160 64v84" stroke="#c9a493" stroke-width="2.4" stroke-linecap="round"/>
+    <g fill="none" stroke="#e3c3b2" stroke-width="1.6" stroke-linecap="round"><path d="M92 84c24 8 46 10 64 8M228 84c-24 8-46 10-64 8M86 104c28 10 50 12 70 10M234 104c-28 10-50 12-70 10M84 126c30 10 52 12 72 10M236 126c-30 10-52 12-72 10M86 148c30 10 52 12 70 10M234 148c-30 10-52 12-70 10"/></g>
+    <path d="M78 80c10 10 30 14 46 14" fill="none" stroke="#c9a493" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 4"/>
+    <circle cx="124" cy="118" r="4" fill="#b98270"/><circle cx="196" cy="118" r="4" fill="#b98270"/>
+    <text x="40" y="244" font-family="Jost,sans-serif" font-size="11" fill="#8a8f99">His right side</text>
+    <path class="do-reveal" d="M80 78L118 100L120 118H82z" fill="rgba(31,122,77,.22)" stroke="#1f7a4d" stroke-width="2" stroke-dasharray="4 3"/>
+    <path data-zone="ok" d="M78 74L122 98L124 124H78z" fill="transparent"/>
+    <circle data-zone="2nd" cx="122" cy="76" r="14" fill="transparent"/>
+    <circle data-zone="low" cx="104" cy="182" r="22" fill="transparent"/>
+    <circle data-zone="mid" cx="160" cy="112" r="20" fill="transparent"/></svg>`,
+  pupils: `<svg class="do-svg" viewBox="0 0 320 170" role="img" aria-label="Two eyes, one pupil larger than the other">
+    <path d="M44 38c16-12 34-16 50-14M184 38c16-12 34-16 50-14" fill="none" stroke="#3a2c26" stroke-width="4" stroke-linecap="round"/>
+    <path d="M30 86c18-28 38-40 60-40s42 12 60 40c-18 28-38 40-60 40S48 114 30 86z" fill="#fff" stroke="#16171a" stroke-width="2.4"/>
+    <path d="M170 86c18-28 38-40 60-40s42 12 60 40c-18 28-38 40-60 40s-42-12-60-40z" fill="#fff" stroke="#16171a" stroke-width="2.4"/>
+    <circle cx="90" cy="86" r="26" fill="#6d8fb0"/><circle cx="230" cy="86" r="26" fill="#6d8fb0"/>
+    <circle cx="90" cy="86" r="18" fill="#16171a"/><circle cx="230" cy="86" r="7" fill="#16171a"/>
+    <circle cx="97" cy="78" r="3.5" fill="#fff"/><circle cx="236" cy="80" r="3" fill="#fff"/>
+    <text x="90" y="156" text-anchor="middle" font-family="Jost,sans-serif" font-size="11" fill="#8a8f99">His right eye</text>
+    <text x="230" y="156" text-anchor="middle" font-family="Jost,sans-serif" font-size="11" fill="#8a8f99">His left eye</text>
+    <circle class="do-reveal" cx="90" cy="86" r="23" fill="none" stroke="#1f7a4d" stroke-width="3" stroke-dasharray="4 3"/>
+    <circle data-zone="ok" cx="90" cy="86" r="34" fill="transparent"/>
+    <circle data-zone="normal" cx="230" cy="86" r="34" fill="transparent"/></svg>`,
+};
+const ZONE_WHY = {
+  "2nd": "That's the 2nd space at the mid-clavicular line: too high and too far forward for a drain. Go to the side, level with the nipple.",
+  low: "Too low. Below the 5th space you risk the liver on the right or the spleen on the left.",
+  mid: "That's over the breastbone and the heart. Chest drains go in the side of the chest.",
+  normal: "That pupil is small and normal. Look for the one that is larger than the other.",
+};
+const DO_LABEL = { order: "Put in order", dial: "Set the dial", count: "Count it", tap: "Tap the spot" };
+function doCard(c, i, before) {
+  L.tries = L.tries || {}; L.doS = L.doS || {};
+  const t = L.tries[i] || [], solved = t.includes(true), st = L.doS[i] = L.doS[i] || {};
+  const last = L.doWhy?.[i];
+  let area = "";
+  if (c.kind === "order") {
+    st.order = st.order || shuffled(c.items.length); st.got = st.got || 0;
+    area = `<ol class="do-slots">${c.items.map((it, k) => `<li class="${k < st.got || solved ? "in" : ""}">${k < st.got || solved ? esc(it) : k + 1}</li>`).join("")}</ol>
+      <div class="do-chips">${st.order.map(k => `<button class="chip ${k < st.got || solved ? "used" : ""}" data-chip="${k}" ${k < st.got || solved ? "disabled" : ""}>${esc(c.items[k])}</button>`).join("")}</div>`;
+  } else if (c.kind === "dial") {
+    const v = st.v ?? c.start, f = Math.min(1, v / 15);
+    area = `<div class="do-dial"><svg class="do-svg" viewBox="0 0 320 210" role="img" aria-label="Oxygen flowmeter and reservoir mask">
+        <rect x="40" y="16" width="46" height="170" rx="14" fill="#eef3f7" stroke="#16171a" stroke-width="2.2"/>
+        ${Array.from({ length: 16 }, (_, k) => `<path d="M48 ${176 - k * 10}h${k % 5 ? 8 : 14}" stroke="#16171a" stroke-width="1.3"/>${k % 5 ? "" : `<text x="96" y="${180 - k * 10}" font-family="Jost,sans-serif" font-size="11" fill="#5c6068">${k}</text>`}`).join("")}
+        <circle class="do-ball" cx="72" cy="${176 - v * 10}" r="8" fill="#1f7a4d" stroke="#16171a" stroke-width="1.6"/>
+        <path d="M86 150C130 150 160 132 200 120" fill="none" stroke="#7fbce8" stroke-width="4" stroke-linecap="round"/>
+        <path d="M212 44c6-16 42-16 48 0l12 48c-10 22-62 22-72 0z" fill="#e9f6ff" fill-opacity=".9" stroke="#16171a" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M222 70h28M224 82h24" stroke="#9cc6e4" stroke-width="2" stroke-linecap="round"/>
+        <path d="M236 108v14" stroke="#16171a" stroke-width="2.2"/>
+        <ellipse class="do-bag" cx="236" cy="${150 + 10 * (1 - f)}" rx="${14 + 22 * f}" ry="${8 + 26 * f}" fill="#bfe1f7" stroke="#16171a" stroke-width="2"/>
+        <text x="236" y="28" text-anchor="middle" font-family="Jost,sans-serif" font-size="11" fill="#5c6068">reservoir mask</text></svg>
+      <div class="dial-ctl"><output class="dial-v">${v} <small>${esc(c.unit)}</small></output>
+        <input type="range" min="${c.min}" max="${c.max}" step="1" value="${v}" aria-label="Oxygen flow" ${solved ? "disabled" : ""}>
+        <button class="btn sm" data-set ${solved ? "disabled" : ""}>Set the flow</button></div></div>`;
+  } else if (c.kind === "count") {
+    const phase = solved ? "done" : st.phase || "ready";
+    area = `<div class="do-count"><div class="cnt-vis ${phase === "watch" ? "go" : ""}" style="--rr:${(60 / c.rate).toFixed(2)}s">
+        <svg viewBox="0 0 200 150" class="do-svg" role="img" aria-label="A chest breathing"><path class="cnt-chest" d="M40 140V70c0-24 30-46 60-46s60 22 60 46v70z" fill="#f4ddd0" stroke="#16171a" stroke-width="2.4"/><path d="M100 40v90" stroke="#c9a493" stroke-width="2"/><g fill="none" stroke="#e3c3b2" stroke-width="1.6"><path d="M56 70c14 6 30 8 40 6M144 70c-14 6-30 8-40 6M54 92c16 6 30 8 42 6M146 92c-16 6-30 8-42 6"/></g></svg>
+        <span class="cnt-t">${phase === "watch" ? `<b id="cntT">${c.secs}</b> s` : phase === "ask" || phase === "done" ? "Time's up" : `${c.secs} seconds`}</span></div>
+      ${phase === "ready" ? `<button class="btn" data-watch>Start the ${c.secs}-second count</button>` : ""}
+      ${phase === "watch" ? `<button class="btn red cnt-tap" data-breath>Breath! <span id="cntN">${st.n || 0}</span></button>` : ""}
+      ${phase === "ask" || phase === "done" ? `<p class="body">You counted <b>${st.n || 0}</b> in ${c.secs} seconds: that's <b>${(st.n || 0) * (60 / c.secs)}</b> a minute. What is his rate?</p>
+        <div class="opts">${(st.ord = st.ord || shuffled(c.options.length)).map(k => { const o = c.options[k], p = (st.picked || []).includes(k);
+          return `<button class="opt ${p ? (o.ok ? "right" : "wrong") : solved && o.ok ? "right" : solved ? "dim" : ""}" data-copt="${k}" ${p || solved ? "disabled" : ""}>${esc(o.t)}</button>`; }).join("")}</div>
+        ${solved ? "" : `<button class="center-link" data-rewatch><u>Watch again</u></button>`}` : ""}</div>`;
+  } else if (c.kind === "tap") {
+    area = `<div class="do-tap ${solved ? "solved" : ""}">${DO_ART[c.art]}</div>`;
+  }
+  const lastOk = t.length && t[t.length - 1];
+  return `<p class="eyebrow" style="display:flex;align-items:center;gap:8px">Question ${before + 1} <span class="mode learn">Hands-on · ${DO_LABEL[c.kind]}</span></p>
+    <h1 class="md">${esc(c.q)}</h1>
+    ${area}
+    ${t.length ? `<div class="feedback ${lastOk ? "ok" : "no"}" role="status"><b>${lastOk && L.practice ? "Correct." : lastOk ? `Correct. +${triesXp(QXP, t.length)} XP${t.length > 1 ? ` <small>(try ${t.length})</small>` : ""}` : `Not quite. Try again${t.length < 2 && !L.practice ? " for +5 XP" : ""}.`}</b><p>${esc(last || "")}</p></div>` : ""}
+    <div class="spacer"></div>
+    <button class="btn" data-next ${solved ? "" : "disabled"}>Continue</button>`;
+}
+function judgeDo(i, ok, why) {
+  L.tries[i] = L.tries[i] || [];
+  if (L.tries[i].includes(true)) return;
+  L.tries[i].push(ok);
+  if (L.tries[i].length === 1) L.results[i] = ok;
+  L.doWhy = L.doWhy || {}; L.doWhy[i] = why;
+  L.stay = true; card();
+  if (ok) { sound.right(); if (!L.practice) { pop(`+${triesXp(QXP, L.tries[i].length)} XP`); sound.xp(); } } else { sound.wrong(); shake(".do-svg, .do-chips, .opts, .do-dial"); }
+  $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+let cntTimer = null;
+function wireDo(c, i) {
+  const st = L.doS[i];
+  if (c.kind === "order") $$("[data-chip]").forEach(b => b.onclick = () => {
+    const k = +b.dataset.chip;
+    if (k === st.got) { st.got++; sound.tap(); if (st.got === c.items.length) judgeDo(i, true, c.why); else { L.stay = true; card(); } }
+    else { const want = st.got; st.got = 0; judgeDo(i, false, `“${c.items[k]}” isn't next: after ${want ? `“${c.items[want - 1]}”` : "arriving"} comes “${c.items[want]}”. Start again from the top.`); }
+  });
+  if (c.kind === "dial") {
+    const r = root.querySelector(".do-dial input"), out = root.querySelector(".dial-v"), ball = root.querySelector(".do-ball"), bag = root.querySelector(".do-bag");
+    if (r) r.oninput = () => { const v = +r.value, f = Math.min(1, v / 15); st.v = v; out.innerHTML = `${v} <small>${esc(c.unit)}</small>`; ball.setAttribute("cy", 176 - v * 10); bag.setAttribute("rx", 14 + 22 * f); bag.setAttribute("ry", 8 + 26 * f); bag.setAttribute("cy", 150 + 10 * (1 - f)); };
+    const set = $("[data-set]");
+    if (set) set.onclick = () => { const v = st.v ?? c.start; v >= c.okMin && v <= c.okMax ? judgeDo(i, true, c.why) : judgeDo(i, false, c.low); };
+  }
+  if (c.kind === "count") {
+    const go = () => {
+      st.phase = "watch"; st.n = 0; st.picked = []; L.stay = true; card();
+      let left = c.secs; clearInterval(cntTimer);
+      cntTimer = setInterval(() => { left--; const el = document.getElementById("cntT"); if (el) el.textContent = left; if (left <= 0 || !el) { clearInterval(cntTimer); if (el) { st.phase = "ask"; L.stay = true; card(); } } }, 1000);
+    };
+    $("[data-watch]") && ($("[data-watch]").onclick = go);
+    $("[data-rewatch]") && ($("[data-rewatch]").onclick = go);
+    $("[data-breath]") && ($("[data-breath]").onclick = () => { st.n = (st.n || 0) + 1; document.getElementById("cntN").textContent = st.n; sound.tap(); });
+    $$("[data-copt]").forEach(b => b.onclick = () => { const k = +b.dataset.copt, o = c.options[k]; (st.picked = st.picked || []).push(k); judgeDo(i, o.ok, o.why); });
+  }
+  if (c.kind === "tap") {
+    const svg = root.querySelector(".do-tap svg"); if (!svg || (L.tries[i] || []).includes(true)) return;
+    svg.onclick = e => {
+      const z = e.target.closest("[data-zone]")?.dataset.zone;
+      if (z === "ok") judgeDo(i, true, c.why);
+      else judgeDo(i, false, ZONE_WHY[z] || c.miss);
+    };
+  }
+}
+
 function leaveLesson() {
   if (L.returnTo) return L.returnTo();
   home();
 }
 function lessonDone() {
   const { l } = L;
-  const checks = l.cards.map((c, k) => c.type === "check" ? k : -1).filter(k => k >= 0);
+  const checks = l.cards.map((c, k) => isQ(c) ? k : -1).filter(k => k >= 0);
   const score = checks.filter(k => L.results[k]).length;
   const total = lessonQXp() + 20;   // questions, plus 20 for finishing the lesson
   const { gain: xp, prev } = store.award("lesson:" + l.id, total);
-  const answers = checks.map(k => ({ q: l.cards[k].q, first: L.picked[k] ? l.cards[k].options[L.picked[k][0]].t : L.prior?.[k]?.first ?? null, ok: !!L.results[k] }));
+  const answers = checks.map(k => ({ q: l.cards[k].q, first: l.cards[k].type === "do" ? (L.tries?.[k] ? (L.results[k] ? "Right first try" : "Needed another try") : L.prior?.[k]?.first ?? null) : L.picked[k] ? l.cards[k].options[L.picked[k][0]].t : L.prior?.[k]?.first ?? null, ok: !!L.results[k] }));
   store.finishLesson(l.id, { score, max: checks.length, xp, at: new Date().toISOString() },
     { score, max_score: checks.length, seconds: Math.round((Date.now() - L.start) / 1000), answers });
   const nextL = LESSONS[LESSONS.indexOf(l) + 1];
