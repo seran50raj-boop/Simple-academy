@@ -4826,6 +4826,24 @@ body.original-landing #home-view:not(.is-current){display:none!important}
 #home-view .sa2-how{margin-top:0}
 #home-view .sa2-step{border:1px solid #efe9df;box-shadow:none}
 @media (max-width:900px){#home-view .sa2-soon{grid-template-columns:1fr}#home-view .sa2-head{margin-bottom:16px}}
+
+/* titles sit in the open sky of each cover */
+#home-view .sa2-cover{height:380px}
+#home-view .sa2-cover img{object-position:100% 100%;transform:none}
+#home-view .sa2-card:hover .sa2-cover img{transform:scale(1.04)}
+#home-view .sa2-cover::after,#home-view .sa2-card.sw .sa2-cover::after{background:none}
+#home-view .sa2-cover-title{position:absolute;z-index:2;left:26px;top:24px;max-width:52%}
+#home-view .sa2-cover-title .sa2-tag{color:var(--ink);opacity:.62;text-transform:uppercase}
+#home-view .sa2-cover-title h2{margin:8px 0 0;font:800 clamp(44px,5vw,66px)/.92 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.04em}
+#home-view .cs .sa2-cover-title h2{color:#2f1785}
+#home-view .sw .sa2-cover-title h2{color:#8c1626}
+#home-view .sa2-card{min-height:0}
+#home-view .sa2-body{padding:22px 28px 28px}
+#home-view .sa2-mini-art{position:relative}
+#home-view .sa2-mini-title{position:absolute;left:18px;top:16px;max-width:48%;display:grid;gap:8px;justify-items:start}
+#home-view .sa2-mini-title h3{margin:0;font:800 27px/1 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.025em;color:var(--ink)}
+#home-view .sa2-mini-body{padding:16px 22px 22px}
+@media (max-width:900px){#home-view .sa2-cover{height:260px}#home-view .sa2-cover-title{left:18px;top:16px}#home-view .sa2-cover-title h2{font-size:42px}}
 </style>
 </head><body class="original-landing"><div class="app-shell">
 <section aria-labelledby="welcome-title" class="sa2-home is-current" id="home-view">
@@ -4855,10 +4873,9 @@ body.original-landing #home-view:not(.is-current){display:none!important}
       <article class="sa2-card cs" id="prog-cs" aria-labelledby="cs-title">
         <div class="sa2-cover">
           <img src="assets/v566-asset-01.png" alt="Illustrated learning landscape with a brain-shaped tree beside a winding river" width="1200" height="675">
+          <div class="sa2-cover-title"><p class="sa2-tag">Critical Sim One</p><h2 id="cs-title">CS One</h2></div>
         </div>
         <div class="sa2-body">
-          <p class="sa2-tag">CRITICAL SIM ONE</p>
-          <h2 id="cs-title">CS One</h2>
           <p>Teaching with simulation, in four illustrated modules: how adults learn, Knowles's assumptions, Kolb's learning cycle and rapid-cycle deliberate practice.</p>
           <div class="sa2-meta"><span>4 modules</span><span>56 cards</span><span>No sign-in</span></div>
           <div class="sa2-actions">
@@ -4871,14 +4888,13 @@ body.original-landing #home-view:not(.is-current){display:none!important}
       <article class="sa2-card sw" id="prog-sw" aria-labelledby="sw-title">
         <div class="sa2-cover">
           <img src="assets/art/cover-simwar.svg" alt="Illustrated landscape with a heart-shaped tree carrying a pulse line, beside a winding river" width="1600" height="900">
+          <div class="sa2-cover-title"><p class="sa2-tag">OSMECON 2026 · SimWar</p><h2 id="sw-title">SimWar<br>2026</h2></div>
         </div>
         <div class="sa2-monitor" aria-hidden="true">
             <svg viewBox="0 0 200 34" preserveAspectRatio="none"><path d="M0 20h30l4-6 4 6h12l4 8 6-26 6 32 4-14h40l4-6 4 6h12l4 8 6-26 6 32 4-14h46" fill="none" stroke="#ff7a66" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
             <span class="v">118<small>HR</small></span><span class="v">88%<small>SpO₂</small></span>
           </div>
         <div class="sa2-body">
-          <p class="sa2-tag">OSMECON 2026 · SIMWAR</p>
-          <h2 id="sw-title">SimWar 2026</h2>
           <p>Pre-course work for SimWar 2026 at OSMECON 2026. Six quick lessons on the ABCDE primary survey, then one deteriorating patient. Every wrong call costs him a heart.</p>
           <div class="sa2-meta"><span>6 lessons</span><span>1 patient case</span><span>Email code sign-in</span></div>
           <div class="sa2-actions">
@@ -4898,16 +4914,16 @@ body.original-landing #home-view:not(.is-current){display:none!important}
     </div>
     <div class="sa2-soon">
       <article class="sa2-mini pb sa2-reveal" aria-labelledby="pb-title">
-        <div class="sa2-mini-art" aria-hidden="true"><img src="assets/art/cover-prebriefing.svg" alt="" width="1600" height="900" loading="lazy"></div>
-        <div class="sa2-mini-body"><span class="sa2-soon-pill">Coming soon</span><h3 id="pb-title">Prebriefing</h3><p>Setting up a simulation so learners feel safe to try: objectives, the ground rules and a clear orientation to the room.</p></div>
+        <div class="sa2-mini-art"><img src="assets/art/cover-prebriefing.svg" alt="" width="1600" height="900" loading="lazy"><div class="sa2-mini-title"><span class="sa2-soon-pill">Coming soon</span><h3 id="pb-title">Prebriefing</h3></div></div>
+        <div class="sa2-mini-body"><p>Setting up a simulation so learners feel safe to try: objectives, the ground rules and a clear orientation to the room.</p></div>
       </article>
       <article class="sa2-mini gm sa2-reveal" style="transition-delay:.08s" aria-labelledby="gm-title">
-        <div class="sa2-mini-art" aria-hidden="true"><img src="assets/art/cover-gamification.svg" alt="" width="1600" height="900" loading="lazy"></div>
-        <div class="sa2-mini-body"><span class="sa2-soon-pill">Coming soon</span><h3 id="gm-title">Gamification</h3><p>Using points, levels, timers and competition to drive deliberate practice, and knowing when game elements get in the way of learning.</p></div>
+        <div class="sa2-mini-art"><img src="assets/art/cover-gamification.svg" alt="" width="1600" height="900" loading="lazy"><div class="sa2-mini-title"><span class="sa2-soon-pill">Coming soon</span><h3 id="gm-title">Gamification</h3></div></div>
+        <div class="sa2-mini-body"><p>Using points, levels, timers and competition to drive deliberate practice, and knowing when game elements get in the way of learning.</p></div>
       </article>
       <article class="sa2-mini db sa2-reveal" style="transition-delay:.16s" aria-labelledby="db-title">
-        <div class="sa2-mini-art" aria-hidden="true"><img src="assets/art/cover-debriefing.svg" alt="" width="1600" height="900" loading="lazy"></div>
-        <div class="sa2-mini-body"><span class="sa2-soon-pill">Coming soon</span><h3 id="db-title">Debriefing</h3><p>Structured conversations after the scenario: reactions, analysis and take-aways, with practice on the questions that open people up.</p></div>
+        <div class="sa2-mini-art"><img src="assets/art/cover-debriefing.svg" alt="" width="1600" height="900" loading="lazy"><div class="sa2-mini-title"><span class="sa2-soon-pill">Coming soon</span><h3 id="db-title">Debriefing</h3></div></div>
+        <div class="sa2-mini-body"><p>Structured conversations after the scenario: reactions, analysis and take-aways, with practice on the questions that open people up.</p></div>
       </article>
     </div>
 
