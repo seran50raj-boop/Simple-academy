@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faculty dashboard · OSMECON 2026 SimWar</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="app.css">
+<style>
+body{background:#f6f6f7}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 60px;display:grid;gap:20px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{font-size:26px;flex:1}
+.card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 8px 30px rgba(22,23,26,.05);display:grid;gap:14px}
+.signin{max-width:420px;margin:40px auto}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.filters .field{min-width:180px}
+.filters select,.filters input{height:44px;border-radius:12px;border:1px solid var(--line2);padding:0 12px;font:500 15px Figtree,sans-serif;background:#fff;color:var(--ink)}
+.btn.sm{height:44px;width:auto;padding:0 18px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:#fff;border-radius:16px;padding:14px 16px;display:grid;gap:2px;box-shadow:0 8px 30px rgba(22,23,26,.05)}
+.kpi span{font-size:12px;font-weight:600;color:var(--soft)}
+.kpi b{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;font-weight:700;color:var(--soft);cursor:pointer;user-select:none}
+th[aria-sort=ascending]::after{content:" ▲"}th[aria-sort=descending]::after{content:" ▼"}
+tbody tr{cursor:pointer}tbody tr:hover{background:#fafafb}
+td.num{font-variant-numeric:tabular-nums}
+.bar-row{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;font-size:14px}
+.bar-row .b{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar-row .b i{display:block;height:100%;background:var(--ink);border-radius:6px}
+.bar-row .b i.low{background:var(--red)}
+.bar-row .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+dialog{border:0;border-radius:20px;padding:0;max-width:640px;width:calc(100% - 32px);box-shadow:0 30px 80px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(22,23,26,.35)}
+.dlg{padding:22px;display:grid;gap:12px;max-height:80vh;overflow:auto}
+.att{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+.att h3{margin:0;font-size:15px}
+.muted{color:var(--soft);font-size:13px}
+.empty{padding:30px;text-align:center;color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="wrap" id="root"><p class="muted">Loading…</p></div>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<script type="module">
+import { sb } from "./js/store.js";
+import { LESSONS, CASE } from "./js/content.js";
+
+const root = document.getElementById("root");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let email = "", D = null, F = { cls: "", q: "", sort: "name", dir: 1 };
+
+function signIn(err = "", step = "email") {
+  root.innerHTML = `<div class="card signin">
+    <p class="eyebrow red">SIMple Academy · OSMECON 2026 SimWar</p>
+    <h1 class="md">SimWar 2026 pre-course results</h1>
+    ${step === "email" ? `
+      <form id="f" class="field"><label for="em">Faculty email</label><input id="em" type="email" autocomplete="email" value="${esc(email)}" required>
+      <p class="err">${esc(err)}</p><button class="btn">Email me a code</button></form>` : `
+      <p class="body">Enter the 6-digit code sent to <b>${esc(email)}</b>.</p>
+      <form id="f" class="field"><label for="cd">Code</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="letter-spacing:.3em;font-size:22px;font-weight:700">
+      <p class="err">${esc(err)}</p><button class="btn">Sign in</button></form>
+      <button class="center-link" id="bk"><u>Use a different email</u></button>`}
+  </div>`;
+  const f = document.getElementById("f");
+  if (step === "email") {
+    document.getElementById("em").focus();
+    f.onsubmit = async e => {
+      e.preventDefault(); email = document.getElementById("em").value.trim().toLowerCase();
+      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+      error ? signIn(/not found|signups/i.test(error.message) ? "This email has no account yet. Sign in once on the course page first." : error.message) : signIn("", "code");
+    };
+  } else {
+    document.getElementById("cd").focus();
+    document.getElementById("bk").onclick = () => signIn();
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const { error } = await sb.auth.verifyOtp({ email, token: document.getElementById("cd").value.trim(), type: "email" });
+      error ? signIn("That code didn't work. Try again or ask for a new one.", "code") : start();
+    };
+  }
+}
+
+async function all(table, cols, order) {
+  const out = []; let from = 0; const size = 1000;
+  for (;;) {
+    let q = sb.from(table).select(cols).range(from, from + size - 1);
+    if (order) q = q.order(order, { ascending: true });
+    const { data, error } = await q; if (error) throw error;
+    out.push(...data); if (data.length < size) break; from += size;
+  }
+  return out;
+}
+
+async function start() {
+  root.innerHTML = `<p class="muted">Loading results…</p>`;
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return signIn();
+  const { data: isAdmin } = await sb.rpc("ps2_is_admin");
+  if (!isAdmin) {
+    root.innerHTML = `<div class="card signin"><h1 class="md">Not on the faculty list</h1><p class="body">${esc(session.user.email)} can't see class results. Ask the course owner to add this email.</p><button class="btn ghost" id="so">Sign out</button></div>`;
+    document.getElementById("so").onclick = async () => { await sb.auth.signOut(); signIn(); };
+    return;
+  }
+  try {
+    const [students, progress, attempts] = await Promise.all([
+      all("ps2_students", "*", "name"), all("ps2_progress", "user_id,data,updated_at"), all("ps2_attempts", "*", "created_at"),
+    ]);
+    D = { students, progress: Object.fromEntries(progress.map(p => [p.user_id, p])), attempts, me: session.user.email };
+    render();
+  } catch (e) {
+    root.innerHTML = `<div class="card"><h1 class="md">Couldn't load results</h1><p class="body">${esc(e.message)}</p><p class="note">If this says a table does not exist, the setup script has not been run in Supabase yet.</p></div>`;
+  }
+}
+
+function rowsFor() {
+  const nLessons = LESSONS.length, nSteps = CASE.steps.length;
+  const maxChecks = LESSONS.reduce((s, l) => s + l.cards.filter(c => c.type === "check").length, 0);
+  return D.students.filter(s => (!F.cls || s.class_code === F.cls) &&
+      (!F.q || (s.name + " " + s.roll_no + " " + s.email).toLowerCase().includes(F.q.toLowerCase())))
+    .map(s => {
+      const p = D.progress[s.id]?.data || {};
+      const lessons = p.lessons || {};
+      const done = LESSONS.filter(l => lessons[l.id]).length;
+      const checks = LESSONS.reduce((a, l) => a + (lessons[l.id]?.score || 0), 0);
+      const runs = D.attempts.filter(a => a.user_id === s.id && a.kind === "case");
+      const all = D.attempts.filter(a => a.user_id === s.id);
+      const best = p.caseBest;
+      const last = all.length ? all[all.length - 1].created_at : D.progress[s.id]?.updated_at || s.updated_at;
+      return { s, done, nLessons, checks, maxChecks, best: best ? best.score : null, hearts: best ? best.hearts : null, nSteps,
+        runs: runs.length, first: runs[0] ? runs[0].score : null, xp: p.xp || 0, last };
+    });
+}
+const SORTS = {
+  name: r => r.s.name.toLowerCase(), roll: r => r.s.roll_no, cls: r => r.s.class_code, done: r => r.done, checks: r => r.checks,
+  best: r => r.best ?? -1, first: r => r.first ?? -1, runs: r => r.runs, xp: r => r.xp, last: r => r.last || "",
+};
+const fmtDate = d => d ? new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "–";
+
+function render() {
+  const classes = [...new Set(D.students.map(s => s.class_code))].sort();
+  const rows = rowsFor().sort((a, b) => { const x = SORTS[F.sort](a), y = SORTS[F.sort](b); return (x > y ? 1 : x < y ? -1 : 0) * F.dir; });
+  const ids = new Set(rows.map(r => r.s.id));
+  const caseRuns = D.attempts.filter(a => a.kind === "case" && ids.has(a.user_id));
+  // first case attempt per student = the honest measure of what they knew
+  const firstRuns = []; const seen = new Set();
+  caseRuns.forEach(a => { if (!seen.has(a.user_id)) { seen.add(a.user_id); firstRuns.push(a); } });
+  const stepAcc = CASE.steps.map((st, k) => {
+    const reached = firstRuns.filter(a => a.answers?.[k]?.first);
+    const ok = reached.filter(a => a.answers[k].ok).length;
+    return { label: `${k + 1}. ${st.letter}`, q: st.q, pct: reached.length ? Math.round(ok / reached.length * 100) : null, n: reached.length };
+  });
+  const lessonAcc = LESSONS.map(l => {
+    const max = l.cards.filter(c => c.type === "check").length;
+    const done = rows.filter(r => D.progress[r.s.id]?.data?.lessons?.[l.id]);
+    const firstTries = D.attempts.filter(a => a.kind === "lesson" && a.item_id === l.id && ids.has(a.user_id));
+    const firstPer = []; const s2 = new Set(); firstTries.forEach(a => { if (!s2.has(a.user_id)) { s2.add(a.user_id); firstPer.push(a); } });
+    const pct = firstPer.length ? Math.round(firstPer.reduce((t, a) => t + a.score / (a.max_score || max), 0) / firstPer.length * 100) : null;
+    return { label: (l.letter ? l.letter + " · " : "") + l.title, pct, n: done.length };
+  });
+  const finished1 = rows.filter(r => r.done === r.nLessons).length;
+  const didCase = rows.filter(r => r.runs > 0).length;
+  const avgFirst = firstRuns.length ? (firstRuns.reduce((t, a) => t + a.score, 0) / firstRuns.length).toFixed(1) : "–";
+  const bars = list => list.map(b => `<div class="bar-row" title="${esc(b.q || "")}"><span>${esc(b.label)}</span><span class="b"><i class="${b.pct !== null && b.pct < 60 ? "low" : ""}" style="width:${b.pct ?? 0}%"></i></span><span class="v">${b.pct === null ? "–" : b.pct + "%"}</span></div>`).join("");
+  const th = (k, t) => `<th data-sort="${k}" aria-sort="${F.sort === k ? (F.dir > 0 ? "ascending" : "descending") : "none"}">${t}</th>`;
+
+  root.innerHTML = `
+    <div class="top"><h1>SimWar 2026 · Pre-course results</h1><span class="muted">${esc(D.me)}</span><button class="btn ghost sm" id="rf">Refresh</button><button class="btn ghost sm" id="so">Sign out</button></div>
+    <div class="card"><div class="filters">
+      <div class="field"><label for="cl">Class</label><select id="cl"><option value="">All classes</option>${classes.map(c => `<option ${c === F.cls ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
+      <div class="field" style="flex:1"><label for="q">Search name, roll no or email</label><input id="q" value="${esc(F.q)}"></div>
+      <button class="btn sm" id="csv">Download CSV</button>
+    </div></div>
+    <div class="kpis">
+      <div class="kpi"><span>Students</span><b>${rows.length}</b></div>
+      <div class="kpi"><span>Finished Part 1</span><b>${finished1}</b></div>
+      <div class="kpi"><span>Tried the case</span><b>${didCase}</b></div>
+      <div class="kpi"><span>Avg first case score</span><b>${avgFirst}<small class="muted"> / ${CASE.steps.length}</small></b></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Mr Rao · right first time, by step</h2><p class="note">From each student's first attempt. Red bars are below 60%.</p>${bars(stepAcc)}</div>
+      <div class="card"><h2>Part 1 · check questions right first time</h2><p class="note">From each student's first go at each lesson.</p>${bars(lessonAcc)}</div>
+    </div>
+    <div class="card"><h2>Students</h2><p class="note">Select a student to see every attempt and answer.</p>
+      ${rows.length ? `<div class="tbl"><table><thead><tr>${th("name", "Name")}${th("roll", "Roll no")}${th("cls", "Class")}${th("done", "Part 1")}${th("checks", "Checks")}${th("first", "Case 1st try")}${th("best", "Case best")}${th("runs", "Case runs")}${th("xp", "XP")}${th("last", "Last active")}</tr></thead>
+      <tbody>${rows.map(r => `<tr data-id="${r.s.id}"><td>${esc(r.s.name)}</td><td>${esc(r.s.roll_no)}</td><td>${esc(r.s.class_code)}</td>
+        <td class="num">${r.done}/${r.nLessons}</td><td class="num">${r.checks}/${r.maxChecks}</td>
+        <td class="num">${r.first ?? "–"}${r.first !== null ? "/" + r.nSteps : ""}</td>
+        <td class="num">${r.best ?? "–"}${r.best !== null ? `/${r.nSteps} · ${r.hearts}♥` : ""}</td>
+        <td class="num">${r.runs}</td><td class="num">${r.xp}</td><td>${fmtDate(r.last)}</td></tr>`).join("")}</tbody></table></div>`
+      : `<p class="empty">No students yet${F.cls ? " in this class" : ""}. They appear here once they sign in and enter their details.</p>`}
+    </div>`;
+  document.getElementById("cl").onchange = e => { F.cls = e.target.value; render(); };
+  const q = document.getElementById("q");
+  q.oninput = () => { F.q = q.value; clearTimeout(q._t); q._t = setTimeout(() => { const pos = q.selectionStart; render(); const n = document.getElementById("q"); n.focus(); n.setSelectionRange(pos, pos); }, 250); };
+  document.getElementById("rf").onclick = start;
+  document.getElementById("so").onclick = async () => { await sb.auth.signOut(); signIn(); };
+  document.getElementById("csv").onclick = () => csv(rows);
+  root.querySelectorAll("th[data-sort]").forEach(t => t.onclick = () => { const k = t.dataset.sort; F.dir = F.sort === k ? -F.dir : 1; F.sort = k; render(); });
+  root.querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => detail(tr.dataset.id));
+}
+
+function csv(rows) {
+  const head = ["Name", "Roll no", "Class", "Email", "Part 1 lessons done", "Check questions right first time", "Case first attempt score", "Case best score", "Hearts left (best)", "Case attempts", "XP", "Last active",
+    ...CASE.steps.map((s, k) => `Case step ${k + 1} first try (${s.letter})`)];
+  const lines = [head];
+  rows.forEach(r => {
+    const first = D.attempts.find(a => a.user_id === r.s.id && a.kind === "case");
+    lines.push([r.s.name, r.s.roll_no, r.s.class_code, r.s.email, `${r.done}/${r.nLessons}`, `${r.checks}/${r.maxChecks}`, r.first ?? "", r.best ?? "", r.hearts ?? "", r.runs, r.xp, r.last ? new Date(r.last).toISOString() : "",
+      ...CASE.steps.map((_, k) => first?.answers?.[k] ? (first.answers[k].ok ? "right" : "wrong") : "")]);
+  });
+  const text = lines.map(l => l.map(v => { v = String(v ?? ""); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv" }));
+  a.download = `simwar-2026-precourse-results${F.cls ? "-" + F.cls : ""}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function detail(id) {
+  const s = D.students.find(x => x.id === id);
+  const atts = D.attempts.filter(a => a.user_id === id).slice().reverse();
+  const name = a => a.kind === "case" ? CASE.title : (LESSONS.find(l => l.id === a.item_id)?.title || a.item_id);
+  document.getElementById("dlgBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;gap:10px"><div><h2>${esc(s.name)}</h2><p class="muted">${esc(s.roll_no)} · ${esc(s.class_code)} · ${esc(s.email)}</p></div><button class="btn ghost sm" id="cx">Close</button></div>
+    ${atts.length ? atts.map(a => `<div class="att"><h3>${a.kind === "case" ? "Case" : "Lesson"} · ${esc(name(a))} · ${a.score}/${a.max_score}${a.kind === "case" ? ` · ${a.hearts}♥ · ${a.survived ? "completed" : "out of hearts"}` : ""}</h3>
+      <p class="muted">${fmtDate(a.created_at)} · ${a.seconds ? Math.round(a.seconds / 60) + " min" : ""}</p>
+      <ul class="answers">${(a.answers || []).map(x => `<li><span class="mk ${x.ok ? "y" : "n"}">${x.ok ? "✓" : "✕"}</span><div>${esc(x.letter ? x.letter + ": " : "")}${esc(x.q)}<small>${x.first ? "Chose: " + esc(x.first) : "Not reached"}</small></div></li>`).join("")}</ul></div>`).join("")
+      : `<p class="empty">No attempts yet.</p>`}`;
+  const dlg = document.getElementById("dlg"); dlg.showModal();
+  document.getElementById("cx").onclick = () => dlg.close();
+}
+
+(async () => { const { data: { session } } = await sb.auth.getSession(); session ? start() : signIn(); })();
+</script>
+</body>
+</html>

@@ -35,7 +35,7 @@ body.clean-jump-open #clean-jump-menu{display:grid}
 <meta http-equiv="Pragma" content="no-cache"/>
 <meta http-equiv="Expires" content="0"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>SIMple Academy — Small lessons. Big ideas.</title>
+<title>SIMple Academy — CS One and SimWar 2026</title>
 <style>
     :root {
       --ink: #173135;
@@ -4650,8 +4650,24 @@ body.original-landing button:focus-visible{outline:3px solid #eba944;outline-off
  body.original-landing #profile-view .pilot-login-card{width:100%!important}
 }
 @media(prefers-reduced-motion:reduce){body.original-landing *,body.original-landing *:before,body.original-landing *:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style></head>
-<body class="original-landing"><div class="app-shell">
+</style>
+<style id="sa-programmes-v1">
+body.original-landing #profile-view .sa-programmes{display:grid;gap:14px}
+#profile-view .sa-prog{border:1px solid #e4dcef;border-radius:18px;padding:18px 18px 16px;background:#fff;display:grid;gap:6px;box-shadow:0 6px 20px rgba(49,38,107,.05)}
+#profile-view .sa-prog-cs{border-color:#e1d6f6;background:linear-gradient(180deg,#fbf8ff,#fff)}
+#profile-view .sa-prog-sw{border-color:#f6d2cb;background:linear-gradient(180deg,#fff7f5,#fff)}
+#profile-view .sa-prog .sa-prog-tag{margin:0!important;font:800 11px/1.2 Inter,Arial,sans-serif!important;letter-spacing:.14em!important;color:#6d3fe0!important}
+#profile-view .sa-prog-sw .sa-prog-tag{color:#d9402e!important}
+#profile-view .sa-prog h2{margin:0;font-size:1.25rem;line-height:1.2;color:#1f2a5c;letter-spacing:-.01em}
+#profile-view .sa-prog p{margin:0;font-size:.95rem;line-height:1.5;color:#4f5a6b}
+#profile-view .sa-prog .sa-prog-meta{font-size:.8rem;font-weight:700;color:#6b7280}
+#profile-view .sa-prog .pilot-primary-button{margin-top:6px}
+#profile-view .sa-prog-link{font-size:.85rem;font-weight:700;color:#087b73;text-decoration:none}
+#profile-view .sa-prog-link:hover{text-decoration:underline}
+#profile-view .sa-sw-button{margin-top:6px;display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:13px;background:#d9402e;color:#fff;font-weight:800;font-size:1rem;text-decoration:none;box-shadow:0 10px 22px rgba(217,64,46,.22);transition:transform .15s ease,box-shadow .15s ease}
+#profile-view .sa-sw-button:hover{transform:translateY(-1px);box-shadow:0 14px 28px rgba(217,64,46,.28)}
+</style>
+</head><body class="original-landing"><div class="app-shell">
 <section aria-labelledby="welcome-title" class="pilot-login-view restored-stage is-current" id="profile-view">
   <div class="pilot-login-card">
     <div class="pilot-login-copy">
@@ -4661,20 +4677,29 @@ body.original-landing button:focus-visible{outline:3px solid #eba944;outline-off
       </div>
 
       <div class="pilot-login-intro">
-        <p class="pilot-kicker">MODULE 01 · FOUNDATIONS OF ADULT LEARNING</p>
+        <p class="pilot-kicker">TWO PROGRAMMES · CS ONE AND SIMWAR 2026</p>
         <h1 id="welcome-title">Small lessons.<br><em>Big ideas.</em></h1>
         <p class="pilot-tagline">Because your brain deserves better.</p>
-        <p class="pilot-login-explainer">Explore illustrated lessons, make your own learning choices and progress at your pace. No sign-in required.</p>
+        <p class="pilot-login-explainer">Illustrated lessons and patient cases you work through at your own pace. Choose a programme to begin.</p>
       </div>
 
-      <div class="pilot-login-form" aria-label="Begin learning">
-<p class="restored-cta-copy">Explore four illustrated modules, from the foundations of Andragogy through Knowles’s assumptions, Kolb’s learning cycle and rapid-cycle practice.</p>
-<button class="pilot-primary-button" id="original-landing-start" type="button">Begin learning →</button>
-<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-  <a href="./knowles-clearline.html?v=3" style="box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:47px;border:2px solid #0a8277;border-radius:13px;padding:11px 17px;color:#087b73;font-weight:850;font-size:.95rem;text-decoration:none;background:#f0fff7">Try the new Clearline lessons →</a>
-  <span style="font-size:.81rem;color:#586b67">Three illustrated Knowles chapters</span>
-</div>
-<p class="restored-learning-note">Four free modules · 56 cards · 24 question checkpoints. No login required. Your progress stays in this browser. These courses do not award accredited CME/CPD credit or competency certification.</p>
+      <div class="pilot-login-form sa-programmes" aria-label="Choose a programme">
+  <article class="sa-prog sa-prog-cs">
+    <p class="sa-prog-tag">CRITICAL SIM ONE · CS ONE</p>
+    <h2>Teaching with simulation</h2>
+    <p>Four illustrated modules on how adults learn and how to teach with simulation: Andragogy, Knowles’s assumptions, Kolb’s learning cycle and rapid-cycle deliberate practice.</p>
+    <p class="sa-prog-meta">4 modules · 56 cards · No sign-in</p>
+    <button class="pilot-primary-button" id="original-landing-start" type="button">Begin CS One →</button>
+    <a class="sa-prog-link" href="./knowles-clearline.html?v=3">Or try the new Knowles Clearline chapters →</a>
+  </article>
+  <article class="sa-prog sa-prog-sw">
+    <p class="sa-prog-tag">OSMECON 2026 · SIMWAR</p>
+    <h2>SimWar 2026 pre-course</h2>
+    <p>Pre-course work for SimWar 2026 at OSMECON 2026. Six short lessons on the ABCDE primary survey, then one deteriorating patient to manage.</p>
+    <p class="sa-prog-meta">6 lessons · 1 patient case · Sign in with an email code</p>
+    <a class="sa-sw-button" href="./simwar/">Start the SimWar pre-course →</a>
+  </article>
+<p class="restored-learning-note">Free to use. CS One keeps your progress in this browser; the SimWar pre-course saves it to your email so your organisers can see it. Neither awards accredited CME/CPD credit or competency certification.</p>
 <a href="./site-info.html">Learning &amp; privacy information</a>
 </div>
 
@@ -4687,7 +4712,7 @@ body.original-landing button:focus-visible{outline:3px solid #eba944;outline-off
         <cite>— Malcolm Knowles</cite>
       </div>
       <div class="pilot-visual-image"><img alt="Illustrated learning landscape with a brain-shaped tree and winding river" src="assets/v566-asset-01.png"/></div>
-      <div class="pilot-visual-footer"><span>MODULE 01</span><strong>Andragogy</strong><span class="pilot-arrow">→</span><span>14 CARDS</span><strong>6 Questions</strong></div>
+      <div class="pilot-visual-footer"><span>CS ONE</span><strong>4 modules</strong><span class="pilot-arrow">·</span><span>SIMWAR 2026</span><strong>ABCDE pre-course</strong></div>
     </aside>
   </div>
 </section>

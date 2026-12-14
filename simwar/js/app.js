@@ -1,0 +1,375 @@
+import { COURSE, ART, LESSONS, CASE } from "./content.js";
+import { auth, store } from "./store.js";
+
+const root = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = sel => root.querySelector(sel);
+const $$ = sel => [...root.querySelectorAll(sel)];
+
+const ICON = {
+  back: `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#16171a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  go: `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  heart: on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.4-7 10-7 10z" ${on ? 'fill="#d9402e"' : 'fill="none" stroke="#c9ccd2" stroke-width="1.8"'}/></svg>`,
+  ecg: `<svg class="ecg" viewBox="0 0 318 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26h38l5-5 5 5h14l4 6 6-26 6 34 5-14h30l6-5 6 5h20l4 6 6-26 6 34 5-14h30l6-5 6 5h20l4 6 6-26 6 34 5-14h20" fill="none" stroke="#d9402e" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`,
+};
+const badgeFor = l => l.letter || "→";
+/* Show answer options in a random order (kept fixed while the question is on screen). */
+function shuffled(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function show(html, focusSel) {
+  root.innerHTML = `<div class="screen">${html}</div>`;
+  window.scrollTo(0, 0);
+  const f = focusSel && $(focusSel);
+  if (f) f.focus({ preventScroll: true });
+}
+function syncLine() {
+  const s = store.sync, p = store.pending;
+  const map = { ok: ["ok", "Progress saved"], saving: ["", "Saving…"], offline: ["bad", "Offline: saved on this phone, will upload later"], error: ["bad", "Could not save to the cloud yet"], idle: ["", "Progress is saved to your account"] };
+  const [cls, txt] = map[s] || map.idle;
+  return `<div class="sync ${cls}" role="status"><span class="dot"></span>${txt}${p && s !== "ok" ? ` · ${p} waiting` : ""}${s === "error" || s === "offline" ? ` <button class="center-link" data-retry><u>Try again</u></button>` : ""}</div>`;
+}
+function wireSync() {
+  const b = $("[data-retry]"); if (b) b.onclick = () => store.retry();
+}
+
+/* ================= sign in ================= */
+let pendingEmail = "";
+function signIn(err = "") {
+  show(`
+    <div class="bar"><span class="brand"><b>SIMple Academy</b> · ${esc(COURSE.event)}</span></div>
+    <div class="home-head">
+      <p class="eyebrow red" style="margin:0">${esc(COURSE.kicker)} at OSMECON 2026</p>
+      <h1>${esc(COURSE.title)}</h1>
+      <p class="body">${esc(COURSE.subtitle)}</p>
+    </div>
+    <form id="f" class="field" novalidate>
+      <label for="email">Your email</label>
+      <input id="email" type="email" inputmode="email" autocomplete="email" required value="${esc(pendingEmail)}" placeholder="name@college.edu">
+      <p class="err" id="err" role="alert">${esc(err)}</p>
+      <button class="btn" type="submit">Email me a sign-in code</button>
+    </form>
+    <p class="note">We will send a 6-digit code to this email. No password needed. Your progress is saved to this email, so you can continue on any phone or laptop.</p>
+    <div class="spacer"></div>
+    <p class="footer-note">Pre-course work for SimWar 2026 at OSMECON 2026 · SIMple Academy</p>`, "#email");
+  $("#f").onsubmit = async e => {
+    e.preventDefault();
+    const email = $("#email").value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("#err").textContent = "Please enter a valid email address."; return; }
+    const btn = $("#f .btn"); btn.disabled = true; btn.textContent = "Sending…";
+    try { await auth.sendCode(email); pendingEmail = email; codeScreen(); }
+    catch (ex) { btn.disabled = false; btn.textContent = "Email me a sign-in code"; $("#err").textContent = friendly(ex); }
+  };
+}
+function friendly(ex) {
+  const m = String(ex?.message || ex || "");
+  if (/rate|security purposes|seconds/i.test(m)) return "Please wait a minute before asking for another code.";
+  if (/expired|invalid|token/i.test(m)) return "That code didn't work. Check it, or ask for a new one.";
+  if (/fetch|network/i.test(m)) return "No connection. Check your internet and try again.";
+  return m || "Something went wrong. Please try again.";
+}
+function codeScreen(err = "") {
+  show(`
+    <div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">Sign in</span></div>
+    <h1 class="md">Check your email</h1>
+    <p class="body">We sent a 6-digit code to <b>${esc(pendingEmail)}</b>. It can take a minute to arrive; check spam too.</p>
+    <form id="f" class="field" novalidate>
+      <label for="code">6-digit code</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="123456" style="letter-spacing:.3em;font-size:22px;font-weight:700">
+      <p class="err" id="err" role="alert">${esc(err)}</p>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+    <button class="center-link" data-resend>Didn't get it? <u>Send a new code</u></button>`, "#code");
+  $("[data-back]").onclick = () => signIn();
+  const code = $("#code");
+  code.oninput = () => { code.value = code.value.replace(/\D/g, "").slice(0, 6); if (code.value.length === 6) $("#f").requestSubmit(); };
+  $("#f").onsubmit = async e => {
+    e.preventDefault();
+    if (code.value.length !== 6) { $("#err").textContent = "Enter all 6 digits."; return; }
+    const btn = $("#f .btn"); btn.disabled = true; btn.textContent = "Checking…";
+    try { await auth.verify(pendingEmail, code.value); route(); }
+    catch (ex) { btn.disabled = false; btn.textContent = "Sign in"; $("#err").textContent = friendly(ex); code.select(); }
+  };
+  $("[data-resend]").onclick = async () => {
+    try { await auth.sendCode(pendingEmail); $("#err").textContent = "A new code is on its way."; }
+    catch (ex) { $("#err").textContent = friendly(ex); }
+  };
+}
+function profileScreen(err = "") {
+  const p = auth.profile || {};
+  show(`
+    <div class="bar"><span class="bar-title">Your details</span></div>
+    <h1 class="md">Tell us who you are</h1>
+    <p class="body">The SimWar faculty see these with your results.</p>
+    <form id="f" novalidate style="display:grid;gap:14px">
+      <div class="field"><label for="name">Full name</label><input id="name" autocomplete="name" required value="${esc(p.name)}"></div>
+      <div class="field"><label for="roll">Roll or registration number</label><input id="roll" required value="${esc(p.roll_no)}"></div>
+      <div class="field"><label for="cls">Team or class code</label><input id="cls" required autocapitalize="characters" value="${esc(p.class_code)}" placeholder="From your SimWar team or organiser"></div>
+      <p class="err" id="err" role="alert">${esc(err)}</p>
+      <button class="btn" type="submit">Save and start</button>
+    </form>
+    <p class="note">Signed in as ${esc(auth.user?.email)}.</p>`, "#name");
+  $("#f").onsubmit = async e => {
+    e.preventDefault();
+    const name = $("#name").value.trim(), roll_no = $("#roll").value.trim(), class_code = $("#cls").value.trim();
+    if (!name || !roll_no || !class_code) { $("#err").textContent = "Please fill in all three."; return; }
+    const btn = $("#f .btn"); btn.disabled = true; btn.textContent = "Saving…";
+    try { await auth.saveProfile({ name, roll_no, class_code }); home(); }
+    catch (ex) { btn.disabled = false; btn.textContent = "Save and start"; $("#err").textContent = friendly(ex); }
+  };
+}
+
+/* ================= home ================= */
+function home() {
+  const p = auth.profile;
+  const doneCount = LESSONS.filter(l => store.lesson(l.id)).length;
+  const best = store.caseBest;
+  const rows = LESSONS.map(l => {
+    const r = store.lesson(l.id);
+    const checks = l.cards.filter(c => c.type === "check").length;
+    return `<li><button class="row ${r ? "done" : ""}" data-lesson="${l.id}">
+      <span class="badge" aria-hidden="true">${esc(badgeFor(l))}</span>
+      <span class="txt"><b>${esc(l.title)}</b><span>${r ? `Done · ${r.score}/${checks} first try` : `${checks} question${checks > 1 ? "s" : ""}`}</span></span>
+      <span class="go">${ICON.go}</span></button></li>`;
+  }).join("");
+  show(`
+    <div class="bar"><span class="brand"><b>SIMple Academy</b> · ${esc(COURSE.event)}</span><span class="spacer"></span><span class="xp">${store.xp} XP</span></div>
+    <div class="home-head">
+      <p class="who">Hi ${esc(p?.name?.split(" ")[0] || "there")} · <span class="pill">${esc(p?.class_code || "")}</span></p>
+      <p class="eyebrow red" style="margin:0">${esc(COURSE.kicker)}</p>
+      <h1>${esc(COURSE.title)}</h1>
+      <p class="body">${esc(COURSE.subtitle)}</p>
+    </div>
+    <section class="part" aria-labelledby="p1">
+      <div class="part-h"><p class="eyebrow" id="p1">Part 1 · Guidelines</p><span class="xp">${doneCount}/${LESSONS.length}</span></div>
+      <div class="mini-track"><i style="width:${(doneCount / LESSONS.length) * 100}%"></i></div>
+      <ul class="list">${rows}</ul>
+    </section>
+    <section class="part" aria-labelledby="p2">
+      <div class="part-h"><p class="eyebrow red" id="p2">Part 2 · The patient</p></div>
+      <button class="case-card" data-case>
+        <span class="t">${esc(CASE.title)}</span>
+        <span class="body">${esc(CASE.teaser)} Eight decisions, three hearts.</span>
+        ${best ? `<span class="pill ${best.score === CASE.steps.length ? "green" : ""}">Best: ${best.score}/${CASE.steps.length} first try · ${best.hearts} ♥ left</span>`
+               : doneCount < LESSONS.length ? `<span class="pill">Best after Part 1</span>` : `<span class="pill red">Ready when you are</span>`}
+      </button>
+    </section>
+    <div class="spacer"></div>
+    ${syncLine()}
+    <button class="center-link" data-out>Not ${esc(p?.name || "you")}? <u>Sign out</u></button>`);
+  $$("[data-lesson]").forEach(b => b.onclick = () => lesson(b.dataset.lesson));
+  $("[data-case]").onclick = () => caseIntro();
+  $("[data-out]").onclick = async () => { await auth.signOut(); pendingEmail = ""; signIn(); };
+  wireSync();
+}
+
+/* ================= lesson player ================= */
+let L = null; // { l, i, results:{}, seenTabs:Set, xp, start, returnTo }
+function lesson(id, returnTo = null) {
+  const l = LESSONS.find(x => x.id === id);
+  L = { l, i: 0, results: {}, seen: new Set([0]), tab: 0, start: Date.now(), returnTo, picked: {}, order: {} };
+  card();
+}
+function card() {
+  const { l, i } = L, c = l.cards[i];
+  const pct = (i / l.cards.length) * 100;
+  const checksBefore = l.cards.slice(0, i).filter(x => x.type === "check").length;
+  const xp = Object.values(L.results).filter(Boolean).length * 10;
+  const head = `<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button>
+      <div class="track" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Lesson progress"><i style="width:${pct}%"></i></div>
+      <span class="xp">+${xp} XP</span></div>
+    <p class="eyebrow ${l.letter ? "red" : ""}">Part 1 · ${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</p>`;
+  let body = "";
+  if (c.type === "idea") {
+    L.tab = L.tab || 0; L.seen = L.seen || new Set([0]);
+    const items = c.tabs.items;
+    body = `<h1 class="md">${esc(c.headline)}</h1>
+      <div class="idea">${ART[c.art] || ""}<p class="lead">${esc(c.lead)}</p></div>
+      <div class="rule"></div>
+      <p class="q-small">${esc(c.tabs.prompt)}</p>
+      <div class="tabs" role="tablist">${items.map((t, k) => `<button class="tab ${L.seen.has(k) ? "seen" : ""}" role="tab" id="t${k}" aria-controls="tp" aria-selected="${k === L.tab}" tabindex="${k === L.tab ? 0 : -1}" data-tab="${k}">${esc(t.label)}</button>`).join("")}</div>
+      <div class="panel" role="tabpanel" id="tp" aria-labelledby="t${L.tab}"><p class="t">${esc(items[L.tab].title)}</p><p class="body">${esc(items[L.tab].body)}</p></div>
+      <div class="spacer"></div>
+      ${L.seen.size < items.length ? `<p class="hint" style="text-align:center">Tap each tab to continue (${L.seen.size}/${items.length})</p>` : ""}
+      <button class="btn" data-next ${L.seen.size < items.length ? "disabled" : ""}>Continue</button>`;
+  } else if (c.type === "rules") {
+    body = `<h1 class="md">${esc(c.headline)}</h1>
+      <ol class="rules">${c.items.map((r, k) => `<li><span class="n">${k + 1}</span><div><b>${esc(r.t)}</b><span>${esc(r.d)}</span></div></li>`).join("")}</ol>
+      <div class="spacer"></div><button class="btn" data-next>Continue</button>`;
+  } else {
+    const picked = L.picked[i] || [];
+    const solved = picked.some(k => c.options[k].ok);
+    const last = picked.length ? c.options[picked[picked.length - 1]] : null;
+    body = `<p class="eyebrow">Question ${checksBefore + 1}</p>
+      <h1 class="md">${esc(c.q)}</h1>
+      <div class="opts">${(L.order[i] = L.order[i] || shuffled(c.options.length)).map(k => {
+        const o = c.options[k];
+        const cls = picked.includes(k) ? (o.ok ? "right" : "wrong") : solved ? "dim" : "";
+        return `<button class="opt ${cls}" data-opt="${k}" ${picked.includes(k) || solved ? "disabled" : ""}>${esc(o.t)}</button>`;
+      }).join("")}</div>
+      ${last ? `<div class="feedback ${last.ok ? "ok" : "no"}" role="status"><b>${last.ok ? (picked.length === 1 ? "Correct. +10 XP" : "Correct.") : "Not quite. Try again."}</b><p>${esc(last.why)}</p></div>` : ""}
+      <div class="spacer"></div>
+      <button class="btn" data-next ${solved ? "" : "disabled"}>Continue</button>`;
+  }
+  show(head + body);
+  $("[data-back]").onclick = () => leaveLesson();
+  const next = $("[data-next]");
+  if (next) next.onclick = () => { L.i++; L.tab = 0; L.seen = new Set([0]); L.i >= l.cards.length ? lessonDone() : card(); };
+  $$("[data-tab]").forEach(b => {
+    b.onclick = () => { L.tab = +b.dataset.tab; L.seen.add(L.tab); card(); $(`#t${L.tab}`)?.focus(); };
+    b.onkeydown = e => {
+      const n = c.tabs.items.length;
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); L.tab = (L.tab + (e.key === "ArrowRight" ? 1 : n - 1)) % n; L.seen.add(L.tab); card(); $(`#t${L.tab}`)?.focus(); }
+    };
+  });
+  $$("[data-opt]").forEach(b => b.onclick = () => {
+    const k = +b.dataset.opt;
+    (L.picked[i] = L.picked[i] || []).push(k);
+    if (L.picked[i].length === 1) L.results[i] = !!c.options[k].ok;
+    card();
+    $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+}
+function leaveLesson() {
+  if (L.returnTo) return L.returnTo();
+  home();
+}
+function lessonDone() {
+  const { l } = L;
+  const checks = l.cards.map((c, k) => c.type === "check" ? k : -1).filter(k => k >= 0);
+  const score = checks.filter(k => L.results[k]).length;
+  const first = !store.lesson(l.id);
+  const xp = score * 10 + (first ? 20 : 0);
+  const answers = checks.map(k => ({ q: l.cards[k].q, first: l.cards[k].options[L.picked[k][0]].t, ok: !!L.results[k] }));
+  store.finishLesson(l.id, { score, max: checks.length, xp, at: new Date().toISOString() },
+    { score, max_score: checks.length, seconds: Math.round((Date.now() - L.start) / 1000), answers });
+  const nextL = LESSONS[LESSONS.indexOf(l) + 1];
+  show(`
+    <div class="bar"><span class="bar-title">Part 1 · ${esc(l.title)}</span></div>
+    <p class="eyebrow red">Lesson complete</p>
+    <h1>${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</h1>
+    <div class="score"><b>${score}/${checks.length}</b><span>right first time</span></div>
+    <div class="stat-grid"><div class="stat"><span>XP earned</span><b>+${xp}</b></div><div class="stat"><span>Total XP</span><b>${store.xp}</b></div></div>
+    <div class="spacer"></div>
+    ${syncLine()}
+    ${L.returnTo ? `<button class="btn" data-ret>Back to Mr Rao</button>`
+      : nextL ? `<button class="btn" data-next>Next: ${esc(nextL.title)}</button><button class="btn ghost" data-home>Back to the course</button>`
+      : `<button class="btn red" data-case>Meet the patient: ${esc(CASE.title)}</button><button class="btn ghost" data-home>Back to the course</button>`}`);
+  const ret = L.returnTo;
+  $("[data-ret]") && ($("[data-ret]").onclick = () => ret());
+  $("[data-next]") && ($("[data-next]").onclick = () => lesson(nextL.id));
+  $("[data-home]") && ($("[data-home]").onclick = () => home());
+  $("[data-case]") && ($("[data-case]").onclick = () => caseIntro());
+  wireSync();
+}
+
+/* ================= patient case ================= */
+let C = null; // { step, hearts, picked:{}, start, lost:false }
+function caseIntro() {
+  show(`
+    <div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">Part 2 · ${esc(CASE.title)}</span></div>
+    <p class="eyebrow red">Part 2 · The patient</p>
+    <h1>${esc(CASE.intro.headline)}</h1>
+    <p class="body">${esc(CASE.intro.body)}</p>
+    <div class="stat-grid"><div class="stat"><span>Decisions</span><b>${CASE.steps.length}</b></div><div class="stat"><span>Hearts</span><b><span class="hearts">${ICON.heart(1).repeat(CASE.hearts)}</span></b></div></div>
+    <p class="note">Stuck? Each step has a link back to the guideline. Your score counts the answers you get right first time.</p>
+    <div class="spacer"></div>
+    <button class="btn red" data-go>Go to the bedside</button>`);
+  $("[data-back]").onclick = () => home();
+  $("[data-go]").onclick = () => { C = { step: 0, hearts: CASE.hearts, picked: {}, order: {}, start: Date.now(), justLost: false }; step(); };
+}
+function heartsHtml() {
+  let h = ""; for (let k = 0; k < CASE.hearts; k++) h += `<span class="${C.justLost && k === C.hearts ? "lost" : ""}">${ICON.heart(k < C.hearts)}</span>`;
+  return `<span class="hearts" aria-label="${C.hearts} of ${CASE.hearts} hearts left">${h}</span>`;
+}
+function vitalsHtml(v) {
+  if (!v) return `<div class="monitor"><p class="body" style="margin:0">Not on a monitor yet.</p></div>`;
+  const cell = (k, label, unit = "") => `<div><span>${label}</span><strong class="${k === "BP" ? "bp " : ""}${v[k][1] ? "bad" : ""}">${esc(v[k][0])}${unit}</strong></div>`;
+  return `<div class="monitor" aria-label="Monitor">${ICON.ecg}<div class="vitals">${cell("HR", "HR")}${cell("SpO2", "SpO₂", "%")}${cell("BP", "BP")}${cell("RR", "RR")}${cell("GCS", "GCS")}</div></div>`;
+}
+function step() {
+  const s = CASE.steps[C.step], n = CASE.steps.length;
+  const picked = C.picked[C.step] || [];
+  const solved = picked.some(k => s.options[k].ok);
+  const last = picked.length ? s.options[picked[picked.length - 1]] : null;
+  const lessonRef = LESSONS.find(l => l.id === s.lesson);
+  show(`
+    <div class="bar"><button class="icon-btn" aria-label="Leave the case" data-back>${ICON.back}</button>
+      <span class="bar-title">Part 2 · ${esc(CASE.title)} · Step ${C.step + 1} of ${n}</span>${heartsHtml()}</div>
+    ${vitalsHtml(s.vitals)}
+    <p class="body">${esc(s.text)}</p>
+    <div style="display:grid;gap:6px"><p class="eyebrow red" style="margin:0">${esc(s.letter)}</p><h1 class="md">${esc(s.q)}</h1></div>
+    <div class="mini-track"><i style="width:${(C.step / n) * 100}%"></i></div>
+    <div class="opts">${(C.order[C.step] = C.order[C.step] || shuffled(s.options.length)).map(k => {
+      const o = s.options[k];
+      const cls = picked.includes(k) ? (o.ok ? "right" : "wrong") : solved ? "dim" : "";
+      return `<button class="opt ${cls}" data-opt="${k}" ${picked.includes(k) || solved ? "disabled" : ""}>${esc(o.t)}</button>`;
+    }).join("")}</div>
+    ${last ? `<div class="feedback ${last.ok ? "ok" : "no"}" role="status"><b>${last.ok ? "Good call." : "He gets worse. You lose a heart."}</b><p>${esc(last.why)}</p></div>` : ""}
+    <div class="spacer"></div>
+    ${solved ? `<button class="btn" data-next>${C.step + 1 < n ? "Next" : "See how he is doing"}</button>` : ""}
+    ${lessonRef ? `<button class="center-link" data-review>Unsure? Review <u>Guidelines · ${esc(lessonRef.short)}</u></button>` : ""}`);
+  C.justLost = false;
+  $("[data-back]").onclick = () => { if (confirm("Leave the case? Your progress on this attempt will be lost.")) home(); };
+  $("[data-review]") && ($("[data-review]").onclick = () => lesson(s.lesson, () => step()));
+  $("[data-next]") && ($("[data-next]").onclick = () => { C.step++; C.step < n ? step() : caseEnd(true); });
+  $$("[data-opt]").forEach(b => b.onclick = () => {
+    const k = +b.dataset.opt;
+    (C.picked[C.step] = C.picked[C.step] || []).push(k);
+    if (!s.options[k].ok) { C.hearts--; C.justLost = true; navigator.vibrate?.(120); }
+    if (C.hearts <= 0) return caseEnd(false);
+    step();
+    $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+}
+function caseEnd(survived) {
+  const n = CASE.steps.length;
+  const firstOk = k => { const p = C.picked[k]; return !!(p && CASE.steps[k].options[p[0]].ok); };
+  const score = CASE.steps.filter((_, k) => firstOk(k)).length;
+  const hearts = Math.max(0, C.hearts);
+  const seconds = Math.round((Date.now() - C.start) / 1000);
+  const xp = survived ? score * 15 + hearts * 10 : score * 5;
+  const answers = CASE.steps.map((s, k) => {
+    const p = C.picked[k];
+    return { step: k + 1, letter: s.letter, q: s.q, first: p ? s.options[p[0]].t : null, ok: firstOk(k), tries: p ? p.length : 0 };
+  });
+  store.finishCase({ score: survived ? score : 0, max: n, hearts, survived, xp, at: new Date().toISOString() },
+    { score, max_score: n, hearts, seconds, answers, survived });
+  const mins = Math.floor(seconds / 60), secs = String(seconds % 60).padStart(2, "0");
+  show(`
+    <div class="bar"><span class="bar-title">Part 2 · ${esc(CASE.title)}</span>${heartsHtml()}</div>
+    ${survived ? vitalsHtml(CASE.outro.vitals) : ""}
+    <p class="eyebrow ${survived ? "" : "red"}">${survived ? "Case complete" : "Out of hearts"}</p>
+    <h1 class="md">${survived ? esc(CASE.outro.good) : "Mr Rao deteriorated. The outreach team takes over."}</h1>
+    <div class="score"><b>${score}/${n}</b><span>right first time</span></div>
+    <div class="stat-grid">
+      <div class="stat"><span>Hearts left</span><b>${hearts}/${CASE.hearts}</b></div>
+      <div class="stat"><span>Time</span><b>${mins}:${secs}</b></div>
+      <div class="stat"><span>XP earned</span><b>+${xp}</b></div>
+      <div class="stat"><span>Total XP</span><b>${store.xp}</b></div>
+    </div>
+    <h2>Your decisions</h2>
+    <ul class="answers">${answers.map(a => `<li><span class="mk ${a.ok ? "y" : "n"}" aria-label="${a.ok ? "Right first time" : "Not first time"}">${a.ok ? "✓" : "✕"}</span><div>${esc(a.letter)}: ${esc(a.q)}<small>${a.first ? "You chose: " + esc(a.first) : "Not reached"}</small></div></li>`).join("")}</ul>
+    ${syncLine()}
+    <button class="btn red" data-again>Try the case again</button>
+    <button class="btn ghost" data-home>Back to the course</button>`);
+  $("[data-again]").onclick = () => caseIntro();
+  $("[data-home]").onclick = () => home();
+  wireSync();
+}
+
+/* ================= routing ================= */
+function route() {
+  if (!auth.user) return signIn();
+  if (!auth.profile) return profileScreen();
+  home();
+}
+store.on(() => {
+  // refresh the save-status line in place, without re-rendering the screen
+  const el = root.querySelector(".sync");
+  if (el) { const t = document.createElement("div"); t.innerHTML = syncLine(); el.replaceWith(t.firstElementChild); wireSync(); }
+});
+(async () => {
+  root.innerHTML = `<div class="screen"><p class="body" style="margin:auto">Loading…</p></div>`;
+  try { await auth.restore(); } catch (_) {}
+  route();
+})();

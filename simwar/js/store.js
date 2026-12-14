@@ -1,0 +1,153 @@
+/* Sign-in (Supabase email code) and progress that follows the student between devices.
+   Progress is kept in this browser first, then saved to the cloud whenever there is a connection. */
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+export const CONFIG = {
+  supabaseUrl: "https://dauedpcbdekbktxeaxch.supabase.co",
+  supabaseKey: "sb_publishable_kwfQax8qHqof1DsQ30fpHQ_-GNr6lSb",
+  course: "primary-survey-v2",
+};
+
+export const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {
+  auth: { persistSession: true, autoRefreshToken: true, storageKey: "sa-ps2-auth" },
+});
+
+const blank = () => ({ v: 3, lessons: {}, caseBest: null, caseRuns: 0, xp: 0, queue: [], updated: 0 });
+const keyFor = uid => `sa-ps2-progress-${uid}`;
+
+let user = null;      // supabase auth user
+let profile = null;   // row in ps2_students
+let data = blank();
+const listeners = new Set();
+let syncState = "idle"; // idle | saving | ok | offline | error
+
+function emit() { listeners.forEach(fn => { try { fn(); } catch (_) {} }); }
+function readLocal(uid) {
+  try { const raw = JSON.parse(localStorage.getItem(keyFor(uid)) || "null"); if (raw && raw.v === 3) return { ...blank(), ...raw }; } catch (_) {}
+  return blank();
+}
+function writeLocal() { if (user) try { localStorage.setItem(keyFor(user.id), JSON.stringify(data)); } catch (_) {} }
+
+/* Merge two progress records, keeping the best of each. */
+function better(a, b) {
+  if (!a) return b; if (!b) return a;
+  if (b.score !== a.score) return b.score > a.score ? b : a;
+  return (b.hearts ?? 0) > (a.hearts ?? 0) ? b : a;
+}
+function merge(local, remote) {
+  const out = blank();
+  const ids = new Set([...Object.keys(local.lessons || {}), ...Object.keys(remote.lessons || {})]);
+  ids.forEach(id => { out.lessons[id] = better(local.lessons?.[id], remote.lessons?.[id]); });
+  out.caseBest = better(local.caseBest, remote.caseBest);
+  out.caseRuns = Math.max(local.caseRuns || 0, remote.caseRuns || 0);
+  out.xp = Math.max(local.xp || 0, remote.xp || 0);
+  out.queue = local.queue || [];
+  out.updated = Math.max(local.updated || 0, remote.updated || 0);
+  return out;
+}
+
+/* ---------------- auth ---------------- */
+export const auth = {
+  get user() { return user; },
+  get profile() { return profile; },
+  async sendCode(email) {
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    if (error) throw error;
+  },
+  async verify(email, token) {
+    const { data: d, error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+    if (error) throw error;
+    await adopt(d.user);
+  },
+  async restore() {
+    const { data: d } = await sb.auth.getSession();
+    if (d?.session?.user) await adopt(d.session.user);
+    return user;
+  },
+  async saveProfile({ name, roll_no, class_code }) {
+    const row = { id: user.id, email: user.email, name, roll_no, class_code: class_code.toUpperCase(), updated_at: new Date().toISOString() };
+    const { error } = await sb.from("ps2_students").upsert(row);
+    if (error) throw error;
+    profile = row; emit();
+  },
+  async signOut() {
+    try { await sb.auth.signOut(); } catch (_) {}
+    user = null; profile = null; data = blank(); emit();
+  },
+};
+
+async function adopt(u) {
+  user = u;
+  data = readLocal(u.id);
+  try {
+    const { data: p } = await sb.from("ps2_students").select("*").eq("id", u.id).maybeSingle();
+    profile = p || null;
+  } catch (_) { profile = profile || null; }
+  await pull();
+  emit();
+}
+
+/* ---------------- progress ---------------- */
+async function pull() {
+  if (!user) return;
+  try {
+    const { data: row, error } = await sb.from("ps2_progress").select("data").eq("user_id", user.id).maybeSingle();
+    if (error) throw error;
+    if (row?.data) data = merge(data, row.data);
+    writeLocal();
+    await push();
+  } catch (_) { syncState = navigator.onLine ? "error" : "offline"; }
+}
+
+let pushing = null;
+async function push() {
+  if (!user) return;
+  if (pushing) return pushing;
+  pushing = (async () => {
+    syncState = "saving"; emit();
+    try {
+      const snapshot = { ...data, queue: [] };
+      const { error } = await sb.from("ps2_progress").upsert({ user_id: user.id, data: snapshot, updated_at: new Date().toISOString() });
+      if (error) throw error;
+      while (data.queue.length) {
+        const row = data.queue[0];
+        const { error: e2 } = await sb.from("ps2_attempts").insert({ ...row, user_id: user.id });
+        if (e2) throw e2;
+        data.queue.shift(); writeLocal();
+      }
+      syncState = "ok";
+    } catch (e) {
+      syncState = navigator.onLine ? "error" : "offline";
+    }
+    pushing = null; emit();
+  })();
+  return pushing;
+}
+window.addEventListener("online", () => push());
+
+export const store = {
+  on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  get sync() { return syncState; },
+  get pending() { return data.queue.length; },
+  get xp() { return data.xp; },
+  lesson(id) { return data.lessons[id] || null; },
+  get caseBest() { return data.caseBest; },
+  get caseRuns() { return data.caseRuns; },
+
+  finishLesson(id, rec, attempt) {
+    data.lessons[id] = better(data.lessons[id], rec);
+    data.xp += rec.xp || 0;
+    data.updated = Date.now();
+    data.queue.push({ course: CONFIG.course, kind: "lesson", item_id: id, ...attempt });
+    writeLocal(); emit(); return push();
+  },
+  finishCase(rec, attempt) {
+    data.caseBest = better(data.caseBest, rec);
+    data.caseRuns = (data.caseRuns || 0) + 1;
+    data.xp += rec.xp || 0;
+    data.updated = Date.now();
+    data.queue.push({ course: CONFIG.course, kind: "case", item_id: "mr-rao", ...attempt });
+    writeLocal(); emit(); return push();
+  },
+  retry: () => push(),
+};
