@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Instructor dashboard · SIMple Academy</title>
+<link rel="icon" href="./simwar/assets/simdia-logo.svg">
+<style>
+:root{--ink:#16171a;--muted:#5c6068;--soft:#8a8f99;--line:#eceef1;--line2:#e3e5e9;--green:#1f7a4d;--red:#c63a2a}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f6f7;font:300 15px/1.5 Jost,"Segoe UI",system-ui,sans-serif;color:var(--ink)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 60px;display:grid;gap:20px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.top h1{flex:1;font-weight:300;font-size:30px;margin:0}
+.logo{width:120px}
+.card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 8px 30px rgba(22,23,26,.05);display:grid;gap:12px;align-content:start}
+.card h2{margin:0;font-weight:400;font-size:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tile{display:grid;gap:4px;padding:16px;border-radius:16px;border:1.5px solid var(--line2);text-decoration:none;color:inherit;background:#fff}
+.tile b{font-weight:500;font-size:16px}.tile:hover{border-color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.field{display:grid;gap:4px;flex:1;min-width:150px}
+label{font-size:12px;font-weight:500;color:var(--muted)}
+input,textarea,select{width:100%;border-radius:12px;border:1px solid var(--line2);padding:10px 12px;font:400 15px inherit;font-family:inherit;color:var(--ink);background:#fff}
+textarea{min-height:90px;resize:vertical}
+button{height:42px;border-radius:999px;border:0;background:var(--ink);color:#fff;font:500 14px inherit;font-family:inherit;padding:0 18px;cursor:pointer;white-space:nowrap}
+button.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line2)}
+button.sm{height:32px;padding:0 12px;font-size:13px}
+button:disabled{opacity:.55}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.tbl{overflow:auto;max-height:420px}
+.muted{color:var(--soft);font-size:13px}
+.ok{color:var(--green)}.bad{color:var(--red)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:#eef7f1;color:var(--green)}
+.pill.off{background:#f3f3f5;color:var(--soft)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:#f5f3fb;padding:2px 6px;border-radius:6px}
+.signin{max-width:420px;margin:60px auto}
+.log{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#fafafb;border-radius:12px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap" id="root"><p class="muted">Loading…</p></div>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const sb = createClient("https://dauedpcbdekbktxeaxch.supabase.co", "sb_publishable_kwfQax8qHqof1DsQ30fpHQ_-GNr6lSb");
+const root = document.getElementById("root");
+const COURSE = "cs-one";
+/* the CS One files kept in the private store (pages and the scripts that hold their content) */
+const FILES = ["course.html", "knowles-clearline.html", "learn.html", "course.js", "art.js", "lesson-interactions.js", "hero-motion.js", "map-icons.js", "map.js", "studio-map-icons.js", "studio-data.js", "knowles-art.js", "studio.js"];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = d => d ? new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "–";
+const $ = s => root.querySelector(s);
+let S = null;
+
+function signIn(err = "") {
+  root.innerHTML = `<div class="card signin"><img class="logo" src="./simwar/assets/simdia-logo.svg" alt="Simdia"><h2>Instructor sign-in</h2>
+    <p class="muted">Faculty emails only. We'll send a 6-digit code.</p>
+    <form id="f" style="display:grid;gap:10px"><div class="field"><label for="em">Email</label><input id="em" type="email" autocomplete="email" required></div>
+    <p class="bad" id="err">${esc(err)}</p><button>Send code</button></form></div>`;
+  $("#f").onsubmit = async e => {
+    e.preventDefault(); const email = $("#em").value.trim().toLowerCase();
+    const { error } = await sb.auth.signInWithOtp({ email });
+    if (error) return signIn(error.message);
+    root.innerHTML = `<div class="card signin"><h2>Enter your code</h2><p class="muted">Sent to ${esc(email)}</p>
+      <form id="f2" style="display:grid;gap:10px"><input id="cd" inputmode="numeric" autocomplete="one-time-code"><p class="bad" id="err"></p><button>Sign in</button></form></div>`;
+    $("#f2").onsubmit = async e2 => {
+      e2.preventDefault();
+      const { error: er } = await sb.auth.verifyOtp({ email, token: $("#cd").value.trim(), type: "email" });
+      if (er) { $("#err").textContent = er.message; return; }
+      start();
+    };
+  };
+}
+
+async function start() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return signIn();
+  const { data: admin } = await sb.rpc("ps2_is_admin");
+  if (!admin) {
+    root.innerHTML = `<div class="card signin"><h2>Not on the faculty list</h2><p>${esc(session.user.email)} isn't an instructor.</p><button class="ghost" id="so">Sign out</button></div>`;
+    $("#so").onclick = async () => { await sb.auth.signOut(); signIn(); }; return;
+  }
+  const [l, c, a, f] = await Promise.all([
+    sb.from("academy_learners").select("*").order("added_at", { ascending: false }),
+    sb.from("academy_codes").select("*").order("created_at", { ascending: false }),
+    sb.from("academy_activity").select("*").order("at", { ascending: false }).limit(150),
+    sb.storage.from("academy").list(COURSE, { limit: 100 }),
+  ]);
+  S = { me: session.user.email, learners: l.data || [], codes: c.data || [], activity: a.data || [], files: f.data || [] };
+  render();
+}
+
+function render() {
+  const stored = new Map(S.files.map(x => [x.name, x]));
+  const missing = FILES.filter(n => !stored.has(n));
+  const last7 = S.activity.filter(x => Date.now() - new Date(x.at) < 7 * 864e5);
+  root.innerHTML = `
+    <div class="top"><img class="logo" src="./simwar/assets/simdia-logo.svg" alt="Simdia"><h1>Instructor dashboard</h1><span class="muted">${esc(S.me)}</span><button class="ghost" id="so">Sign out</button></div>
+    <div class="tiles">
+      <a class="tile" href="./simwar/dashboard.html"><b>SimWar 2026 results →</b><span class="muted">Students, scores, feedback, certificates</span></a>
+      <div class="tile"><b>${S.learners.filter(x => x.active).length} approved learner${S.learners.filter(x => x.active).length === 1 ? "" : "s"}</b><span class="muted">for CS One</span></div>
+      <div class="tile"><b>${new Set(last7.map(x => x.email)).size} active this week</b><span class="muted">${last7.length} module opens</span></div>
+      <div class="tile"><b class="${missing.length ? "bad" : "ok"}">${missing.length ? `${missing.length} files not uploaded` : "Course content locked away"}</b><span class="muted">${FILES.length - missing.length} of ${FILES.length} files in the private store</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Approve learners</h2>
+        <p class="muted">One per line. Add a name after a comma if you like: <code>priya@college.in, Priya Nair</code></p>
+        <textarea id="bulk" placeholder="email, name"></textarea>
+        <div class="row"><div class="field"><label for="nt">Note (optional, e.g. batch)</label><input id="nt" placeholder="CS One · Jan 2027 batch"></div><button id="add">Approve</button></div>
+        <p class="muted" id="addmsg"></p>
+      </div>
+      <div class="card"><h2>Class codes</h2>
+        <p class="muted">Share a code with a whole batch. Anyone who signs in and enters it is approved automatically.</p>
+        <div class="row"><div class="field"><label for="mx">Uses allowed</label><input id="mx" type="number" min="1" value="40"></div><div class="field"><label for="cn">Note</label><input id="cn" placeholder="Batch or college"></div><button id="mk">Create code</button></div>
+        <div class="tbl"><table><thead><tr><th>Code</th><th>Used</th><th>Note</th><th></th></tr></thead><tbody>
+          ${S.codes.map(k => `<tr><td><code>${esc(k.code)}</code></td><td>${k.uses}${k.max_uses ? " / " + k.max_uses : ""}</td><td>${esc(k.note || "")}</td>
+            <td><button class="sm ghost" data-code="${esc(k.code)}" data-on="${k.active}">${k.active ? "Switch off" : "Switch on"}</button></td></tr>`).join("") || `<tr><td colspan="4" class="muted">No codes yet.</td></tr>`}
+        </tbody></table></div>
+      </div>
+    </div>
+    <div class="card"><h2>Approved learners</h2>
+      <div class="row"><div class="field"><label for="q">Search</label><input id="q" placeholder="Name or email"></div></div>
+      <div class="tbl"><table><thead><tr><th>Email</th><th>Name</th><th>Status</th><th>Added</th><th>Last opened</th><th></th></tr></thead><tbody id="lt"></tbody></table></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Recent activity</h2>
+        <div class="tbl"><table><thead><tr><th>When</th><th>Who</th><th>Opened</th></tr></thead><tbody>
+          ${S.activity.slice(0, 60).map(x => `<tr><td>${fmt(x.at)}</td><td>${esc(x.email)}</td><td>${esc(x.item)}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">Nothing yet.</td></tr>`}
+        </tbody></table></div>
+      </div>
+      <div class="card"><h2>Course content</h2>
+        <p class="muted">CS One lessons are served only from the private store, and only to approved learners. Press the button once to copy the current lesson files into it. Use it again whenever the lessons are updated.</p>
+        <div class="row"><button id="imp">Copy lessons into the private store</button><label class="muted" style="display:flex;align-items:center;gap:6px">or upload files <input id="up" type="file" multiple style="width:auto;border:0;padding:0"></label></div>
+        <div class="log" id="log">${FILES.map(n => `${stored.has(n) ? "✓" : "·"} ${n}${stored.has(n) ? "  " + fmt(stored.get(n).updated_at) : "  not uploaded"}`).join("\n")}</div>
+      </div>
+    </div>`;
+  $("#so").onclick = async () => { await sb.auth.signOut(); signIn(); };
+  const lastSeen = {}; S.activity.forEach(x => { if (!lastSeen[x.email]) lastSeen[x.email] = x.at; });
+  const drawLearners = () => {
+    const q = ($("#q").value || "").toLowerCase();
+    $("#lt").innerHTML = S.learners.filter(x => (x.email + " " + (x.name || "")).toLowerCase().includes(q)).map(x => `<tr><td>${esc(x.email)}</td><td>${esc(x.name || "")}</td>
+      <td><span class="pill ${x.active ? "" : "off"}">${x.active ? "Approved" : "Paused"}</span></td><td>${fmt(x.added_at)}</td><td>${fmt(lastSeen[x.email])}</td>
+      <td style="white-space:nowrap"><button class="sm ghost" data-tog="${esc(x.email)}" data-on="${x.active}">${x.active ? "Pause" : "Approve"}</button> <button class="sm ghost" data-del="${esc(x.email)}">Remove</button></td></tr>`).join("") || `<tr><td colspan="6" class="muted">No learners yet.</td></tr>`;
+    root.querySelectorAll("[data-tog]").forEach(b => b.onclick = async () => { await sb.from("academy_learners").update({ active: b.dataset.on !== "true" }).eq("email", b.dataset.tog); start(); });
+    root.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!confirm(`Remove ${b.dataset.del}? They will lose access to CS One.`)) return; await sb.from("academy_learners").delete().eq("email", b.dataset.del); start(); });
+  };
+  drawLearners(); $("#q").oninput = drawLearners;
+  $("#add").onclick = async () => {
+    const rows = $("#bulk").value.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => { const [e, ...n] = l.split(","); return { email: e.trim().toLowerCase(), name: n.join(",").trim() || null }; });
+    const bad = rows.filter(r => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email));
+    if (!rows.length) return;
+    if (bad.length) { $("#addmsg").innerHTML = `<span class="bad">Check these: ${bad.map(b => esc(b.email)).join(", ")}</span>`; return; }
+    const note = $("#nt").value.trim() || null;
+    const { error } = await sb.from("academy_learners").upsert(rows.map(r => ({ ...r, note, courses: [COURSE], active: true, added_by: S.me })), { onConflict: "email" });
+    if (error) { $("#addmsg").innerHTML = `<span class="bad">${esc(error.message)}</span>`; return; }
+    start();
+  };
+  $("#mk").onclick = async () => {
+    const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(6));
+    const code = "CS1-" + [...r].map(x => A[x % A.length]).join("");
+    const { error } = await sb.from("academy_codes").insert({ code, courses: [COURSE], max_uses: +$("#mx").value || null, note: $("#cn").value.trim() || null, active: true });
+    if (error) return alert(error.message);
+    start();
+  };
+  root.querySelectorAll("[data-code]").forEach(b => b.onclick = async () => { await sb.from("academy_codes").update({ active: b.dataset.on !== "true" }).eq("code", b.dataset.code); start(); });
+  const log = t => { $("#log").textContent += "\n" + t; $("#log").scrollTop = 1e9; };
+  const put = async (name, blob) => {
+    const type = name.endsWith(".html") ? "text/html" : "text/javascript";
+    const { error } = await sb.storage.from("academy").upload(`${COURSE}/${name}`, blob, { upsert: true, contentType: type + ";charset=utf-8", cacheControl: "60" });
+    log(error ? `✕ ${name}: ${error.message}` : `✓ ${name} (${Math.round(blob.size / 1024)} KB)`);
+    return !error;
+  };
+  $("#imp").onclick = async () => {
+    const b = $("#imp"); b.disabled = true; $("#log").textContent = "Copying…";
+    let ok = 0;
+    for (const n of FILES) {
+      try { const r = await fetch(`./${n}?nocache=${Date.now()}`, { cache: "no-store" }); if (!r.ok) throw new Error("not found on the site (" + r.status + ")"); if (await put(n, await r.blob())) ok++; }
+      catch (e) { log(`✕ ${n}: ${e.message}`); }
+    }
+    log(`\nDone: ${ok} of ${FILES.length} files are in the private store.`); b.disabled = false;
+    setTimeout(start, 1500);
+  };
+  $("#up").onchange = async e => {
+    $("#log").textContent = "Uploading…";
+    for (const f of e.target.files) { if (!FILES.includes(f.name)) { log(`· skipped ${f.name} (not a CS One file)`); continue; } await put(f.name, f); }
+    setTimeout(start, 1500);
+  };
+}
+(async () => { const { data: { session } } = await sb.auth.getSession(); session ? start() : signIn(); })();
+</script>
+</body>
+</html>

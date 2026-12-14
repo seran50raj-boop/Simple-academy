@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SIMple Academy · CS One</title>
+<link rel="icon" href="./simwar/assets/simdia-logo.svg">
+<style>
+:root{--ink:#16171a;--muted:#5c6068;--line:#e3e5e9;--teal:#087e75;--red:#c63a2a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(160deg,#f7f3ff,#fff5ef);font:300 16px/1.5 Jost,"Segoe UI",system-ui,sans-serif;color:var(--ink);padding:20px}
+.box{width:100%;max-width:420px;background:#fff;border-radius:24px;padding:28px 26px;box-shadow:0 20px 60px rgba(40,20,60,.12);display:grid;gap:14px}
+.logo{width:150px;height:auto}
+h1{margin:0;font-weight:300;font-size:28px;letter-spacing:-.01em;line-height:1.15}
+p{margin:0;color:var(--muted)}
+label{font-size:13px;font-weight:500;color:var(--muted)}
+input{width:100%;height:50px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px;font:400 17px inherit;font-family:inherit;color:var(--ink)}
+input:focus{outline:none;border-color:var(--ink)}
+button{height:50px;border-radius:999px;border:0;background:var(--ink);color:#fff;font:500 16px inherit;font-family:inherit;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+button:disabled{opacity:.6}
+.err{color:var(--red);font-size:14px;min-height:1em}
+.small{font-size:13px}
+.spin{width:36px;height:36px;border-radius:50%;border:3px solid #eadff7;border-top-color:#8a3fd6;animation:r 1s linear infinite;margin:6px auto}
+@keyframes r{to{transform:rotate(360deg)}}
+a{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="box" id="box"><img class="logo" src="./simwar/assets/simdia-logo.svg" alt="Simdia"><div class="spin" aria-label="Loading"></div></div>
+<script type="module">
+/* CS One door: the lesson files live in a private Supabase store and are handed out only to approved learners. */
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const sb = createClient("https://dauedpcbdekbktxeaxch.supabase.co", "sb_publishable_kwfQax8qHqof1DsQ30fpHQ_-GNr6lSb");
+const COURSE = "cs-one";
+const PAGES = { course: "course.html", knowles: "knowles-clearline.html", learn: "learn.html" };
+const SCRIPTS = new Set(["course.js", "art.js", "lesson-interactions.js", "hero-motion.js", "map-icons.js", "map.js", "studio-map-icons.js", "studio-data.js", "knowles-art.js", "studio.js"]);
+const box = document.getElementById("box");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const qs = new URLSearchParams(location.search);
+const page = PAGES[qs.get("p")] ? qs.get("p") : "course";
+const LOGO = `<img class="logo" src="./simwar/assets/simdia-logo.svg" alt="Simdia">`;
+const friendly = e => /rate|seconds/i.test(e?.message || "") ? "Please wait a minute before asking for another code." : /invalid|expired/i.test(e?.message || "") ? "That code didn't work. Check it, or ask for a new one." : (e?.message || "Something went wrong. Please try again.");
+
+function signIn(err = "") {
+  box.innerHTML = `${LOGO}<h1>CS One is for approved learners</h1><p>Sign in with the email your course faculty registered. We'll send you a 6-digit code.</p>
+    <form id="f" style="display:grid;gap:10px"><label for="em">Email</label><input id="em" type="email" autocomplete="email" required>
+    <p class="err" id="err">${esc(err)}</p><button>Send my code</button></form>
+    <p class="small"><a href="./academy.html">← Back to the modules</a></p>`;
+  const f = document.getElementById("f");
+  f.onsubmit = async e => {
+    e.preventDefault(); const email = document.getElementById("em").value.trim().toLowerCase(); if (!email) return;
+    const b = f.querySelector("button"); b.disabled = true; b.textContent = "Sending…";
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    if (error) { b.disabled = false; b.textContent = "Send my code"; document.getElementById("err").textContent = friendly(error); return; }
+    code(email);
+  };
+}
+function code(email) {
+  box.innerHTML = `${LOGO}<h1>Check your email</h1><p>Enter the 6-digit code sent to <b>${esc(email)}</b>.</p>
+    <form id="f" style="display:grid;gap:10px"><label for="cd">Code</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
+    <p class="err" id="err"></p><button>Sign in</button></form><button class="ghost" id="bk">Use a different email</button>`;
+  document.getElementById("bk").onclick = () => signIn();
+  const f = document.getElementById("f");
+  f.onsubmit = async e => {
+    e.preventDefault(); const b = f.querySelector("button"); b.disabled = true; b.textContent = "Checking…";
+    const { error } = await sb.auth.verifyOtp({ email, token: document.getElementById("cd").value.trim(), type: "email" });
+    if (error) { b.disabled = false; b.textContent = "Sign in"; document.getElementById("err").textContent = friendly(error); return; }
+    gate();
+  };
+}
+function notApproved(email, err = "") {
+  box.innerHTML = `${LOGO}<h1>Not on the list yet</h1><p><b>${esc(email)}</b> hasn't been approved for CS One. If your faculty gave you a class code, enter it here. Otherwise ask them to add this email.</p>
+    <form id="f" style="display:grid;gap:10px"><label for="cc">Class code</label><input id="cc" autocapitalize="characters" autocomplete="off">
+    <p class="err" id="err">${esc(err)}</p><button>Unlock</button></form>
+    <button class="ghost" id="so">Sign out</button>`;
+  document.getElementById("so").onclick = async () => { await sb.auth.signOut(); signIn(); };
+  document.getElementById("f").onsubmit = async e => {
+    e.preventDefault(); const c = document.getElementById("cc").value.trim().toUpperCase(); if (!c) return;
+    const { data, error } = await sb.rpc("academy_redeem_code", { p_code: c });
+    if (error || !data) return notApproved(email, "That code isn't valid, or it has been used up.");
+    gate();
+  };
+}
+async function getText(path) {
+  const { data, error } = await sb.storage.from("academy").download(`${COURSE}/${path}`);
+  if (error || !data) throw new Error(`Couldn't load ${path}. The course content may not have been uploaded yet.`);
+  return data.text();
+}
+async function gate() {
+  box.innerHTML = `${LOGO}<div class="spin" aria-label="Loading"></div><p style="text-align:center">Opening your module…</p>`;
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return signIn();
+  const { data: ok, error } = await sb.rpc("academy_has_access", { p_course: COURSE });
+  if (error) { box.innerHTML = `${LOGO}<h1>Couldn't check access</h1><p>${esc(error.message)}</p><button onclick="location.reload()">Try again</button>`; return; }
+  if (!ok) return notApproved(session.user.email);
+  try {
+    let html = await getText(PAGES[page]);
+    // bring in the protected scripts the page asks for
+    const wanted = [...html.matchAll(/<script([^>]*?)\ssrc="\.\/([\w.-]+\.js)(?:\?[^"]*)?"([^>]*)><\/script>/g)].filter(m => SCRIPTS.has(m[2]));
+    const bodies = await Promise.all(wanted.map(m => getText(m[2])));
+    wanted.forEach((m, i) => { html = html.replace(m[0], () => `<script${m[1]}${m[3]}>${bodies[i].replace(/<\/script/gi, "<\\/script")}<\/script>`); });
+    // keep links inside CS One going through this door
+    html = html.replace(/href="\.\/learn\.html\?module=([\w-]+)"/g, 'href="./open.html?p=learn&module=$1"')
+      .replace(/href="\.\/knowles-clearline\.html(?:\?[^"]*)?"/g, 'href="./open.html?p=knowles"')
+      .replace(/href="\.\/course\.html(#[^"]*)?"/g, 'href="./open.html?p=course$1"')
+      .replace(/href="\.\/legacy\.html"/g, 'href="./academy.html"');
+    sb.from("academy_activity").insert({ course: COURSE, item: page + (qs.get("module") ? ":" + qs.get("module") : "") }).then(() => {}, () => {});
+    document.open(); document.write(html); document.close();
+  } catch (e) {
+    box.innerHTML = `${LOGO}<h1>Couldn't open the module</h1><p>${esc(e.message)}</p><button onclick="location.reload()">Try again</button><p class="small"><a href="./academy.html">← Back to the modules</a></p>`;
+  }
+}
+gate();
+</script>
+</body>
+</html>
