@@ -4709,7 +4709,7 @@ body.original-landing #home-view:not(.is-current){display:none!important}
 #home-view .sa2-card:hover .sa2-cover img{transform:scale(1.14)}
 #home-view .sa2-card.sw .sa2-cover img{filter:saturate(1.05)}
 #home-view .sa2-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(20,10,40,.35))}
-#home-view .sa2-card.sw .sa2-cover::after{background:linear-gradient(180deg,rgba(140,22,38,.05) 30%,rgba(140,22,38,.5))}
+#home-view .sa2-card.sw .sa2-cover::after{background:linear-gradient(180deg,transparent 45%,rgba(60,10,30,.3))}
 /* chips that orbit on the CS One cover */
 #home-view .sa2-chip{position:absolute;z-index:2;padding:9px 14px;border-radius:999px;background:#fff;color:var(--cs-d);font:800 13px/1 Inter,sans-serif;box-shadow:0 10px 24px rgba(20,10,60,.25);animation:sa2bob 5s ease-in-out infinite}
 #home-view .c1{left:16px;top:18px;transform:rotate(-6deg)}#home-view .c2{right:18px;top:46px;animation-delay:-1.5s;transform:rotate(5deg);color:#0b7d71}
@@ -4814,7 +4814,7 @@ body.original-landing #home-view:not(.is-current){display:none!important}
 #home-view .sa2-soon{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 #home-view .sa2-mini{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 30px rgba(29,27,58,.06);border:1px solid #efe9df;display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
 #home-view .sa2-mini:hover{transform:translateY(-5px);box-shadow:0 18px 40px rgba(29,27,58,.10)}
-#home-view .sa2-mini-art svg{display:block;width:100%;height:auto}
+#home-view .sa2-mini-art{aspect-ratio:16/9;overflow:hidden}#home-view .sa2-mini-art img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.2,.8,.2,1)}#home-view .sa2-mini:hover .sa2-mini-art img{transform:scale(1.05)}
 #home-view .sa2-mini-body{padding:20px 22px 24px;display:grid;gap:8px}
 #home-view .sa2-mini h3{margin:0;font:800 26px/1.05 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.025em;color:var(--ink)}
 #home-view .sa2-mini p{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
@@ -4870,11 +4870,7 @@ body.original-landing #home-view:not(.is-current){display:none!important}
 
       <article class="sa2-card sw" id="prog-sw" aria-labelledby="sw-title">
         <div class="sa2-cover">
-          <img src="assets/v566-asset-25.webp" alt="Illustrated resuscitation team working together around a patient's bed" width="1200" height="800">
-          <div class="sa2-letters" aria-hidden="true"><b>A</b><b>B</b><b>C</b><b>D</b><b>E</b></div>
-          <div class="sa2-hearts" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.4-7 10-7 10z" fill="#fff"/></svg><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.4-7 10-7 10z" fill="#fff"/></svg><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.4-7 10-7 10z" fill="#fff"/></svg>
-          </div>
+          <img src="assets/art/cover-simwar.svg" alt="Illustrated landscape with a heart-shaped tree carrying a pulse line, beside a winding river" width="1600" height="900">
         </div>
         <div class="sa2-monitor" aria-hidden="true">
             <svg viewBox="0 0 200 34" preserveAspectRatio="none"><path d="M0 20h30l4-6 4 6h12l4 8 6-26 6 32 4-14h40l4-6 4 6h12l4 8 6-26 6 32 4-14h46" fill="none" stroke="#ff7a66" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
@@ -4902,21 +4898,15 @@ body.original-landing #home-view:not(.is-current){display:none!important}
     </div>
     <div class="sa2-soon">
       <article class="sa2-mini pb sa2-reveal" aria-labelledby="pb-title">
-        <div class="sa2-mini-art" aria-hidden="true">
-          <svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#e3f3ef"/><circle cx="160" cy="98" r="62" fill="none" stroke="#0e7f74" stroke-width="2" stroke-dasharray="4 7"/><rect x="118" y="86" width="84" height="26" rx="13" fill="#0e7f74"/><circle cx="104" cy="64" r="15" fill="#fff" stroke="#0e7f74" stroke-width="2.5"/><circle cx="160" cy="48" r="15" fill="#fff" stroke="#0e7f74" stroke-width="2.5"/><circle cx="216" cy="64" r="15" fill="#fff" stroke="#0e7f74" stroke-width="2.5"/><circle cx="104" cy="134" r="15" fill="#fff" stroke="#0e7f74" stroke-width="2.5"/><circle cx="216" cy="134" r="15" fill="#fff" stroke="#0e7f74" stroke-width="2.5"/><path d="M232 28h46a8 8 0 0 1 8 8v18a8 8 0 0 1-8 8h-30l-10 9v-9h-6a8 8 0 0 1-8-8V36a8 8 0 0 1 8-8z" fill="#fff" stroke="#0e7f74" stroke-width="2"/><path d="M240 41h32M240 49h20" stroke="#0e7f74" stroke-width="2" stroke-linecap="round"/></svg>
-        </div>
+        <div class="sa2-mini-art" aria-hidden="true"><img src="assets/art/cover-prebriefing.svg" alt="" width="1600" height="900" loading="lazy"></div>
         <div class="sa2-mini-body"><span class="sa2-soon-pill">Coming soon</span><h3 id="pb-title">Prebriefing</h3><p>Setting up a simulation so learners feel safe to try: objectives, the ground rules and a clear orientation to the room.</p></div>
       </article>
       <article class="sa2-mini gm sa2-reveal" style="transition-delay:.08s" aria-labelledby="gm-title">
-        <div class="sa2-mini-art" aria-hidden="true">
-          <svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#fbf0d9"/><rect x="58" y="70" width="58" height="58" rx="12" fill="#fff" stroke="#b9780c" stroke-width="2.5" transform="rotate(-10 87 99)"/><circle cx="76" cy="90" r="5" fill="#b9780c"/><circle cx="98" cy="108" r="5" fill="#b9780c"/><circle cx="87" cy="99" r="5" fill="#b9780c"/><path d="M150 52h40v18a20 20 0 0 1-40 0V52z" fill="#fff" stroke="#b9780c" stroke-width="2.5"/><path d="M150 58h-10a10 10 0 0 0 12 16M190 58h10a10 10 0 0 1-12 16M170 90v14M156 112h28" fill="none" stroke="#b9780c" stroke-width="2.5" stroke-linecap="round"/><rect x="214" y="60" width="66" height="10" rx="5" fill="#fff" stroke="#b9780c" stroke-width="2"/><rect x="214" y="60" width="46" height="10" rx="5" fill="#b9780c"/><rect x="214" y="84" width="66" height="10" rx="5" fill="#fff" stroke="#b9780c" stroke-width="2"/><rect x="214" y="84" width="28" height="10" rx="5" fill="#b9780c"/><rect x="214" y="108" width="66" height="10" rx="5" fill="#fff" stroke="#b9780c" stroke-width="2"/><rect x="214" y="108" width="58" height="10" rx="5" fill="#b9780c"/></svg>
-        </div>
+        <div class="sa2-mini-art" aria-hidden="true"><img src="assets/art/cover-gamification.svg" alt="" width="1600" height="900" loading="lazy"></div>
         <div class="sa2-mini-body"><span class="sa2-soon-pill">Coming soon</span><h3 id="gm-title">Gamification</h3><p>Using points, levels, timers and competition to drive deliberate practice, and knowing when game elements get in the way of learning.</p></div>
       </article>
       <article class="sa2-mini db sa2-reveal" style="transition-delay:.16s" aria-labelledby="db-title">
-        <div class="sa2-mini-art" aria-hidden="true">
-          <svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#e4ecf6"/><path d="M70 44h92a12 12 0 0 1 12 12v34a12 12 0 0 1-12 12H112l-18 16v-16H70a12 12 0 0 1-12-12V56a12 12 0 0 1 12-12z" fill="#fff" stroke="#2f5d8a" stroke-width="2.5"/><path d="M76 64h70M76 78h48" stroke="#2f5d8a" stroke-width="2.5" stroke-linecap="round"/><path d="M250 76h-92a12 12 0 0 0-12 12v34a12 12 0 0 0 12 12h50l18 16v-16h24a12 12 0 0 0 12-12V88a12 12 0 0 0-12-12z" fill="#2f5d8a"/><path d="M166 98h60M166 112h36" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M262 42a24 24 0 1 1-8-12" fill="none" stroke="#2f5d8a" stroke-width="2.5" stroke-linecap="round"/><path d="M256 22l-2 9 9 1" fill="none" stroke="#2f5d8a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </div>
+        <div class="sa2-mini-art" aria-hidden="true"><img src="assets/art/cover-debriefing.svg" alt="" width="1600" height="900" loading="lazy"></div>
         <div class="sa2-mini-body"><span class="sa2-soon-pill">Coming soon</span><h3 id="db-title">Debriefing</h3><p>Structured conversations after the scenario: reactions, analysis and take-aways, with practice on the questions that open people up.</p></div>
       </article>
     </div>
