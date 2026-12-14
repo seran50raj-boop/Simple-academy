@@ -389,3 +389,41 @@ h2{font-weight:400}
 .stop.part .node{border:2px solid var(--ink);color:var(--ink);background:conic-gradient(#e9ebef 0 50%,#fff 0)}
 .stop.part .st b{color:var(--ink)}
 .xp-pop.resume{background:var(--ink);font-size:15px;box-shadow:0 10px 30px rgba(22,23,26,.25);white-space:nowrap}
+
+/* ---------- teaching points: one leads to the next ---------- */
+.chain{display:grid}
+.pt{--t:color-mix(in srgb,var(--pc) 8%,#fff);--b:color-mix(in srgb,var(--pc) 35%,#fff);display:grid;text-align:left;border-radius:16px;font:inherit;color:inherit}
+.pt-n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:13px;font-weight:500;background:var(--pc);color:#fff}
+.pt.open{background:var(--t);border:1.5px solid var(--b);padding:12px 14px 14px}
+.pt-h{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;font:inherit;text-align:left}
+.pt-h b{font-size:16px;font-weight:500;color:var(--pc)}
+.pt-b{padding:8px 0 0 38px;display:grid;gap:4px}
+.pt-b .t{margin:0;font-size:17px;font-weight:500;color:var(--ink)}
+.pt-b .body{margin:0}
+.pt.shut{display:flex;align-items:center;gap:10px;padding:9px 14px;background:#fff;border:1.5px solid var(--b);cursor:pointer}
+.pt.shut .pt-n{background:#fff;color:var(--pc);border:1.5px solid var(--pc)}
+.pt.shut b{font-size:15px;font-weight:500;color:var(--pc);white-space:nowrap}
+.pt.shut .pt-s{font-size:13px;font-weight:300;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt.ghost{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border:1.5px dashed var(--pc);cursor:pointer;animation:ghost 2.2s ease-in-out infinite}
+.pt.ghost .pt-n{background:#fff;color:var(--pc);border:1.5px dashed var(--pc)}
+.pt.ghost b{font-size:15px;font-weight:500;color:var(--pc)}
+.pt.ghost .tap{margin-left:auto;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--pc);padding:5px 10px;border-radius:999px}
+.pt.ghost:hover{background:var(--t)}
+@keyframes ghost{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pc) 30%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--pc) 0%,transparent)}}
+/* the arrow between points: drawn in when a point appears, then a dot keeps running down it */
+.link{height:40px;padding-left:14px}
+.link svg{width:28px;height:40px;display:block;overflow:visible}
+.link .ln{fill:none;stroke-width:2.6;stroke-linecap:round}
+.link .hd{fill:none;stroke:var(--pc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.link .run{fill:var(--pc);animation:run 1.5s ease-in infinite}
+@keyframes run{0%{transform:translateY(0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(28px);opacity:0}}
+.link.fresh .ln{stroke-dasharray:100;animation:draw-in .45s ease-out both}
+.link.fresh .hd{animation:fade-in .2s .4s both}
+@keyframes draw-in{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+.link.wait .ln{stroke:#c9ccd2!important;stroke-dasharray:3 6;animation:march 1s linear infinite}
+.link.wait .hd{stroke:#c9ccd2}
+@keyframes march{to{stroke-dashoffset:-9}}
+.pt.fresh{animation:pt-in .5s .35s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pt-in{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pt.ghost,.link .run,.link.wait .ln,.link.fresh .ln,.link.fresh .hd,.pt.fresh{animation:none}}

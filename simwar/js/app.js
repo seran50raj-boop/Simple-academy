@@ -67,6 +67,23 @@ function lessonTrack(l, i, curDone) {
 function caseTrack(i, doneFn) {
   return { kinds: CASE.steps.map(() => "assess"), i, done: CASE.steps.map((_, k) => doneFn(k)) };
 }
+/* a chain of teaching points: each one leads to the next with an animated arrow */
+function chain(items, { cur, shown, fresh, all = false }) {
+  const link = (k, kind = "") => `<div class="link ${kind} ${k === fresh ? "fresh" : ""}" style="--pa:${pc(k - 1)};--pc:${pc(k)}" aria-hidden="true"><svg viewBox="0 0 24 44"><defs><linearGradient id="lg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pc(k - 1)}"/><stop offset="1" stop-color="${pc(k)}"/></linearGradient></defs><path class="ln" d="M12 2V36" stroke="url(#lg${k})" pathLength="100"/><path class="hd" d="M6 30L12 37L18 30"/><circle class="run" cx="12" cy="4" r="3.2"/></svg></div>`;
+  let h = "";
+  for (let k = 0; k < Math.min(shown, items.length); k++) {
+    const it = items[k], open = all || k === cur;
+    if (k) h += link(k);
+    h += open
+      ? `<div class="pt open ${k === fresh ? "fresh" : ""}" style="--pc:${pc(k)}"><button class="pt-h" data-pt="${k}" aria-expanded="true"><span class="pt-n">${k + 1}</span><b>${esc(it.label)}</b></button>
+          <div class="pt-b">${it.title ? `<p class="t">${esc(it.title)}</p>` : ""}<p class="body">${esc(it.body)}</p></div></div>`
+      : `<button class="pt shut" data-pt="${k}" style="--pc:${pc(k)}" aria-expanded="false"><span class="pt-n">${k + 1}</span><b>${esc(it.label)}</b><span class="pt-s">${esc(it.title || "")}</span></button>`;
+  }
+  if (shown < items.length) {
+    h += link(shown, "wait") + `<button class="pt ghost" data-reveal style="--pc:${pc(shown)}"><span class="pt-n">${shown + 1}</span><b>Next: ${esc(items[shown].label)}</b><span class="tap">Tap</span></button>`;
+  }
+  return `<div class="chain">${h}</div>`;
+}
 let vitalsTimer = null, counterRaf = 0;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function show(html, focusSel, slide = true) {
@@ -103,7 +120,7 @@ root.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; touchY
 root.addEventListener("touchend", e => {
   if (touchX === null) return;
   const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY; touchX = null;
-  if (dx < -70 && Math.abs(dy) < 50) { const n = root.querySelector("[data-next]:not([disabled])"); if (n) n.click(); }
+  if (dx < -70 && Math.abs(dy) < 50) { const n = root.querySelector("[data-reveal]") || root.querySelector("[data-next]:not([disabled])"); if (n) n.click(); }
 }, { passive: true });
 function pop(text, cls = "xp-pop") {
   if (calm()) return;
@@ -303,21 +320,23 @@ function card() {
   let body = "";
   if (c.type === "idea") {
     L.tab = L.tab || 0; L.seen = L.seen || new Set([0]);
-    const items = c.tabs.items;
+    const items = c.tabs.items, shown = L.seen.size;
     const scene = SCENES[`${l.id}:${L.tab}`] || ART[c.art] || "";
     body = `<div class="split"><div class="lay-vis"><div class="scene" style="--pc:${pc(L.tab)}" aria-live="polite"><span class="badge-live"><i></i>${esc(items[L.tab].label)}</span>${scene}</div></div><div class="lay-txt">
       <h1 class="md">${esc(c.headline)}</h1>
       <p class="lead">${esc(c.lead)}</p>
       <p class="q-small">${esc(c.tabs.prompt)}</p>
-      <div class="tabs" role="tablist">${items.map((t, k) => `<button class="tab ${L.seen.has(k) ? "seen" : ""}" style="--pc:${pc(k)}" role="tab" id="t${k}" aria-controls="tp" aria-selected="${k === L.tab}" tabindex="${k === L.tab ? 0 : -1}" data-tab="${k}">${esc(t.label)}</button>`).join("")}</div>
-      <div class="panel" style="--pc:${pc(L.tab)}" role="tabpanel" id="tp" aria-labelledby="t${L.tab}"><p class="t">${esc(items[L.tab].title)}</p><p class="body">${esc(items[L.tab].body)}</p></div>
+      ${chain(items.map(t => ({ label: t.label, title: t.title, body: t.body })), { cur: L.tab, shown, fresh: L.fresh })}
       <div class="spacer"></div>
-      ${L.seen.size < items.length ? `<p class="hint" style="text-align:center">Tap each tab to continue (${L.seen.size}/${items.length})</p>` : `<p class="swipe-hint">Swipe left or tap Continue</p>`}
-      <button class="btn" data-next ${L.seen.size < items.length ? "disabled" : ""}>Continue</button></div></div>`;
+      ${shown < items.length ? `<p class="hint" style="text-align:center">Point ${shown} of ${items.length} · tap the next point</p>` : `<p class="swipe-hint">All ${items.length} points · swipe left or tap Continue</p>`}
+      <button class="btn" data-next ${shown < items.length ? "disabled" : ""}>Continue</button></div></div>`;
   } else if (c.type === "rules") {
+    L.rv = L.rv || 1;
     body = `<h1 class="md">${esc(c.headline)}</h1>
-      <ol class="rules">${c.items.map((r, k) => `<li style="--pc:${pc(k)}"><span class="n">${k + 1}</span><div><b>${esc(r.t)}</b><span>${esc(r.d)}</span></div></li>`).join("")}</ol>
-      <div class="spacer"></div><button class="btn" data-next>Continue</button>`;
+      ${chain(c.items.map(r => ({ label: r.t, body: r.d })), { cur: -1, shown: L.rv, fresh: L.fresh, all: true })}
+      <div class="spacer"></div>
+      ${L.rv < c.items.length ? `<p class="hint" style="text-align:center">Step ${L.rv} of ${c.items.length} · tap the next step</p>` : ""}
+      <button class="btn" data-next ${L.rv < c.items.length ? "disabled" : ""}>Continue</button>`;
   } else {
     const picked = L.picked[i] || [];
     const solved = picked.some(k => c.options[k].ok);
@@ -333,8 +352,9 @@ function card() {
       <div class="spacer"></div>
       <button class="btn" data-next ${solved ? "" : "disabled"}>Continue</button>`;
   }
-  const curDone = c.type === "check" ? (L.picked[i] || []).some(k => c.options[k].ok) : c.type === "idea" ? L.seen.size >= c.tabs.items.length : false;
+  const curDone = c.type === "check" ? (L.picked[i] || []).some(k => c.options[k].ok) : c.type === "idea" ? L.seen.size >= c.tabs.items.length : (L.rv || 1) >= c.items.length;
   show(head + body + guide(kindOf(c), lessonTrack(l, i, curDone)), null, !L.stay);
+  L.fresh = -1;
   L.stay = false;
   $("[data-back]").onclick = () => leaveLesson();
   if (c.type === "idea") { const key = `${l.id}:${L.tab}`; sound.scene(key); wireSound(() => sound.scene(key)); } else { sound.stopScene(); wireSound(); }
@@ -342,13 +362,19 @@ function card() {
   if (next) next.onclick = () => {
     const rec = c.type === "check" && L.picked[i] ? { [i]: { ok: !!L.results[i], first: c.options[L.picked[i][0]].t } } : {};
     store.saveCard(l.id, i + 1, rec);
-    L.i++; L.tab = 0; L.seen = new Set([0]); L.i >= l.cards.length ? lessonDone() : card(); };
-  $$("[data-tab]").forEach(b => {
-    b.onclick = () => { sound.tap(); L.tab = +b.dataset.tab; L.seen.add(L.tab); L.stay = true; card(); $(`#t${L.tab}`)?.focus({ preventScroll: true }); };
-    b.onkeydown = e => {
-      const n = c.tabs.items.length;
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); L.tab = (L.tab + (e.key === "ArrowRight" ? 1 : n - 1)) % n; L.seen.add(L.tab); L.stay = true; card(); $(`#t${L.tab}`)?.focus({ preventScroll: true }); }
-    };
+    L.i++; L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.fresh = -1; L.i >= l.cards.length ? lessonDone() : card(); };
+  /* one point leads to the next: reveal it, draw the arrow, switch the picture */
+  const reveal = $("[data-reveal]");
+  if (reveal) reveal.onclick = () => {
+    sound.tap();
+    if (c.type === "idea") { const k = L.seen.size; L.seen.add(k); L.tab = k; L.fresh = k; }
+    else { L.fresh = L.rv; L.rv++; }
+    L.stay = true; card();
+    setTimeout(() => $(".pt.fresh")?.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" }), 380);
+  };
+  $$("[data-pt]").forEach(b => b.onclick = () => {
+    if (c.type !== "idea") return;
+    sound.tap(); L.tab = +b.dataset.pt; L.stay = true; card();
   });
   $$("[data-opt]").forEach(b => b.onclick = () => {
     const k = +b.dataset.opt;
