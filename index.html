@@ -4651,69 +4651,236 @@ body.original-landing button:focus-visible{outline:3px solid #eba944;outline-off
 }
 @media(prefers-reduced-motion:reduce){body.original-landing *,body.original-landing *:before,body.original-landing *:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
-<style id="sa-programmes-v1">
-body.original-landing #profile-view .sa-programmes{display:grid;gap:14px}
-#profile-view .sa-prog{border:1px solid #e4dcef;border-radius:18px;padding:18px 18px 16px;background:#fff;display:grid;gap:6px;box-shadow:0 6px 20px rgba(49,38,107,.05)}
-#profile-view .sa-prog-cs{border-color:#e1d6f6;background:linear-gradient(180deg,#fbf8ff,#fff)}
-#profile-view .sa-prog-sw{border-color:#f6d2cb;background:linear-gradient(180deg,#fff7f5,#fff)}
-#profile-view .sa-prog .sa-prog-tag{margin:0!important;font:800 11px/1.2 Inter,Arial,sans-serif!important;letter-spacing:.14em!important;color:#6d3fe0!important}
-#profile-view .sa-prog-sw .sa-prog-tag{color:#d9402e!important}
-#profile-view .sa-prog h2{margin:0;font-size:1.25rem;line-height:1.2;color:#1f2a5c;letter-spacing:-.01em}
-#profile-view .sa-prog p{margin:0;font-size:.95rem;line-height:1.5;color:#4f5a6b}
-#profile-view .sa-prog .sa-prog-meta{font-size:.8rem;font-weight:700;color:#6b7280}
-#profile-view .sa-prog .pilot-primary-button{margin-top:6px}
-#profile-view .sa-prog-link{font-size:.85rem;font-weight:700;color:#087b73;text-decoration:none}
-#profile-view .sa-prog-link:hover{text-decoration:underline}
-#profile-view .sa-sw-button{margin-top:6px;display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:13px;background:#d9402e;color:#fff;font-weight:800;font-size:1rem;text-decoration:none;box-shadow:0 10px 22px rgba(217,64,46,.22);transition:transform .15s ease,box-shadow .15s ease}
-#profile-view .sa-sw-button:hover{transform:translateY(-1px);box-shadow:0 14px 28px rgba(217,64,46,.28)}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap">
+<style id="sa2-home">
+body.original-landing #home-view:not(.is-current){display:none!important}
+#home-view{--ink:#1d1b3a;--muted:#5a5873;--cream:#fbf6ee;--cs:#6a3be4;--cs-d:#2f1785;--sw:#e5432d;--sw-d:#8c1626;--teal:#0e9f8f;--gold:#f2b63c;
+  position:relative;overflow:hidden;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:0 0 40px}
+#home-view *{box-sizing:border-box}
+#home-view .sa2-wrap{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:0 28px}
+/* drifting colour blobs */
+#home-view .sa2-blob{position:absolute;z-index:0;border-radius:50%;filter:blur(60px);opacity:.55;animation:sa2drift 18s ease-in-out infinite alternate}
+#home-view .b1{width:520px;height:520px;background:#c9b6ff;top:-160px;left:-140px}
+#home-view .b2{width:460px;height:460px;background:#ffc2b3;top:120px;right:-160px;animation-delay:-6s}
+#home-view .b3{width:420px;height:420px;background:#b7f0e4;top:820px;left:30%;animation-delay:-11s;opacity:.45}
+@keyframes sa2drift{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,40px) scale(1.12)}}
+/* top bar */
+#home-view .sa2-top{display:flex;align-items:center;justify-content:space-between;gap:16px;height:84px}
+#home-view .sa2-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+#home-view .sa2-brand-mark{width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(29,27,58,.08)}
+#home-view .sa2-brand b{display:block;font:800 21px/1 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.02em}
+#home-view .sa2-brand b span{color:var(--cs)}
+#home-view .sa2-brand small{display:block;margin-top:4px;font:700 10px/1 Inter,sans-serif;letter-spacing:.16em;color:#8a86a3}
+#home-view .sa2-nav{display:flex;gap:6px}
+#home-view .sa2-nav a{padding:10px 14px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted);text-decoration:none;transition:background .2s,color .2s}
+#home-view .sa2-nav a:hover{background:#fff;color:var(--ink)}
+/* hero */
+#home-view .sa2-hero{position:relative;text-align:center;padding:46px 0 34px}
+#home-view .sa2-kicker{display:inline-flex;align-items:center;gap:8px;margin:0 0 20px;padding:8px 14px;border-radius:999px;background:#fff;font:700 12px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);box-shadow:0 6px 18px rgba(29,27,58,.06)}
+#home-view .sa2-kicker i{width:8px;height:8px;border-radius:50%;background:var(--sw);box-shadow:0 0 0 0 rgba(229,67,45,.5);animation:sa2ping 2s infinite}
+@keyframes sa2ping{0%{box-shadow:0 0 0 0 rgba(229,67,45,.45)}80%,100%{box-shadow:0 0 0 10px rgba(229,67,45,0)}}
+#home-view h1{margin:0;font:800 clamp(54px,9.2vw,118px)/.92 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.045em;color:var(--ink)}
+#home-view h1 .w{display:inline-block;opacity:0;transform:translateY(40px) rotate(3deg);animation:sa2rise .9s cubic-bezier(.2,.9,.25,1.15) forwards}
+#home-view h1 .w:nth-child(2){animation-delay:.08s}#home-view h1 .w:nth-child(4){animation-delay:.18s}#home-view h1 .w:nth-child(5){animation-delay:.26s}
+#home-view h1 .hl{background:linear-gradient(100deg,var(--cs) 10%,#c04fd6 55%,var(--sw) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+@keyframes sa2rise{to{opacity:1;transform:none}}
+#home-view .sa2-lede{max-width:620px;margin:22px auto 0;font-size:clamp(17px,1.6vw,20px);line-height:1.55;color:var(--muted);opacity:0;animation:sa2fade .8s .45s forwards}
+@keyframes sa2fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* floating stickers */
+#home-view .sa2-sticker{position:absolute;z-index:1;display:grid;place-items:center;background:#fff;border-radius:20px;box-shadow:0 14px 34px rgba(29,27,58,.12);animation:sa2bob 6s ease-in-out infinite}
+#home-view .st1{width:78px;height:78px;left:3%;top:70px;transform:rotate(-10deg)}
+#home-view .st2{width:92px;height:64px;right:4%;top:58px;animation-delay:-2s;transform:rotate(8deg)}
+#home-view .st3{width:70px;height:70px;left:9%;bottom:0;animation-delay:-4s;transform:rotate(6deg)}
+#home-view .st4{width:150px;height:52px;right:7%;bottom:10px;animation-delay:-3s;transform:rotate(-5deg);gap:4px;grid-auto-flow:column;padding:0 10px}
+#home-view .st4 b{width:24px;height:28px;border-radius:7px;display:grid;place-items:center;font:800 14px/1 "Bricolage Grotesque",sans-serif;color:#fff;animation:sa2pop 3.2s infinite}
+#home-view .st4 b:nth-child(1){background:#e5432d}#home-view .st4 b:nth-child(2){background:#f28a2e;animation-delay:.2s}#home-view .st4 b:nth-child(3){background:#f2b63c;animation-delay:.4s}#home-view .st4 b:nth-child(4){background:#0e9f8f;animation-delay:.6s}#home-view .st4 b:nth-child(5){background:#6a3be4;animation-delay:.8s}
+@keyframes sa2bob{0%,100%{translate:0 0}50%{translate:0 -14px}}
+@keyframes sa2pop{0%,60%,100%{transform:none}70%{transform:translateY(-6px) scale(1.12)}80%{transform:none}}
+/* programme cards */
+#home-view .sa2-cards{display:grid;grid-template-columns:1fr 1fr;gap:26px;perspective:1200px;margin-top:20px}
+#home-view .sa2-card{position:relative;border-radius:34px;overflow:hidden;color:#fff;display:flex;flex-direction:column;min-height:640px;box-shadow:0 30px 70px rgba(29,27,58,.18);transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s;opacity:0;animation:sa2card 1s cubic-bezier(.2,.9,.25,1.05) forwards}
+#home-view .sa2-card.cs{background:linear-gradient(165deg,#7c4cf0 0%,var(--cs) 40%,var(--cs-d) 100%);animation-delay:.35s}
+#home-view .sa2-card.sw{background:linear-gradient(165deg,#ff6a4a 0%,var(--sw) 42%,var(--sw-d) 100%);animation-delay:.5s}
+@keyframes sa2card{from{opacity:0;transform:translateY(70px) rotateX(10deg)}to{opacity:1;transform:none}}
+#home-view .sa2-card:hover{box-shadow:0 40px 90px rgba(29,27,58,.26)}
+#home-view .sa2-cover{position:relative;height:330px;margin:14px 14px 0;border-radius:24px;overflow:hidden;background:rgba(255,255,255,.12)}
+#home-view .sa2-cover img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+#home-view .sa2-card:hover .sa2-cover img{transform:scale(1.14)}
+#home-view .sa2-card.sw .sa2-cover img{filter:saturate(1.05)}
+#home-view .sa2-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(20,10,40,.35))}
+#home-view .sa2-card.sw .sa2-cover::after{background:linear-gradient(180deg,rgba(140,22,38,.05) 30%,rgba(140,22,38,.5))}
+/* chips that orbit on the CS One cover */
+#home-view .sa2-chip{position:absolute;z-index:2;padding:9px 14px;border-radius:999px;background:#fff;color:var(--cs-d);font:800 13px/1 Inter,sans-serif;box-shadow:0 10px 24px rgba(20,10,60,.25);animation:sa2bob 5s ease-in-out infinite}
+#home-view .c1{left:16px;top:18px;transform:rotate(-6deg)}#home-view .c2{right:18px;top:46px;animation-delay:-1.5s;transform:rotate(5deg);color:#0b7d71}
+#home-view .c3{left:30px;bottom:26px;animation-delay:-3s;transform:rotate(4deg);color:#b4501c}#home-view .c4{right:26px;bottom:44px;animation-delay:-2.2s;transform:rotate(-4deg)}
+/* SimWar cover: monitor strip */
+#home-view .sa2-monitor{display:flex;align-items:center;gap:14px;margin:12px 14px 0;padding:10px 16px;border-radius:16px;background:rgba(40,4,12,.42)}
+#home-view .sa2-monitor svg{flex:1;height:34px}
+#home-view .sa2-monitor path{stroke-dasharray:420;stroke-dashoffset:420;animation:sa2trace 2.4s linear infinite}
+@keyframes sa2trace{to{stroke-dashoffset:0}}
+#home-view .sa2-monitor .v{font:800 22px/1 "Bricolage Grotesque",sans-serif;color:#ff7a66;white-space:nowrap}
+#home-view .sa2-monitor .v small{font:700 10px/1 Inter,sans-serif;color:#ffb3a6;letter-spacing:.1em;margin-left:4px}
+#home-view .sa2-letters{position:absolute;z-index:2;left:16px;bottom:16px;display:flex;gap:6px}
+#home-view .sa2-letters b{width:38px;height:44px;border-radius:12px;background:#fff;color:var(--sw-d);display:grid;place-items:center;font:800 20px/1 "Bricolage Grotesque",sans-serif;box-shadow:0 8px 18px rgba(60,0,10,.3);animation:sa2pop 3.6s infinite}
+#home-view .sa2-letters b:nth-child(2){animation-delay:.25s}#home-view .sa2-letters b:nth-child(3){animation-delay:.5s}#home-view .sa2-letters b:nth-child(4){animation-delay:.75s}#home-view .sa2-letters b:nth-child(5){animation-delay:1s}
+#home-view .sa2-hearts{position:absolute;z-index:2;right:16px;bottom:22px;display:flex;gap:4px}
+#home-view .sa2-hearts svg{width:24px;height:24px;filter:drop-shadow(0 4px 8px rgba(60,0,10,.35));animation:sa2beat 1.2s ease-in-out infinite}
+#home-view .sa2-hearts svg:nth-child(2){animation-delay:.15s}#home-view .sa2-hearts svg:nth-child(3){animation-delay:.3s}
+@keyframes sa2beat{0%,100%{transform:scale(1)}15%{transform:scale(1.22)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+/* card body */
+#home-view .sa2-body{flex:1;display:flex;flex-direction:column;gap:12px;padding:26px 30px 30px}
+#home-view .sa2-tag{margin:0;font:800 12px/1 Inter,sans-serif;letter-spacing:.16em;opacity:.85}
+#home-view .sa2-body h2{margin:0;font:800 clamp(40px,4.6vw,58px)/.95 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.035em;color:#fff}
+#home-view .sa2-body p{margin:0;font-size:16.5px;line-height:1.55;color:rgba(255,255,255,.9)}
+#home-view .sa2-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+#home-view .sa2-meta span{padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.16);font:700 13px/1 Inter,sans-serif;color:#fff}
+#home-view .sa2-actions{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+#home-view .sa2-go{display:inline-flex;align-items:center;gap:10px;height:58px;padding:0 26px;border:0;border-radius:999px;background:#fff;font:800 17px/1 Inter,sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 12px 26px rgba(10,0,30,.25);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+#home-view .cs .sa2-go{color:var(--cs-d)}#home-view .sw .sa2-go{color:var(--sw-d)}
+#home-view .sa2-go:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 18px 34px rgba(10,0,30,.3)}
+#home-view .sa2-go i{display:inline-block;transition:transform .2s}#home-view .sa2-go:hover i{transform:translateX(4px)}
+#home-view .sa2-sub{font-weight:700;font-size:14px;color:#fff;opacity:.9;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+#home-view .sa2-sub:hover{opacity:1}
+/* marquee */
+#home-view .sa2-marquee{position:relative;z-index:2;margin:54px 0 10px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+#home-view .sa2-track{display:flex;gap:12px;width:max-content;animation:sa2scroll 38s linear infinite}
+#home-view .sa2-marquee:hover .sa2-track{animation-play-state:paused}
+#home-view .sa2-track span{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;background:#fff;font:700 15px/1 Inter,sans-serif;color:var(--ink);white-space:nowrap;box-shadow:0 6px 16px rgba(29,27,58,.06)}
+#home-view .sa2-track span i{width:10px;height:10px;border-radius:50%}
+@keyframes sa2scroll{to{transform:translateX(-50%)}}
+/* how it works */
+#home-view .sa2-how{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px}
+#home-view .sa2-step{background:#fff;border-radius:26px;padding:26px;display:grid;gap:10px;box-shadow:0 10px 30px rgba(29,27,58,.06);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#home-view .sa2-step:hover{transform:translateY(-6px) rotate(-.6deg)}
+#home-view .sa2-step .n{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font:800 24px/1 "Bricolage Grotesque",sans-serif;color:#fff}
+#home-view .sa2-step h3{margin:0;font:800 24px/1.1 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.02em}
+#home-view .sa2-step p{margin:0;font-size:15.5px;line-height:1.5;color:var(--muted)}
+#home-view .sa2-section-title{margin:64px 0 0;text-align:center;font:800 clamp(32px,4.2vw,50px)/1 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.035em}
+/* creator */
+#home-view .sa2-creator{margin-top:56px;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;background:var(--ink);color:#fff;border-radius:32px;padding:22px 34px 22px 22px;overflow:hidden}
+#home-view .sa2-creator img{width:170px;height:170px;border-radius:24px;object-fit:cover;object-position:50% 20%;background:#fff}
+#home-view .sa2-creator small{font:800 11px/1 Inter,sans-serif;letter-spacing:.16em;color:#b9b3e8}
+#home-view .sa2-creator h3{margin:8px 0 4px;font:800 32px/1.05 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.02em}
+#home-view .sa2-creator p{margin:0;font-size:15.5px;line-height:1.55;color:#d6d2f0;max-width:640px}
+#home-view .sa2-creator a{color:#fff}
+#home-view .sa2-note{margin:22px auto 0;max-width:760px;text-align:center;font-size:13px;line-height:1.6;color:#7b7891}
+#home-view .sa2-note a{color:var(--ink)}
+/* reveal on scroll */
+#home-view .sa2-reveal{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1)}
+#home-view .sa2-reveal.in{opacity:1;transform:none}
+/* responsive */
+@media (max-width:900px){
+  #home-view .sa2-wrap{padding:0 18px}
+  #home-view .sa2-nav{display:none}
+  #home-view .sa2-cards{grid-template-columns:1fr;gap:20px}
+  #home-view .sa2-card{min-height:0}
+  #home-view .sa2-cover{height:250px}
+  #home-view .sa2-body{padding:22px 22px 24px}
+  #home-view .sa2-how{grid-template-columns:1fr}
+  #home-view .sa2-sticker{display:none}
+  #home-view .sa2-hero{padding:24px 0 18px}
+  #home-view .sa2-creator{grid-template-columns:1fr;padding:22px;text-align:left}
+  #home-view .sa2-creator img{width:100%;height:220px}
+  #home-view .sa2-letters b{width:30px;height:36px;font-size:16px}
+  #home-view .sa2-hearts svg{width:20px;height:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  #home-view *,#home-view *::before,#home-view *::after{animation:none!important;transition:none!important}
+  #home-view h1 .w,#home-view .sa2-lede,#home-view .sa2-card,#home-view .sa2-reveal{opacity:1!important;transform:none!important}
+  #home-view .sa2-monitor path{stroke-dashoffset:0}
+}
 </style>
 </head><body class="original-landing"><div class="app-shell">
-<section aria-labelledby="welcome-title" class="pilot-login-view restored-stage is-current" id="profile-view">
-  <div class="pilot-login-card">
-    <div class="pilot-login-copy">
-      <div class="pilot-brand" aria-label="SIMple Academy">
-        <span class="pilot-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 13 18 4l16 9-16 9L2 13Z" fill="#FF785F"/><path d="M9 19v8c5 4 13 4 18 0v-8l-9 5-9-5Z" fill="#F15862"/><path d="M33 14v10" stroke="#FF785F" stroke-width="2.5" stroke-linecap="round"/><circle cx="33" cy="25" r="2" fill="#FF785F"/></svg></span>
-        <span class="pilot-brand-word"><strong>SIM<span>ple</span> Academy</strong><small>SMALL LESSONS · BIG IDEAS</small></span>
-      </div>
+<section aria-labelledby="welcome-title" class="sa2-home is-current" id="home-view">
+  <span class="sa2-blob b1" aria-hidden="true"></span><span class="sa2-blob b2" aria-hidden="true"></span><span class="sa2-blob b3" aria-hidden="true"></span>
+  <div class="sa2-wrap">
+    <header class="sa2-top">
+      <a class="sa2-brand" href="./" aria-label="SIMple Academy home">
+        <span class="sa2-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="30" height="30" fill="none"><path d="M2 13 18 4l16 9-16 9L2 13Z" fill="#FF785F"/><path d="M9 19v8c5 4 13 4 18 0v-8l-9 5-9-5Z" fill="#F15862"/><path d="M33 14v10" stroke="#FF785F" stroke-width="2.5" stroke-linecap="round"/><circle cx="33" cy="25" r="2" fill="#FF785F"/></svg></span>
+        <span><b>SIM<span>ple</span> Academy</b><small>SMALL LESSONS · BIG IDEAS</small></span>
+      </a>
+      <nav class="sa2-nav" aria-label="Programmes">
+        <a href="#prog-cs">CS One</a><a href="#prog-sw">SimWar 2026</a><a href="./site-info.html">About</a>
+      </nav>
+    </header>
 
-      <div class="pilot-login-intro">
-        <p class="pilot-kicker">TWO PROGRAMMES · CS ONE AND SIMWAR 2026</p>
-        <h1 id="welcome-title">Small lessons.<br><em>Big ideas.</em></h1>
-        <p class="pilot-tagline">Because your brain deserves better.</p>
-        <p class="pilot-login-explainer">Illustrated lessons and patient cases you work through at your own pace. Choose a programme to begin.</p>
-      </div>
-
-      <div class="pilot-login-form sa-programmes" aria-label="Choose a programme">
-  <article class="sa-prog sa-prog-cs">
-    <p class="sa-prog-tag">CRITICAL SIM ONE · CS ONE</p>
-    <h2>Teaching with simulation</h2>
-    <p>Four illustrated modules on how adults learn and how to teach with simulation: Andragogy, Knowles’s assumptions, Kolb’s learning cycle and rapid-cycle deliberate practice.</p>
-    <p class="sa-prog-meta">4 modules · 56 cards · No sign-in</p>
-    <button class="pilot-primary-button" id="original-landing-start" type="button">Begin CS One →</button>
-    <a class="sa-prog-link" href="./knowles-clearline.html?v=3">Or try the new Knowles Clearline chapters →</a>
-  </article>
-  <article class="sa-prog sa-prog-sw">
-    <p class="sa-prog-tag">OSMECON 2026 · SIMWAR</p>
-    <h2>SimWar 2026 pre-course</h2>
-    <p>Pre-course work for SimWar 2026 at OSMECON 2026. Six short lessons on the ABCDE primary survey, then one deteriorating patient to manage.</p>
-    <p class="sa-prog-meta">6 lessons · 1 patient case · Sign in with an email code</p>
-    <a class="sa-sw-button" href="./simwar/">Start the SimWar pre-course →</a>
-  </article>
-<p class="restored-learning-note">Free to use. CS One keeps your progress in this browser; the SimWar pre-course saves it to your email so your organisers can see it. Neither awards accredited CME/CPD credit or competency certification.</p>
-<a href="./site-info.html">Learning &amp; privacy information</a>
-</div>
-
-      <div class="pilot-creator-credit"><span>CONCEIVED AND CREATED BY</span><strong>Dr. Rajkumar Elanjeran</strong><small>Emergency Physician & Simulation Educator</small></div>
+    <div class="sa2-hero">
+      <span class="sa2-sticker st1" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" stroke="#6a3be4" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7v3" stroke="#f2b63c" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span class="sa2-sticker st2" aria-hidden="true"><svg width="66" height="30" viewBox="0 0 66 30" fill="none"><path d="M0 17h14l3-5 3 5h6l3 5 4-20 4 26 3-11h26" stroke="#e5432d" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+      <span class="sa2-sticker st3" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.4-7 10-7 10z" fill="#e5432d"/></svg></span>
+      <span class="sa2-sticker st4" aria-hidden="true"><b>A</b><b>B</b><b>C</b><b>D</b><b>E</b></span>
+      <p class="sa2-kicker"><i aria-hidden="true"></i>Two programmes, one academy</p>
+      <h1 id="welcome-title"><span class="w">Small</span> <span class="w">lessons.</span><br><span class="w hl">Big</span> <span class="w hl">ideas.</span></h1>
+      <p class="sa2-lede">Bite-sized, illustrated lessons and patient cases for people who teach and practise emergency care. Tap, explore, decide, and learn from what happens next.</p>
     </div>
 
-    <aside class="pilot-login-visual" aria-label="Learning landscape illustration">
-      <div class="pilot-quote-card">
-        <blockquote>“An adult accumulates a growing reservoir of experience, which is a rich resource for learning.”</blockquote>
-        <cite>— Malcolm Knowles</cite>
+    <div class="sa2-cards">
+      <article class="sa2-card cs" id="prog-cs" aria-labelledby="cs-title">
+        <div class="sa2-cover">
+          <img src="assets/v566-asset-01.png" alt="Illustrated learning landscape with a brain-shaped tree beside a winding river" width="1200" height="675">
+          <span class="sa2-chip c1" aria-hidden="true">Andragogy</span><span class="sa2-chip c2" aria-hidden="true">Knowles</span>
+          <span class="sa2-chip c3" aria-hidden="true">Kolb's cycle</span><span class="sa2-chip c4" aria-hidden="true">RCDP</span>
+        </div>
+        <div class="sa2-body">
+          <p class="sa2-tag">CRITICAL SIM ONE</p>
+          <h2 id="cs-title">CS One</h2>
+          <p>Teaching with simulation, in four illustrated modules: how adults learn, Knowles's assumptions, Kolb's learning cycle and rapid-cycle deliberate practice.</p>
+          <div class="sa2-meta"><span>4 modules</span><span>56 cards</span><span>No sign-in</span></div>
+          <div class="sa2-actions">
+            <button class="sa2-go" id="original-landing-start" type="button">Begin CS One <i aria-hidden="true">→</i></button>
+            <a class="sa2-sub" href="./knowles-clearline.html?v=3">Knowles Clearline chapters</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="sa2-card sw" id="prog-sw" aria-labelledby="sw-title">
+        <div class="sa2-cover">
+          <img src="assets/v566-asset-25.webp" alt="Illustrated resuscitation team working together around a patient's bed" width="1200" height="800">
+          <div class="sa2-letters" aria-hidden="true"><b>A</b><b>B</b><b>C</b><b>D</b><b>E</b></div>
+          <div class="sa2-hearts" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.4-7 10-7 10z" fill="#fff"/></svg><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.4-7 10-7 10z" fill="#fff"/></svg><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.4-7 10-7 10z" fill="#fff"/></svg>
+          </div>
+        </div>
+        <div class="sa2-monitor" aria-hidden="true">
+            <svg viewBox="0 0 200 34" preserveAspectRatio="none"><path d="M0 20h30l4-6 4 6h12l4 8 6-26 6 32 4-14h40l4-6 4 6h12l4 8 6-26 6 32 4-14h46" fill="none" stroke="#ff7a66" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+            <span class="v">118<small>HR</small></span><span class="v">88%<small>SpO₂</small></span>
+          </div>
+        <div class="sa2-body">
+          <p class="sa2-tag">OSMECON 2026 · SIMWAR</p>
+          <h2 id="sw-title">SimWar 2026</h2>
+          <p>Pre-course work for SimWar 2026 at OSMECON 2026. Six quick lessons on the ABCDE primary survey, then one deteriorating patient. Every wrong call costs him a heart.</p>
+          <div class="sa2-meta"><span>6 lessons</span><span>1 patient case</span><span>Email code sign-in</span></div>
+          <div class="sa2-actions">
+            <a class="sa2-go" href="./simwar/">Start the pre-course <i aria-hidden="true">→</i></a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="sa2-marquee" aria-hidden="true"><div class="sa2-track">
+    <span><i style="background:#6a3be4"></i>Andragogy</span><span><i style="background:#0e9f8f"></i>Knowles's six assumptions</span><span><i style="background:#f2b63c"></i>Kolb's learning cycle</span><span><i style="background:#f28a2e"></i>Rapid-cycle deliberate practice</span><span><i style="background:#e5432d"></i>A · Airway</span><span><i style="background:#e5432d"></i>B · Breathing</span><span><i style="background:#e5432d"></i>C · Circulation</span><span><i style="background:#e5432d"></i>D · Disability</span><span><i style="background:#e5432d"></i>E · Exposure</span><span><i style="background:#1d1b3a"></i>Mr Rao, 68</span>
+    <span><i style="background:#6a3be4"></i>Andragogy</span><span><i style="background:#0e9f8f"></i>Knowles's six assumptions</span><span><i style="background:#f2b63c"></i>Kolb's learning cycle</span><span><i style="background:#f28a2e"></i>Rapid-cycle deliberate practice</span><span><i style="background:#e5432d"></i>A · Airway</span><span><i style="background:#e5432d"></i>B · Breathing</span><span><i style="background:#e5432d"></i>C · Circulation</span><span><i style="background:#e5432d"></i>D · Disability</span><span><i style="background:#e5432d"></i>E · Exposure</span><span><i style="background:#1d1b3a"></i>Mr Rao, 68</span>
+  </div></div>
+
+  <div class="sa2-wrap">
+    <h2 class="sa2-section-title sa2-reveal">How it works</h2>
+    <div class="sa2-how">
+      <div class="sa2-step sa2-reveal"><span class="n" style="background:#6a3be4">1</span><h3>Read a little</h3><p>One idea per card, with a picture to hold it. A minute each, not a lecture.</p></div>
+      <div class="sa2-step sa2-reveal" style="transition-delay:.1s"><span class="n" style="background:#0e9f8f">2</span><h3>Tap to explore</h3><p>Open the tabs, flip the cards and look closer, at your own pace.</p></div>
+      <div class="sa2-step sa2-reveal" style="transition-delay:.2s"><span class="n" style="background:#e5432d">3</span><h3>Make the call</h3><p>Answer, see what happens and why. Getting it wrong here is how you get it right later.</p></div>
+    </div>
+
+    <div class="sa2-creator sa2-reveal">
+      <img src="assets/v566-asset-02.jpg" alt="Illustration of Dr Rajkumar Elanjeran facilitating a simulation in navy scrubs" loading="lazy">
+      <div>
+        <small>CONCEIVED AND CREATED BY</small>
+        <h3>Dr. Rajkumar Elanjeran</h3>
+        <p>Emergency physician and simulation educator. SIMple Academy is my own concept: small, illustrated lessons built on established learning science, made for the people I teach.</p>
       </div>
-      <div class="pilot-visual-image"><img alt="Illustrated learning landscape with a brain-shaped tree and winding river" src="assets/v566-asset-01.png"/></div>
-      <div class="pilot-visual-footer"><span>CS ONE</span><strong>4 modules</strong><span class="pilot-arrow">·</span><span>SIMWAR 2026</span><strong>ABCDE pre-course</strong></div>
-    </aside>
+    </div>
+    <p class="sa2-note">Free to use. CS One keeps your progress in this browser; the SimWar pre-course saves it to your email so your organisers can see it. Neither awards accredited CME/CPD credit or competency certification. <a href="./site-info.html">Learning &amp; privacy information</a></p>
   </div>
 </section>
 
@@ -4752,7 +4919,7 @@ body.original-landing #profile-view .sa-programmes{display:grid;gap:14px}
 </div><footer class="restored-site-footer">SIMple Academy · Independently created educational preview · <a href="./site-info.html">Privacy and disclaimer</a> · <a href="./legacy.html">Earlier two-module pilot</a></footer>
 <script>
 (()=>{
- const stages={welcome:document.getElementById('profile-view'),creator:document.getElementById('facilitator-view'),honour:document.getElementById('honor-view')};
+ const stages={welcome:document.getElementById('home-view'),creator:document.getElementById('facilitator-view'),honour:document.getElementById('honor-view')};
  const key='simple-academy-learner-honour-v1';
  let accepted=false;
  try{accepted=localStorage.getItem(key)==='yes'}catch(_){}
@@ -4795,6 +4962,19 @@ body.original-landing #profile-view .sa-programmes{display:grid;gap:14px}
   openCourse();
  });
  show('welcome');
+})();
+</script>
+<script>
+(()=>{const v=document.getElementById('home-view');if(!v)return;
+ const rs=v.querySelectorAll('.sa2-reveal');
+ if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});rs.forEach(r=>io.observe(r))}else rs.forEach(r=>r.classList.add('in'));
+ if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+  v.querySelectorAll('.sa2-card').forEach(c=>{
+   c.addEventListener('animationend',()=>{c.style.opacity=1;c.style.animation='none'},{once:true});
+   c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*6}deg) rotateX(${-y*6}deg) translateY(-6px)`});
+   c.addEventListener('pointerleave',()=>{c.style.transform=''});
+  });
+ }
 })();
 </script>
 </body></html>
