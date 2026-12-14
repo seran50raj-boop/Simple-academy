@@ -12,7 +12,7 @@ export const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {
   auth: { persistSession: true, autoRefreshToken: true, storageKey: "sa-ps2-auth" },
 });
 
-const blank = () => ({ v: 3, lessons: {}, cards: {}, bestXp: {}, caseSteps: 0, caseBest: null, caseRuns: 0, xp: 0, queue: [], updated: 0 });
+const blank = () => ({ v: 3, lessons: {}, cards: {}, bestXp: {}, stars: {}, daily: null, seen: [], caseSteps: 0, caseBest: null, caseRuns: 0, xp: 0, queue: [], updated: 0 });
 const keyFor = uid => `sa-ps2-progress-${uid}`;
 
 let user = null;      // supabase auth user
@@ -49,6 +49,12 @@ function merge(local, remote) {
   out.bestXp = { ...(remote.bestXp || {}) };
   Object.entries(local.bestXp || {}).forEach(([k, v]) => { if (!(k in out.bestXp)) out.bestXp[k] = v; });
   out.caseRuns = Math.max(local.caseRuns || 0, remote.caseRuns || 0);
+  // starred cards: the latest change wins (a removal is kept as { off: true } so it does not come back)
+  const sk = new Set([...Object.keys(local.stars || {}), ...Object.keys(remote.stars || {})]);
+  sk.forEach(k => { const a = local.stars?.[k], b = remote.stars?.[k]; out.stars[k] = !a ? b : !b ? a : ((b.at || 0) > (a.at || 0) ? b : a); });
+  const da = local.daily, db = remote.daily;
+  out.daily = !da ? db || null : !db ? da : ((db.last || "") > (da.last || "") ? { ...db, best: Math.max(db.best || 0, da.best || 0) } : { ...da, best: Math.max(db.best || 0, da.best || 0) });
+  out.seen = [...new Set([...(local.seen || []), ...(remote.seen || [])])];
   out.xp = Math.max(local.xp || 0, remote.xp || 0);
   out.queue = local.queue || [];
   out.updated = Math.max(local.updated || 0, remote.updated || 0);
@@ -146,6 +152,32 @@ export const store = {
   /* XP for a lesson or the case is earned on the first full run only; replays are practice */
   bestXp(key) { return (data.bestXp || {})[key] || 0; },
   earned(key) { return key in (data.bestXp || {}); },
+
+  /* starred cards for the personal cheat sheet */
+  starred(key) { const v = (data.stars || {})[key]; return !!(v && !v.off); },
+  get stars() { return Object.entries(data.stars || {}).filter(([, v]) => v && !v.off).sort((a, b) => a[1].at - b[1].at).map(([k]) => k); },
+  toggleStar(key) {
+    data.stars = data.stars || {};
+    const on = !this.starred(key);
+    data.stars[key] = on ? { at: Date.now() } : { off: true, at: Date.now() };
+    data.updated = Date.now(); writeLocal(); emit(); soon();
+    return on;
+  },
+
+  /* daily refresher: one short round a day keeps the streak going */
+  get daily() { return data.daily || { last: "", streak: 0, best: 0, rounds: 0 }; },
+  finishDaily(today, yesterday, score) {
+    const d = this.daily;
+    if (d.last === today) return d;
+    const streak = d.last === yesterday ? d.streak + 1 : 1;
+    data.daily = { last: today, streak, best: Math.max(d.best || 0, streak), rounds: (d.rounds || 0) + 1, lastScore: score };
+    data.updated = Date.now(); writeLocal(); emit(); soon();
+    return data.daily;
+  },
+
+  /* badges the student has already been told about */
+  seenBadge(id) { return (data.seen || []).includes(id); },
+  markBadges(ids) { if (!ids.length) return; data.seen = [...new Set([...(data.seen || []), ...ids])]; writeLocal(); soon(); },
   award(key, total) {
     data.bestXp = data.bestXp || {};
     if (key in data.bestXp) return { gain: 0, prev: data.bestXp[key] };

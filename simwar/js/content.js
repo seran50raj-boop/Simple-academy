@@ -9,6 +9,7 @@ export const COURSE = {
   kicker: "SimWar 2026 · Pre-course",
   title: "The Primary Survey",
   subtitle: "A quick, safe way to assess any sick patient: A, B, C, D, E.",
+  eventDate: null,   // SimWar day as "YYYY-MM-DD" to show a countdown, e.g. "2027-01-23"
 };
 
 /* Line drawings: simple strokes, ink with one red accent. */

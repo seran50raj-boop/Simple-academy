@@ -1,5 +1,5 @@
 import { COURSE, ART, LESSONS, CASE } from "./content.js";
-import { auth, store } from "./store.js";
+import { auth, store, sb } from "./store.js";
 import { SCENES, bedside } from "./scenes.js";
 import { sound } from "./sound.js";
 
@@ -161,6 +161,184 @@ function pop(text, cls = "xp-pop") {
   const el = document.createElement("div"); el.className = cls; el.textContent = text; document.body.appendChild(el);
   setTimeout(() => el.remove(), 1200);
 }
+/* a short burst of confetti for real achievements (skipped when the phone asks for less motion) */
+function confetti(n = 140) {
+  if (calm()) return;
+  const c = document.createElement("canvas"), x = c.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
+  c.className = "confetti"; c.width = innerWidth * dpr; c.height = innerHeight * dpr; document.body.appendChild(c); x.scale(dpr, dpr);
+  const col = ["#8a3fd6", "#ec5a3c", "#f2a33a", "#0e7c86", "#1f7a4d", "#c2367a"];
+  const P = Array.from({ length: n }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 80, y: innerHeight * .35, vx: (Math.random() - .5) * 13, vy: -Math.random() * 13 - 4,
+    r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, w: 6 + Math.random() * 6, h: 3 + Math.random() * 4, c: col[n * Math.random() % col.length | 0] }));
+  const t0 = performance.now();
+  (function f(t) {
+    const k = (t - t0) / 1900; x.clearRect(0, 0, innerWidth, innerHeight);
+    P.forEach(p => { p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.globalAlpha = Math.max(0, 1 - k); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); });
+    k < 1 ? requestAnimationFrame(f) : c.remove();
+  })(t0);
+}
+
+/* badges: worked out from progress, never needed for the certificate */
+const BADGES = [
+  { id: "first", t: "First steps", d: "Finish your first lesson", g: "M12 4v16M6 10l6-6 6 6", ok: () => LESSONS.some(l => store.lesson(l.id)) },
+  { id: "sharp", t: "Sharp eye", d: "Every question right first time in one lesson", g: "M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zm9-2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z", ok: () => LESSONS.some(l => { const r = store.lesson(l.id); return r && r.max && r.score === r.max; }) },
+  { id: "guide", t: "Guidelines done", d: "Finish all six lessons", g: "M5 12l4 4 10-10", ok: () => LESSONS.every(l => store.lesson(l.id)) },
+  { id: "saved", t: "To theatre", d: "Get Arjun safely to the surgeons", g: "M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z", ok: () => !!store.caseBest?.survived },
+  { id: "flawless", t: "Flawless", d: "Every case decision right first time", g: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z", ok: () => !!(store.caseBest?.survived && store.caseBest.score === CASE.steps.length) },
+  { id: "notes", t: "Note taker", d: "Star 5 cards for your cheat sheet", g: "M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4", ok: () => store.stars.length >= 5 },
+  { id: "streak", t: "On a roll", d: "Keep a 3-day refresher streak", g: "M12 3c3 4 6 6.5 6 11a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z", ok: () => (store.daily.best || 0) >= 3 },
+  { id: "cert", t: "Certified", d: "Earn your SimWar certificate", g: "M12 2l3 3h4v4l3 3-3 3v4h-4l-3 3-3-3H5v-4l-3-3 3-3V5h4z", ok: () => !!store.cert },
+];
+const medal = (b, on) => `<svg viewBox="0 0 24 24" aria-hidden="true" class="md ${on ? "on" : ""}"><path d="${b.g}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function checkBadges() {
+  const fresh = BADGES.filter(b => b.ok() && !store.seenBadge(b.id));
+  if (!fresh.length) return;
+  store.markBadges(fresh.map(b => b.id));
+  fresh.forEach((b, k) => setTimeout(() => { pop(`Badge unlocked · ${b.t}`, "xp-pop badge-pop"); sound.xp(); }, 700 + k * 1300));
+}
+
+/* star a teaching card to collect it in "My cheat sheet" */
+const STAR = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+const starBtn = key => `<button class="icon-btn star ${store.starred(key) ? "on" : ""}" data-star="${esc(key)}" aria-pressed="${store.starred(key)}" aria-label="${store.starred(key) ? "Remove from my cheat sheet" : "Save to my cheat sheet"}">${STAR(store.starred(key))}</button>`;
+function wireStar() {
+  const b = root.querySelector("[data-star]"); if (!b) return;
+  b.onclick = () => {
+    const on = store.toggleStar(b.dataset.star);
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.innerHTML = STAR(on);
+    b.setAttribute("aria-label", on ? "Remove from my cheat sheet" : "Save to my cheat sheet");
+    pop(on ? "Saved to your cheat sheet" : "Removed from your cheat sheet"); sound.tap();
+    if (on) checkBadges();
+  };
+}
+function cheatSheet() {
+  const keys = store.stars;
+  const item = k => {
+    const [id, ix] = k.split(":"), l = LESSONS.find(x => x.id === id), c = l?.cards[+ix];
+    if (!c) return "";
+    const pts = c.type === "idea" ? c.tabs.items.map(it => [it.title, it.body]) : c.type === "rules" ? c.items.map(it => [it.t, it.d]) : [];
+    return `<article class="cs-card"><p class="eyebrow ${l.letter ? "red" : ""}">${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</p>
+      <h2>${esc(c.headline)}</h2>${c.lead ? `<p class="body">${esc(c.lead)}</p>` : ""}
+      <ul>${pts.map(([t, d]) => `<li><b>${esc(t)}</b> ${esc(d)}</li>`).join("")}</ul>
+      <button class="cs-x no-print" data-unstar="${esc(k)}">Remove</button></article>`;
+  };
+  show(`
+    <div class="bar no-print"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">My cheat sheet</span></div>
+    <h1 class="md">My cheat sheet</h1>
+    <p class="body">${keys.length ? `${keys.length} card${keys.length === 1 ? "" : "s"} you starred, in the order you saved them. Read it the night before SimWar.` : "Nothing here yet. Tap the star at the top of any teaching card to save it here."}</p>
+    <div class="cs-list">${keys.map(item).join("")}</div>
+    ${keys.length ? `<button class="btn no-print" data-print>Save as PDF or print</button>` : ""}
+    <button class="btn ghost no-print" data-home>Back to the map</button>`);
+  $("[data-back]").onclick = () => home(); $("[data-home]").onclick = () => home();
+  $("[data-print]") && ($("[data-print]").onclick = () => window.print());
+  $$("[data-unstar]").forEach(b => b.onclick = () => { store.toggleStar(b.dataset.unstar); cheatSheet(); });
+}
+
+/* ---------- daily refresher: three questions a day, a streak, no XP ---------- */
+const dayStr = (d = new Date()) => d.toLocaleDateString("en-CA");
+const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayStr(d); };
+const partOneDone = () => LESSONS.every(l => store.lesson(l.id));
+function daysToEvent() {
+  if (!COURSE.eventDate) return null;
+  const n = Math.ceil((new Date(COURSE.eventDate + "T09:00:00") - new Date()) / 864e5);
+  return n >= 0 ? n : null;
+}
+function dailyQuestions() {
+  const all = LESSONS.flatMap(l => l.cards.filter(c => c.type === "check").map(c => ({ l, c })));
+  let h = 2166136261; for (const ch of dayStr() + (auth.user?.id || "")) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
+  const idx = all.map((_, k) => k).sort(() => rnd() - .5).slice(0, 3);
+  return idx.map(k => all[k]);
+}
+let D = null;
+function daily() {
+  if (!partOneDone()) return home();
+  const qs = dailyQuestions();
+  D = { qs, i: 0, picked: [], firstOk: 0 };
+  dailyCard();
+}
+function dailyCard() {
+  const { qs, i } = D, { l, c } = qs[i], picked = D.picked[i] || [];
+  const last = picked.length ? c.options[picked[picked.length - 1]] : null, solved = !!(last && last.ok);
+  const order = D.order?.[i] || (D.order = { ...(D.order || {}), [i]: c.options.map((_, k) => k).sort(() => Math.random() - .5) })[i];
+  show(`
+    <div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button>
+      <div class="track" role="progressbar" aria-valuenow="${Math.round(i / qs.length * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="Refresher progress"><i style="width:${i / qs.length * 100}%"></i></div>
+      <span class="xp">${i + 1} of ${qs.length}</span></div>
+    <p class="eyebrow">Daily refresher · ${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</p>
+    <h1 class="md">${esc(c.q)}</h1>
+    <div class="opts">${order.map(k => { const o = c.options[k], cls = picked.includes(k) ? (o.ok ? "right" : "wrong") : solved && o.ok ? "right" : "";
+      return `<button class="opt ${cls}" data-opt="${k}" ${picked.includes(k) || solved ? "disabled" : ""}>${esc(o.t)}</button>`; }).join("")}</div>
+    ${last ? `<div class="feedback ${last.ok ? "ok" : "no"}" role="status"><b>${last.ok ? "Correct." : "Not quite. Try again."}</b><p>${esc(last.why)}</p></div>` : ""}
+    <div class="spacer"></div>
+    <button class="btn" data-next ${solved ? "" : "disabled"}>${i + 1 < qs.length ? "Next question" : "Finish today's round"}</button>`);
+  $("[data-back]").onclick = () => home();
+  $$("[data-opt]").forEach(b => b.onclick = () => {
+    const k = +b.dataset.opt; (D.picked[i] = D.picked[i] || []).push(k);
+    if (D.picked[i].length === 1 && c.options[k].ok) D.firstOk++;
+    c.options[k].ok ? sound.right() : (sound.wrong(), shake(".opts"));
+    dailyCard();
+  });
+  $("[data-next]").onclick = () => { if (i + 1 < qs.length) { D.i++; dailyCard(); } else dailyDone(); };
+}
+function dailyDone() {
+  const before = store.daily.last === dayStr();
+  const d = store.finishDaily(dayStr(), yesterday(), D.firstOk);
+  const left = daysToEvent();
+  if (!before) confetti(90);
+  show(`
+    <div class="bar"><span class="bar-title">Daily refresher</span></div>
+    <p class="eyebrow red">${before ? "Already done today" : "Round complete"}</p>
+    <h1>${d.streak}-day streak</h1>
+    <div class="score"><b>${D.firstOk}/${D.qs.length}</b><span>right first time today</span></div>
+    <p class="body">${d.streak > 1 ? "Keep it going: come back tomorrow for three new questions." : "Come back tomorrow for three new questions and start a streak."}${left !== null ? ` SimWar is in ${left} day${left === 1 ? "" : "s"}.` : ""}</p>
+    <p class="note">The refresher is practice: it builds your streak but doesn't change your XP or your certificate.</p>
+    <div class="spacer"></div>
+    <button class="btn" data-home>Back to the map</button>`);
+  $("[data-home]").onclick = () => home();
+  checkBadges();
+}
+
+/* ---------- college league: totals per college, no names ---------- */
+async function league() {
+  show(`<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">College league</span></div>
+    <h1 class="md">College league</h1><p class="body">Loading…</p>`);
+  $("[data-back]").onclick = () => home();
+  const mine = (auth.profile?.institution || "").trim().replace(/\s+/g, " ").toLowerCase();
+  let rows = [];
+  try { const { data, error } = await sb.rpc("ps2_league"); if (error) throw error; rows = data || []; }
+  catch (_) { root.querySelector(".body").textContent = "Couldn't load the league. Check your connection and try again."; return; }
+  const max = Math.max(1, ...rows.map(r => +r.total_xp));
+  const me = rows.findIndex(r => r.institution.trim().replace(/\s+/g, " ").toLowerCase() === mine);
+  show(`
+    <div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">College league</span></div>
+    <p class="eyebrow red" style="margin:0">${esc(COURSE.event)}</p>
+    <h1 class="md">College league</h1>
+    <p class="body">${me >= 0 ? `${esc(rows[me].institution)} is <b>#${me + 1}</b> of ${rows.length}.` : "Your college will appear once you earn XP."} Every student's XP counts towards their college. Only totals are shown, never names.</p>
+    <ol class="league">${rows.map((r, k) => `<li class="${k === me ? "me" : ""}"><span class="lg-n">${k + 1}</span>
+      <span class="lg-b"><b>${esc(r.institution)}</b><small>${r.students} student${r.students === 1 ? "" : "s"} · average ${r.avg_xp} XP</small><span class="lg-bar"><i style="width:${Math.round(r.total_xp / max * 100)}%"></i></span></span>
+      <span class="lg-x">${Number(r.total_xp).toLocaleString("en-IN")}<small>XP</small></span></li>`).join("") || `<li class="empty">No XP yet. Be the first.</li>`}</ol>
+    <p class="note">Spelled your college differently from your classmates? It may show twice. Ask your faculty to tidy it up.</p>
+    <button class="btn ghost" data-home>Back to the map</button>`);
+  $("[data-back]").onclick = () => home(); $("[data-home]").onclick = () => home();
+}
+
+/* ---------- extras on the home screen ---------- */
+function homeExtras() {
+  const d = store.daily, today = dayStr(), left = daysToEvent();
+  const streakLive = d.last === today || d.last === yesterday();
+  const earned = BADGES.filter(b => b.ok()).length;
+  return `<section class="extras" aria-label="More">
+    ${left !== null ? `<p class="countdown"><b>${left}</b> day${left === 1 ? "" : "s"} to SimWar</p>` : ""}
+    <div class="ex-row">
+      <button class="ex-tile" data-sheet><span class="ex-ic">${STAR(true)}</span><b>My cheat sheet</b><small>${store.stars.length ? `${store.stars.length} saved card${store.stars.length === 1 ? "" : "s"}` : "Star cards to save them"}</small></button>
+      <button class="ex-tile ${partOneDone() ? "" : "locked"}" data-daily ${partOneDone() ? "" : "aria-disabled=\"true\""}><span class="ex-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 6.5 6 11a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><b>Daily refresher</b>
+        <small>${!partOneDone() ? "Unlocks after the six lessons" : d.last === today ? `Done today · ${d.streak}-day streak` : streakLive && d.streak ? `${d.streak}-day streak · keep it going` : "3 questions · 1 minute"}</small></button>
+      <button class="ex-tile" data-league><span class="ex-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>College league</b><small>See where your college ranks</small></button>
+    </div>
+    <div class="badges"><p class="eyebrow" style="margin:0">Badges · ${earned} of ${BADGES.length}</p>
+      <ul>${BADGES.map(b => { const on = b.ok(); return `<li class="${on ? "on" : ""}" title="${esc(b.d)}">${medal(b, on)}<b>${esc(b.t)}</b><small>${on ? "Earned" : esc(b.d)}</small></li>`; }).join("")}</ul></div>
+  </section>`;
+}
+
 function shake(sel) {
   const el = root.querySelector(sel); if (!el || calm()) return;
   el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
@@ -374,6 +552,8 @@ function certificate() {
     <p class="note no-print">Each certificate carries a unique number signed by the course. Faculty can check any number in the instructor dashboard; an altered or invented number will fail.</p>`);
   $("[data-back]").onclick = () => home(); $("[data-home]").onclick = () => home();
   $("[data-print]").onclick = () => window.print();
+  if (!store.seenBadge("cert")) confetti(240);
+  checkBadges();
   drawQR($("#qr"), `SIMDIA CERTIFICATE ${c.code}`);
 }
 /* small QR code with the certificate number, drawn with a tiny library loaded on demand */
@@ -395,15 +575,19 @@ const STOP_ART = {
   case: `<path d="M5 34V18M5 30H43V38M43 30V26C43 23 41 22 38 22H22V30"/><circle cx="14" cy="24" r="4"/><path d="M5 38V40M43 38V40"/>`,
   finish: `<path d="M12 42V6"/><path d="M12 8C18 5 22 11 28 8C32 6 35 7 38 8V24C35 23 32 22 28 24C22 27 18 21 12 24"/>`,
 };
+/* rough reading time: an idea card ~60 s, a rules card ~45 s, a question ~30 s; the case ~40 s a step */
+const SECS = { idea: 60, rules: 45, check: 30 };
+const lessonMins = l => Math.max(1, Math.round(l.cards.reduce((t, c) => t + (SECS[c.type] || 40), 0) / 60));
+const caseMins = () => Math.max(2, Math.round(CASE.steps.length * 40 / 60));
 function gameMap({ lessonDone, cardsIn, nextIdx, caseNext, caseFilled, best, nCase }) {
   const markRow = (kinds, filled) => kinds.map((k, j) => `<span class="mk ${k} ${j < filled ? "done" : ""}">${SHAPE[k]}</span>`).join("");
   const passed = !!best;   // the case is done once finished, whatever the outcome
   const stops = LESSONS.map((l, i) => {
     const got = cardsIn(l, i), done = lessonDone[i], next = i === nextIdx;
-    return { id: l.id, attr: `data-lesson="${l.id}"`, badge: l.letter || "", title: l.title, sub: done ? "Done" : got ? `${got} of ${l.cards.length} cards` : `${l.cards.length} cards`,
+    return { id: l.id, attr: `data-lesson="${l.id}"`, badge: l.letter || "", title: l.title, sub: done ? "Done" : got ? `${got} of ${l.cards.length} cards · ~${Math.max(1, Math.round(lessonMins(l) * (1 - got / l.cards.length)))} min left` : `${l.cards.length} cards · ${lessonMins(l)} min`,
       state: done ? "done" : next ? "next" : "todo", part: !done && got > 0, marks: markRow(l.cards.map(kindOf), got), region: 1 };
   });
-  stops.push({ id: "case", attr: "data-case", badge: "", title: CASE.title, sub: best ? "Done" : `${nCase} decisions · 3 ♥`,
+  stops.push({ id: "case", attr: "data-case", badge: "", title: CASE.title, sub: best ? "Done" : `${nCase} decisions · ${caseMins()} min`,
     state: passed ? "done" : caseNext ? "next" : "todo", part: !passed && caseFilled > 0, marks: markRow(CASE.steps.map(() => "assess"), caseFilled), region: 2 });
   const allDone = courseComplete();
   stops.push({ id: "finish", attr: allDone ? "data-cert" : "", badge: "", title: allDone ? "Your certificate" : "SimWar 2026", sub: allDone ? (store.cert ? "Open certificate" : "Feedback, then certificate") : "Finish every stop", state: allDone ? (store.cert ? "done" : "next") : "todo", part: false, marks: "", region: 3 });
@@ -487,6 +671,7 @@ function home() {
       </div>
       ${gameMap({ lessonDone, cardsIn, nextIdx, caseNext, caseFilled, best, nCase })}
     </section>
+    ${homeExtras()}
     <div class="spacer"></div>
     ${syncLine()}
     <button class="center-link" data-out>Not ${esc(p?.name || "you")}? <u>Sign out</u></button>
@@ -495,6 +680,10 @@ function home() {
   $$("[data-lesson]").forEach(b => b.onclick = () => lesson(b.dataset.lesson));
   $("[data-case]").onclick = () => caseIntro();
   $("[data-cert]") && ($("[data-cert]").onclick = () => openCertificate());
+  $("[data-sheet]").onclick = () => cheatSheet();
+  $("[data-daily]").onclick = () => partOneDone() ? daily() : pop("Finish the six lessons first");
+  $("[data-league]").onclick = () => league();
+  checkBadges();
   const gm = $(".gmap"), here = $(".gstop.next") || $(".gstop.done:last-of-type");
   if (gm && here) gm.scrollLeft = Math.max(0, here.offsetLeft - gm.clientWidth / 2);
   $("[data-out]").onclick = async () => { await auth.signOut(); pendingEmail = ""; signIn(); };
@@ -521,7 +710,7 @@ function card() {
   const xp = lessonQXp();
   const head = `<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button>
       <div class="track" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Lesson progress"><i style="width:${pct}%"></i></div>
-      <span class="xp">${L.practice ? "Practice" : `+${xp} XP`}</span>${soundBtn(c.type === "idea" && sound.has(`${l.id}:${L.tab}`))}</div>
+      <span class="xp">${L.practice ? "Practice" : `+${xp} XP`}</span>${c.type !== "check" ? starBtn(`${l.id}:${i}`) : ""}${soundBtn(c.type === "idea" && sound.has(`${l.id}:${L.tab}`))}</div>
     <p class="eyebrow ${l.letter ? "red" : ""}">Part 1 · ${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</p>`;
   let body = "";
   if (c.type === "idea") {
@@ -566,6 +755,7 @@ function card() {
   L.stay = false;
   $("[data-back]").onclick = () => leaveLesson();
   if (c.type === "idea") { const key = `${l.id}:${L.tab}`; sound.scene(key); wireSound(() => sound.scene(key)); } else { sound.stopScene(); wireSound(); }
+  wireStar();
   const next = $("[data-next]");
   if (next) next.onclick = () => {
     const rec = c.type === "check" && L.picked[i] ? { [i]: { ok: !!L.results[i], first: c.options[L.picked[i][0]].t } } : {};
@@ -608,6 +798,8 @@ function lessonDone() {
   store.finishLesson(l.id, { score, max: checks.length, xp, at: new Date().toISOString() },
     { score, max_score: checks.length, seconds: Math.round((Date.now() - L.start) / 1000), answers });
   const nextL = LESSONS[LESSONS.indexOf(l) + 1];
+  if (!L.practice) setTimeout(() => confetti(LESSONS.every(x => store.lesson(x.id)) ? 220 : 110), 250);
+  setTimeout(checkBadges, 400);
   show(`
     <div class="bar"><span class="bar-title">Part 1 · ${esc(l.title)}</span></div>
     <p class="eyebrow red">Lesson complete</p>
@@ -770,7 +962,8 @@ function caseEnd(survived) {
     <button class="btn ${courseComplete() ? "ghost" : "red"}" data-again>Try the case again</button>
     <button class="btn ghost" data-home>Back to the course</button></div></div>
     ${guide("assess", caseTrack(-1, k => !!(C.picked[k] && C.picked[k].some(j => CASE.steps[k].options[j].ok))))}`);
-  if (survived) { sound.win(); setTimeout(() => sound.startMonitor(CASE.outro.vitals.HR[0], CASE.outro.vitals.SpO2[0], false), 900); }
+  setTimeout(checkBadges, 400);
+  if (survived) { confetti(200); sound.win(); setTimeout(() => sound.startMonitor(CASE.outro.vitals.HR[0], CASE.outro.vitals.SpO2[0], false), 900); }
   $("[data-again]").onclick = () => caseIntro();
   $("[data-cert]") && ($("[data-cert]").onclick = () => openCertificate());
   $("[data-home]").onclick = () => home();
