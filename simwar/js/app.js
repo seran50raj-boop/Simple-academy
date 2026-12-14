@@ -196,6 +196,7 @@ function home() {
       <h1>${esc(COURSE.title)}</h1>
       <p class="body">${esc(COURSE.subtitle)}</p>
     </div>
+    <div class="home-grid">
     <section class="part" aria-labelledby="p1">
       <div class="part-h"><p class="eyebrow" id="p1">Part 1 · Guidelines</p><span class="xp">${doneCount}/${LESSONS.length}</span></div>
       <div class="mini-track"><i style="width:${(doneCount / LESSONS.length) * 100}%"></i></div>
@@ -210,6 +211,7 @@ function home() {
                : doneCount < LESSONS.length ? `<span class="pill">Best after Part 1</span>` : `<span class="pill red">Ready when you are</span>`}
       </button>
     </section>
+    </div>
     <div class="spacer"></div>
     ${syncLine()}
     <button class="center-link" data-out>Not ${esc(p?.name || "you")}? <u>Sign out</u></button>`);
@@ -240,15 +242,15 @@ function card() {
     L.tab = L.tab || 0; L.seen = L.seen || new Set([0]);
     const items = c.tabs.items;
     const scene = SCENES[`${l.id}:${L.tab}`] || ART[c.art] || "";
-    body = `<h1 class="md">${esc(c.headline)}</h1>
-      <div class="scene" aria-live="polite"><span class="badge-live"><i></i>${esc(items[L.tab].label)}</span>${scene}</div>
+    body = `<div class="split"><div class="lay-vis"><div class="scene" aria-live="polite"><span class="badge-live"><i></i>${esc(items[L.tab].label)}</span>${scene}</div></div><div class="lay-txt">
+      <h1 class="md">${esc(c.headline)}</h1>
       <p class="lead">${esc(c.lead)}</p>
       <p class="q-small">${esc(c.tabs.prompt)}</p>
       <div class="tabs" role="tablist">${items.map((t, k) => `<button class="tab ${L.seen.has(k) ? "seen" : ""}" role="tab" id="t${k}" aria-controls="tp" aria-selected="${k === L.tab}" tabindex="${k === L.tab ? 0 : -1}" data-tab="${k}">${esc(t.label)}</button>`).join("")}</div>
       <div class="panel" role="tabpanel" id="tp" aria-labelledby="t${L.tab}"><p class="t">${esc(items[L.tab].title)}</p><p class="body">${esc(items[L.tab].body)}</p></div>
       <div class="spacer"></div>
       ${L.seen.size < items.length ? `<p class="hint" style="text-align:center">Tap each tab to continue (${L.seen.size}/${items.length})</p>` : `<p class="swipe-hint">Swipe left or tap Continue</p>`}
-      <button class="btn" data-next ${L.seen.size < items.length ? "disabled" : ""}>Continue</button>`;
+      <button class="btn" data-next ${L.seen.size < items.length ? "disabled" : ""}>Continue</button></div></div>`;
   } else if (c.type === "rules") {
     body = `<h1 class="md">${esc(c.headline)}</h1>
       <ol class="rules">${c.items.map((r, k) => `<li><span class="n">${k + 1}</span><div><b>${esc(r.t)}</b><span>${esc(r.d)}</span></div></li>`).join("")}</ol>
@@ -394,8 +396,10 @@ function step() {
   show(`
     <div class="bar"><button class="icon-btn" aria-label="Leave the case" data-back>${ICON.back}</button>
       <span class="bar-title">Part 2 · ${esc(CASE.title)} · Step ${C.step + 1} of ${n}</span>${heartsHtml()}${soundBtn()}</div>
+    <div class="split"><div class="lay-vis">
     ${bedside(C.step + (solved ? 1 : 0), s.vitals ? s.vitals.RR[0] : 0)}
     ${vitalsHtml(s.vitals)}
+    </div><div class="lay-txt">
     <p class="body">${esc(s.text)}</p>
     <div style="display:grid;gap:6px"><p class="eyebrow red" style="margin:0">${esc(s.letter)}</p><h1 class="md">${esc(s.q)}</h1></div>
     <div class="mini-track"><i style="width:${(C.step / n) * 100}%"></i></div>
@@ -408,6 +412,7 @@ function step() {
     <div class="spacer"></div>
     ${solved ? `<button class="btn" data-next>${C.step + 1 < n ? "Next" : "See how he is doing"}</button>` : ""}
     ${lessonRef ? `<button class="center-link" data-review>Unsure? Review <u>Guidelines · ${esc(lessonRef.short)}</u></button>` : ""}
+    </div></div>
     ${guide("test")}`, null, !stay);
   C.justLost = false;
   $('[data-guide="learn"]').onclick = () => lessonRef ? lesson(s.lesson, () => step()) : home();
@@ -445,7 +450,7 @@ function caseEnd(survived) {
   const mins = Math.floor(seconds / 60), secs = String(seconds % 60).padStart(2, "0");
   show(`
     <div class="bar"><span class="bar-title">Part 2 · ${esc(CASE.title)}</span>${heartsHtml()}</div>
-    ${survived ? bedside(8, CASE.outro.vitals.RR[0]) + vitalsHtml(CASE.outro.vitals) : ""}
+    <div class="split"><div class="lay-vis">${survived ? bedside(8, CASE.outro.vitals.RR[0]) + vitalsHtml(CASE.outro.vitals) : ""}</div><div class="lay-txt">
     <p class="eyebrow ${survived ? "" : "red"}">${survived ? "Case complete" : "Out of hearts"}</p>
     <h1 class="md">${survived ? esc(CASE.outro.good) : "Mr Rao deteriorated. The outreach team takes over."}</h1>
     <div class="score"><b>${score}/${n}</b><span>right first time</span></div>
@@ -459,7 +464,7 @@ function caseEnd(survived) {
     <ul class="answers">${answers.map(a => `<li><span class="mk ${a.ok ? "y" : "n"}" aria-label="${a.ok ? "Right first time" : "Not first time"}">${a.ok ? "✓" : "✕"}</span><div>${esc(a.letter)}: ${esc(a.q)}<small>${a.first ? "You chose: " + esc(a.first) : "Not reached"}</small></div></li>`).join("")}</ul>
     ${syncLine()}
     <button class="btn red" data-again>Try the case again</button>
-    <button class="btn ghost" data-home>Back to the course</button>`);
+    <button class="btn ghost" data-home>Back to the course</button></div></div>`);
   if (survived) { sound.win(); setTimeout(() => sound.startMonitor(CASE.outro.vitals.HR[0], CASE.outro.vitals.SpO2[0], false), 900); }
   $("[data-again]").onclick = () => caseIntro();
   $("[data-home]").onclick = () => home();
