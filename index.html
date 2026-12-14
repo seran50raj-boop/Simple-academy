@@ -4652,8 +4652,11 @@ body.original-landing button:focus-visible{outline:3px solid #eba944;outline-off
 @media(prefers-reduced-motion:reduce){body.original-landing *,body.original-landing *:before,body.original-landing *:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap">
+<link rel="preload" href="assets/fonts/jost-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style id="sa2-home">
+@font-face{font-family:"Jost";src:url(assets/fonts/jost-latin-300-normal.woff2) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"Jost";src:url(assets/fonts/jost-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Jost";src:url(assets/fonts/jost-latin-500-normal.woff2) format("woff2");font-weight:500 600;font-display:swap}
 body.original-landing #home-view:not(.is-current){display:none!important}
 #home-view{--ink:#1d1b3a;--muted:#5a5873;--cream:#fbf6ee;--cs:#6a3be4;--cs-d:#2f1785;--sw:#e5432d;--sw-d:#8c1626;--teal:#0e9f8f;--gold:#f2b63c;
   position:relative;overflow:hidden;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:0 0 40px}
@@ -4844,6 +4847,31 @@ body.original-landing #home-view:not(.is-current){display:none!important}
 #home-view .sa2-mini-title h3{margin:0;font:800 27px/1 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.025em;color:var(--ink)}
 #home-view .sa2-mini-body{padding:16px 22px 22px}
 @media (max-width:900px){#home-view .sa2-cover{height:260px}#home-view .sa2-cover-title{left:18px;top:16px}#home-view .sa2-cover-title h2{font-size:42px}}
+
+/* modern, light type: Jost throughout */
+#home-view,#home-view button,#home-view input{font-family:Jost,Inter,system-ui,sans-serif}
+#home-view h1{font-weight:300;letter-spacing:-.035em;line-height:.95}
+#home-view h1 .hl{font-weight:400}
+#home-view .sa2-lede{font-weight:300;font-size:clamp(18px,1.7vw,21px)}
+#home-view .sa2-brand b{font-family:Jost,sans-serif;font-weight:500;letter-spacing:-.01em}
+#home-view .sa2-brand small,#home-view .sa2-kicker,#home-view .sa2-eyebrow,#home-view .sa2-tag,#home-view .sa2-soon-pill{font-family:Jost,sans-serif;font-weight:500;letter-spacing:.18em}
+#home-view .sa2-nav a{font-weight:400;font-size:15px}
+#home-view .sa2-head h2{font-family:Jost,sans-serif;font-weight:300;letter-spacing:-.025em;font-size:clamp(32px,3.8vw,48px)}
+#home-view .sa2-head p{font-weight:300}
+#home-view .sa2-cover-title h2{font-family:Jost,sans-serif;font-weight:300;letter-spacing:-.035em;line-height:.95}
+#home-view .sa2-body p{font-weight:300;font-size:17px;line-height:1.55}
+#home-view .sa2-meta span{font-family:Jost,sans-serif;font-weight:400;font-size:14px}
+#home-view .sa2-go{font-family:Jost,sans-serif;font-weight:500;letter-spacing:.01em}
+#home-view .sa2-sub{font-weight:400}
+#home-view .sa2-mini-title h3{font-family:Jost,sans-serif;font-weight:400;letter-spacing:-.02em;font-size:28px}
+#home-view .sa2-mini p{font-weight:300;font-size:16px}
+#home-view .sa2-step h3{font-family:Jost,sans-serif;font-weight:400;letter-spacing:-.015em}
+#home-view .sa2-step .n{font-family:Jost,sans-serif;font-weight:400}
+#home-view .sa2-step p{font-weight:300;font-size:16px}
+#home-view .sa2-creator h3{font-family:Jost,sans-serif;font-weight:300;letter-spacing:-.02em;font-size:34px}
+#home-view .sa2-creator p{font-weight:300;font-size:16px}
+#home-view .sa2-monitor .v{font-family:Jost,sans-serif;font-weight:400}
+#home-view .sa2-note{font-weight:300}
 </style>
 </head><body class="original-landing"><div class="app-shell">
 <section aria-labelledby="welcome-title" class="sa2-home is-current" id="home-view">
