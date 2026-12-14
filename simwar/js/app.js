@@ -49,8 +49,8 @@ function redrawSound() {
   w.outerHTML = soundBtn(has); wireSound(soundRestart);
 }
 sound.onChange(() => { const w = root.querySelector("[data-snd-wrap]"); if (w && w.classList.contains("quiet") !== (w.classList.contains("has") && !(sound.on && sound.live))) redrawSound(); });
-/* XP falls with each try: first try 10, second 5, later 2 (case steps 15, 7, 3) */
-const QXP = [10, 5, 2], SXP = [15, 7, 3];
+/* XP, one rule everywhere: right first time 10, right after a retry 5; +20 for finishing; replays earn none */
+const QXP = [10, 5], SXP = [10, 5];
 const triesXp = (table, tries) => tries ? table[Math.min(tries, table.length) - 1] : 0;
 /* tries it took to get a lesson question right (0 = not right yet) */
 function qTries(k) {
@@ -271,7 +271,7 @@ function profileScreen(err = "") {
 }
 
 /* ================= end of course: survey, then certificate ================= */
-const courseComplete = () => LESSONS.every(l => store.lesson(l.id)) && !!(store.caseBest && store.caseBest.survived);
+const courseComplete = () => LESSONS.every(l => store.lesson(l.id)) && !!store.caseBest;   // finishing counts, not the score
 const LIKERT = [
   ["overall", "Overall, how good was this pre-course?"],
   ["clear", "The guidelines were clear and easy to follow"],
@@ -397,13 +397,13 @@ const STOP_ART = {
 };
 function gameMap({ lessonDone, cardsIn, nextIdx, caseNext, caseFilled, best, nCase }) {
   const markRow = (kinds, filled) => kinds.map((k, j) => `<span class="mk ${k} ${j < filled ? "done" : ""}">${SHAPE[k]}</span>`).join("");
-  const passed = !!(best && best.survived);
+  const passed = !!best;   // the case is done once finished, whatever the outcome
   const stops = LESSONS.map((l, i) => {
     const got = cardsIn(l, i), done = lessonDone[i], next = i === nextIdx;
     return { id: l.id, attr: `data-lesson="${l.id}"`, badge: l.letter || "", title: l.title, sub: done ? "Done" : got ? `${got} of ${l.cards.length} cards` : `${l.cards.length} cards`,
       state: done ? "done" : next ? "next" : "todo", part: !done && got > 0, marks: markRow(l.cards.map(kindOf), got), region: 1 };
   });
-  stops.push({ id: "case", attr: "data-case", badge: "", title: CASE.title, sub: best ? `Best ${best.score}/${nCase}` : `${nCase} decisions · 3 ♥`,
+  stops.push({ id: "case", attr: "data-case", badge: "", title: CASE.title, sub: best ? "Done" : `${nCase} decisions · 3 ♥`,
     state: passed ? "done" : caseNext ? "next" : "todo", part: !passed && caseFilled > 0, marks: markRow(CASE.steps.map(() => "assess"), caseFilled), region: 2 });
   const allDone = courseComplete();
   stops.push({ id: "finish", attr: allDone ? "data-cert" : "", badge: "", title: allDone ? "Your certificate" : "SimWar 2026", sub: allDone ? (store.cert ? "Open certificate" : "Feedback, then certificate") : "Finish every stop", state: allDone ? (store.cert ? "done" : "next") : "todo", part: false, marks: "", region: 3 });
@@ -443,13 +443,13 @@ function home() {
   const best = store.caseBest;
   const nCase = CASE.steps.length;
   const lessonDone = LESSONS.map(l => !!store.lesson(l.id));
-  const caseFilled = Math.max(store.caseSteps, best ? (best.survived ? nCase : best.score) : 0);
+  const caseFilled = best ? nCase : store.caseSteps;
   const cardsIn = (l, i) => lessonDone[i] ? l.cards.length : Math.min(l.cards.length, store.cards(l.id)?.n || 0);
   const nextIdx = lessonDone.indexOf(false);                 // first lesson not done, or -1
-  const caseNext = nextIdx < 0 && !(best && best.survived);
+  const caseNext = nextIdx < 0 && !best;
   const cardsAll = LESSONS.reduce((n, l) => n + l.cards.length, 0) + nCase;
   const cardsDone = LESSONS.reduce((n, l, i) => n + cardsIn(l, i), 0) + caseFilled;
-  const stopsDone = lessonDone.filter(Boolean).length + (best && best.survived ? 1 : 0);
+  const stopsDone = lessonDone.filter(Boolean).length + (best ? 1 : 0);
   const stops = LESSONS.length + 1;
   const markRow = (kinds, filled) => kinds.map((k, j) => `<span class="mk ${k} ${j < filled ? "done" : ""}">${SHAPE[k]}</span>`).join("");
   const count = (l, k) => l.cards.filter(c => kindOf(c) === k).length;
@@ -465,8 +465,8 @@ function home() {
         <span class="st-marks" aria-label="${got} of ${l.cards.length} cards done">${markRow(l.cards.map(kindOf), got)}</span></span>
       ${next ? `<span class="here">${part ? "Continue" : "Next up"}</span>` : `<span class="go">${ICON.go}</span>`}</button></li>`;
   };
-  const caseStop = `<li class="stop case ${best && best.survived ? "done" : caseNext ? "next" : "todo"}"><button data-case>
-      <span class="node" aria-hidden="true">${best && best.survived ? "✓" : "✱"}</span>
+  const caseStop = `<li class="stop case ${best ? "done" : caseNext ? "next" : "todo"}"><button data-case>
+      <span class="node" aria-hidden="true">${best ? "✓" : "✱"}</span>
       <span class="st"><b>${esc(CASE.title)}</b>
         <span class="st-sub">${best ? `Best ${best.score}/${nCase} right first try · ${best.hearts} ♥ left` : `${nCase} decisions · 3 hearts${nextIdx >= 0 ? " · best after Part 1" : ""}`}</span>
         <span class="st-marks" aria-label="${caseFilled} of ${nCase} steps done">${markRow(CASE.steps.map(() => "assess"), caseFilled)}</span></span>
@@ -741,7 +741,7 @@ function caseEnd(survived) {
   const hearts = Math.max(0, C.hearts);
   const seconds = Math.round((Date.now() - C.start) / 1000);
   const stepXp = CASE.steps.reduce((t, s, k) => { const p = C.picked[k]; if (!p) return t; const at = p.findIndex(o => s.options[o].ok); return t + (at < 0 ? 0 : triesXp(SXP, at + 1)); }, 0);
-  const total = survived ? stepXp + hearts * 10 : Math.round(stepXp / 2);
+  const total = stepXp + 20;
   const { gain: xp, prev } = store.award("case", total);
   const answers = CASE.steps.map((s, k) => {
     const p = C.picked[k];
@@ -762,12 +762,12 @@ function caseEnd(survived) {
       <div class="stat"><span>XP earned</span><b>+${xp}</b></div>
       <div class="stat"><span>Total XP</span><b>${store.xp}</b></div>
     </div>
-    ${C.practice ? `<p class="note">Replays are for practice: XP comes from your first run (you earned ${prev} XP).</p>` : `<p class="note">Right first time +15 · second try +7 · later +3 · +10 for each heart left.</p>`}
+    ${C.practice ? `<p class="note">Replays are for practice: XP comes from your first run (you earned ${prev} XP).</p>` : `<p class="note">Right first time +10 · right after a retry +5 · +20 for finishing.</p>`}
     <h2>Your decisions</h2>
     <ul class="answers">${answers.map(a => `<li><span class="mk ${a.ok ? "y" : "n"}" aria-label="${a.ok ? "Right first time" : "Not first time"}">${a.ok ? "✓" : "✕"}</span><div>${esc(a.letter)}: ${esc(a.q)}<small>${a.first ? "You chose: " + esc(a.first) : "Not reached"}</small></div></li>`).join("")}</ul>
     ${syncLine()}
-    ${survived && courseComplete() ? `<button class="btn red" data-cert>${store.cert ? "Open my certificate" : "Get my certificate"}</button>` : ""}
-    <button class="btn ${survived && courseComplete() ? "ghost" : "red"}" data-again>Try the case again</button>
+    ${courseComplete() ? `<button class="btn red" data-cert>${store.cert ? "Open my certificate" : "Get my certificate"}</button>` : ""}
+    <button class="btn ${courseComplete() ? "ghost" : "red"}" data-again>Try the case again</button>
     <button class="btn ghost" data-home>Back to the course</button></div></div>
     ${guide("assess", caseTrack(-1, k => !!(C.picked[k] && C.picked[k].some(j => CASE.steps[k].options[j].ok))))}`);
   if (survived) { sound.win(); setTimeout(() => sound.startMonitor(CASE.outro.vitals.HR[0], CASE.outro.vitals.SpO2[0], false), 900); }
