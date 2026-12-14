@@ -509,7 +509,7 @@ function lesson(id, returnTo = null) {
   const saved = store.cards(id);
   const start = !returnTo && !store.lesson(id) && saved && saved.n > 0 && saved.n < l.cards.length ? saved.n : 0;
   const prior = start ? saved.r || {} : {};
-  L = { l, i: start, results: Object.fromEntries(Object.entries(prior).map(([k, v]) => [k, !!v.ok])), prior,
+  L = { l, practice: store.earned("lesson:" + l.id), i: start, results: Object.fromEntries(Object.entries(prior).map(([k, v]) => [k, !!v.ok])), prior,
         seen: new Set([0]), tab: 0, start: Date.now(), returnTo, picked: {}, order: {} };
   card();
   if (start) pop(`Welcome back · card ${start + 1} of ${l.cards.length}`, "xp-pop resume");
@@ -521,7 +521,7 @@ function card() {
   const xp = lessonQXp();
   const head = `<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button>
       <div class="track" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Lesson progress"><i style="width:${pct}%"></i></div>
-      <span class="xp">+${xp} XP</span>${soundBtn(c.type === "idea" && sound.has(`${l.id}:${L.tab}`))}</div>
+      <span class="xp">${L.practice ? "Practice" : `+${xp} XP`}</span>${soundBtn(c.type === "idea" && sound.has(`${l.id}:${L.tab}`))}</div>
     <p class="eyebrow ${l.letter ? "red" : ""}">Part 1 · ${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</p>`;
   let body = "";
   if (c.type === "idea") {
@@ -556,7 +556,7 @@ function card() {
         const cls = picked.includes(k) ? (o.ok ? "right" : "wrong") : solved ? "dim" : "";
         return `<button class="opt ${cls}" data-opt="${k}" ${picked.includes(k) || solved ? "disabled" : ""}>${esc(o.t)}</button>`;
       }).join("")}</div>
-      ${last ? `<div class="feedback ${last.ok ? "ok" : "no"}" role="status"><b>${last.ok ? `Correct. +${triesXp(QXP, picked.length)} XP${picked.length > 1 ? ` <small>(try ${picked.length})</small>` : ""}` : `Not quite. Try again${picked.length < 2 ? " for +5 XP" : ""}.`}</b><p>${esc(last.why)}</p></div>` : ""}
+      ${last ? `<div class="feedback ${last.ok ? "ok" : "no"}" role="status"><b>${last.ok && L.practice ? "Correct." : last.ok ? `Correct. +${triesXp(QXP, picked.length)} XP${picked.length > 1 ? ` <small>(try ${picked.length})</small>` : ""}` : `Not quite. Try again${picked.length < 2 && !L.practice ? " for +5 XP" : ""}.`}</b><p>${esc(last.why)}</p></div>` : ""}
       <div class="spacer"></div>
       <button class="btn" data-next ${solved ? "" : "disabled"}>Continue</button>`;
   }
@@ -590,7 +590,7 @@ function card() {
     (L.picked[i] = L.picked[i] || []).push(k);
     if (L.picked[i].length === 1) L.results[i] = !!c.options[k].ok;
     L.stay = true; card();
-    if (c.options[k].ok) { sound.right(); pop(`+${triesXp(QXP, L.picked[i].length)} XP`); sound.xp(); } else { sound.wrong(); shake(".opts"); }
+    if (c.options[k].ok) { sound.right(); if (!L.practice) { pop(`+${triesXp(QXP, L.picked[i].length)} XP`); sound.xp(); } } else { sound.wrong(); shake(".opts"); }
     $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
 }
@@ -614,7 +614,7 @@ function lessonDone() {
     <h1>${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</h1>
     <div class="score"><b>${score}/${checks.length}</b><span>right first time</span></div>
     <div class="stat-grid"><div class="stat"><span>XP earned</span><b>+${xp}</b></div><div class="stat"><span>Total XP</span><b>${store.xp}</b></div></div>
-    ${prev ? `<p class="note">${xp ? `New best for this lesson: ${total} XP.` : `Replays only add XP when you beat your best (${prev} XP).`}</p>` : ""}
+    ${L.practice ? `<p class="note">Replays are for practice: XP comes from your first run (you earned ${prev} XP).</p>` : ""}
     <div class="spacer"></div>
     ${syncLine()}
     ${L.returnTo ? `<button class="btn" data-ret>Back to Arjun</button>`
@@ -644,7 +644,7 @@ function caseIntro() {
     ${guide("assess", caseTrack(-1, () => false))}`);
   $("[data-back]").onclick = () => home();
   wireSound();
-  $("[data-go]").onclick = () => { C = { step: 0, hearts: CASE.hearts, picked: {}, order: {}, start: Date.now(), justLost: false }; step(); };
+  $("[data-go]").onclick = () => { C = { practice: store.earned("case"), step: 0, hearts: CASE.hearts, picked: {}, order: {}, start: Date.now(), justLost: false }; step(); };
 }
 function heartsHtml() {
   let h = ""; for (let k = 0; k < CASE.hearts; k++) h += `<span class="${C.justLost && k === C.hearts ? "lost" : ""}">${ICON.heart(k < C.hearts)}</span>`;
@@ -730,7 +730,7 @@ function step() {
     if (C.hearts <= 0) sound.lose();
     if (C.hearts <= 0) return caseEnd(false);
     C.stay = true; step();
-    if (s.options[k].ok) { store.saveCaseStep(C.step + 1); pop(`Good call · +${triesXp(SXP, C.picked[C.step].length)} XP`); sound.right(); } else { sound.heartLost(); shake(".opts"); pop("♥", "heart-break"); root.querySelector(".screen")?.classList.add("flash-red"); }
+    if (s.options[k].ok) { store.saveCaseStep(C.step + 1); pop(C.practice ? "Good call" : `Good call · +${triesXp(SXP, C.picked[C.step].length)} XP`); sound.right(); } else { sound.heartLost(); shake(".opts"); pop("♥", "heart-break"); root.querySelector(".screen")?.classList.add("flash-red"); }
     $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
 }
@@ -762,7 +762,7 @@ function caseEnd(survived) {
       <div class="stat"><span>XP earned</span><b>+${xp}</b></div>
       <div class="stat"><span>Total XP</span><b>${store.xp}</b></div>
     </div>
-    ${prev ? `<p class="note">${xp ? `New best for the case: ${total} XP.` : `Replays only add XP when you beat your best (${prev} XP).`}</p>` : `<p class="note">Right first time +15 · second try +7 · later +3 · +10 for each heart left.</p>`}
+    ${C.practice ? `<p class="note">Replays are for practice: XP comes from your first run (you earned ${prev} XP).</p>` : `<p class="note">Right first time +15 · second try +7 · later +3 · +10 for each heart left.</p>`}
     <h2>Your decisions</h2>
     <ul class="answers">${answers.map(a => `<li><span class="mk ${a.ok ? "y" : "n"}" aria-label="${a.ok ? "Right first time" : "Not first time"}">${a.ok ? "✓" : "✕"}</span><div>${esc(a.letter)}: ${esc(a.q)}<small>${a.first ? "You chose: " + esc(a.first) : "Not reached"}</small></div></li>`).join("")}</ul>
     ${syncLine()}

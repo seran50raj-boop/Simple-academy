@@ -47,7 +47,7 @@ function merge(local, remote) {
   });
   out.caseSteps = Math.max(local.caseSteps || 0, remote.caseSteps || 0);
   out.bestXp = { ...(remote.bestXp || {}) };
-  Object.entries(local.bestXp || {}).forEach(([k, v]) => { out.bestXp[k] = Math.max(v, out.bestXp[k] || 0); });
+  Object.entries(local.bestXp || {}).forEach(([k, v]) => { if (!(k in out.bestXp)) out.bestXp[k] = v; });
   out.caseRuns = Math.max(local.caseRuns || 0, remote.caseRuns || 0);
   out.xp = Math.max(local.xp || 0, remote.xp || 0);
   out.queue = local.queue || [];
@@ -143,13 +143,14 @@ export const store = {
   get sync() { return syncState; },
   get pending() { return data.queue.length; },
   get xp() { return data.xp; },
-  /* XP for a lesson or the case counts once: a replay only adds what beats your best */
+  /* XP for a lesson or the case is earned on the first full run only; replays are practice */
   bestXp(key) { return (data.bestXp || {})[key] || 0; },
+  earned(key) { return key in (data.bestXp || {}); },
   award(key, total) {
     data.bestXp = data.bestXp || {};
-    const prev = data.bestXp[key] || 0, gain = Math.max(0, total - prev);
-    data.bestXp[key] = Math.max(prev, total);
-    return { gain, prev };
+    if (key in data.bestXp) return { gain: 0, prev: data.bestXp[key] };
+    data.bestXp[key] = total;
+    return { gain: total, prev: 0 };
   },
   lesson(id) { return data.lessons[id] || null; },
   get caseBest() { return data.caseBest; },
