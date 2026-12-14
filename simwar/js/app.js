@@ -206,26 +206,148 @@ function codeScreen(err = "") {
 }
 function profileScreen(err = "") {
   const p = auth.profile || {};
+  const YEARS = ["1st year MBBS", "2nd year MBBS", "3rd year MBBS (Part 1)", "Final year MBBS (Part 2)", "Intern", "Postgraduate", "Nursing / allied health", "Other"];
   show(`
     <div class="bar"><span class="bar-title">Your details</span></div>
-    <h1 class="md">Tell us who you are</h1>
-    <p class="body">The SimWar faculty see these with your results.</p>
+    <h1 class="md">A little about you</h1>
+    <p class="body">We use this to track your progress and to put your name on your certificate.</p>
     <form id="f" novalidate style="display:grid;gap:14px">
-      <div class="field"><label for="name">Full name</label><input id="name" autocomplete="name" required value="${esc(p.name)}"></div>
-      <div class="field"><label for="roll">Roll or registration number</label><input id="roll" required value="${esc(p.roll_no)}"></div>
-      <div class="field"><label for="cls">Team or class code</label><input id="cls" required autocapitalize="characters" value="${esc(p.class_code)}" placeholder="From your SimWar team or organiser"></div>
+      <div class="field"><label for="name">Full name <small>as it should appear on your certificate</small></label><input id="name" autocomplete="name" required value="${esc(p.name)}"></div>
+      <div class="field"><label for="phone">Phone number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" required value="${esc(p.phone)}" placeholder="10-digit mobile number"></div>
+      <div class="field"><label for="dob">Date of birth</label><input id="dob" type="date" required value="${esc(p.dob)}" max="${new Date().toISOString().slice(0, 10)}"></div>
+      <div class="field"><label for="inst">Institution</label><input id="inst" autocomplete="organization" required value="${esc(p.institution)}" placeholder="Your medical college or hospital"></div>
+      <div class="field"><label for="year">Year of study</label><select id="year" required><option value="">Choose…</option>${YEARS.map(y => `<option ${p.year_of_study === y ? "selected" : ""}>${esc(y)}</option>`).join("")}</select></div>
+      <label class="consent"><input type="checkbox" id="ok" ${p.consent_at ? "checked" : ""}> <span>I agree that SIMple Academy may store these details to track my progress and issue my certificate. Only the course faculty can see them.</span></label>
       <p class="err" id="err" role="alert">${esc(err)}</p>
       <button class="btn" type="submit">Save and start</button>
     </form>
     <p class="note">Signed in as ${esc(auth.user?.email)}.</p>`, "#name");
   $("#f").onsubmit = async e => {
     e.preventDefault();
-    const name = $("#name").value.trim(), roll_no = $("#roll").value.trim(), class_code = $("#cls").value.trim();
-    if (!name || !roll_no || !class_code) { $("#err").textContent = "Please fill in all three."; return; }
+    const v = id => $(id).value.trim();
+    const name = v("#name"), phone = v("#phone").replace(/[\s-]/g, ""), dob = v("#dob"), institution = v("#inst"), year_of_study = v("#year");
+    if (!name || !phone || !dob || !institution || !year_of_study) { $("#err").textContent = "Please fill in every field."; return; }
+    if (!/^(\+?91)?[6-9]\d{9}$/.test(phone) && !/^\+\d{8,15}$/.test(phone)) { $("#err").textContent = "Please enter a valid mobile number."; return; }
+    const age = (Date.now() - new Date(dob)) / 3.156e10;
+    if (!(age > 15 && age < 90)) { $("#err").textContent = "Please check your date of birth."; return; }
+    if (!$("#ok").checked) { $("#err").textContent = "Please tick the consent box to continue."; return; }
     const btn = $("#f .btn"); btn.disabled = true; btn.textContent = "Saving…";
-    try { await auth.saveProfile({ name, roll_no, class_code }); home(); }
+    try { await auth.saveProfile({ name, phone, dob, institution, year_of_study }); home(); }
     catch (ex) { btn.disabled = false; btn.textContent = "Save and start"; $("#err").textContent = friendly(ex); }
   };
+}
+
+/* ================= end of course: survey, then certificate ================= */
+const courseComplete = () => LESSONS.every(l => store.lesson(l.id)) && !!(store.caseBest && store.caseBest.survived);
+const LIKERT = [
+  ["overall", "Overall, how good was this pre-course?"],
+  ["clear", "The guidelines were clear and easy to follow"],
+  ["visuals", "The pictures and animations helped me understand"],
+  ["sounds", "The real breath sounds helped me recognise problems"],
+  ["case", "Mr Rao's case felt realistic"],
+  ["confident", "I feel more confident doing a primary survey"],
+];
+function survey() {
+  const ans = {};
+  show(`
+    <div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">Your feedback</span></div>
+    <p class="eyebrow red" style="margin:0">One last step</p>
+    <h1 class="md">How did you find the course?</h1>
+    <p class="body">Two minutes. Your answers help us improve SimWar, and unlock your certificate.</p>
+    <form id="sv" class="survey" novalidate>
+      ${LIKERT.map(([k, q], i) => `<fieldset class="lk" data-k="${k}"><legend><b>${i + 1}.</b> ${esc(q)}</legend>
+        <div class="lk-row">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="lk-b" data-v="${n}" aria-pressed="false">${n}</button>`).join("")}</div>
+        <div class="lk-ends"><span>${i ? "Strongly disagree" : "Poor"}</span><span>${i ? "Strongly agree" : "Excellent"}</span></div></fieldset>`).join("")}
+      <fieldset class="lk" data-k="pace"><legend><b>7.</b> The difficulty was…</legend>
+        <div class="lk-row pills">${["Too easy", "About right", "Too hard"].map(t => `<button type="button" class="lk-b wide" data-v="${t}" aria-pressed="false">${t}</button>`).join("")}</div></fieldset>
+      <fieldset class="lk" data-k="recommend"><legend><b>8.</b> How likely are you to recommend it to a friend? <small>0 to 10</small></legend>
+        <div class="lk-row nps">${Array.from({ length: 11 }, (_, n) => `<button type="button" class="lk-b" data-v="${n}" aria-pressed="false">${n}</button>`).join("")}</div></fieldset>
+      <div class="field"><label for="liked">9. What did you like most?</label><textarea id="liked" rows="3" maxlength="800"></textarea></div>
+      <div class="field"><label for="improve">10. What should we improve?</label><textarea id="improve" rows="3" maxlength="800"></textarea></div>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn red" type="submit">Submit and get my certificate</button>
+    </form>`);
+  $("[data-back]").onclick = () => home();
+  $$(".lk").forEach(fs => fs.querySelectorAll(".lk-b").forEach(b => b.onclick = () => {
+    fs.querySelectorAll(".lk-b").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true"); sound.tap();
+    const v = b.dataset.v; ans[fs.dataset.k] = isNaN(+v) ? v : +v; fs.classList.remove("missing");
+  }));
+  $("#sv").onsubmit = async e => {
+    e.preventDefault();
+    const need = [...LIKERT.map(x => x[0]), "pace", "recommend"].filter(k => ans[k] === undefined);
+    if (need.length) { need.forEach(k => $(`.lk[data-k="${k}"]`).classList.add("missing")); $("#err").textContent = "Please answer every rated question (they are marked in red)."; $(`.lk[data-k="${need[0]}"]`).scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+    ans.liked = $("#liked").value.trim(); ans.improve = $("#improve").value.trim();
+    const btn = $("#sv .btn"); btn.disabled = true; btn.textContent = "Sending…";
+    try { await store.saveSurvey(ans); await store.certificate(); certificate(); }
+    catch (ex) { btn.disabled = false; btn.textContent = "Submit and get my certificate"; $("#err").textContent = /not completed/.test(ex.message || "") ? "Finish every lesson and Mr Rao's case first." : friendly(ex); }
+  };
+}
+async function openCertificate() {
+  if (!courseComplete()) return home();
+  if (store.cert) return certificate();
+  if (!store.surveyDone) return survey();
+  try { await store.certificate(); certificate(); } catch (_) { survey(); }
+}
+/* guilloche: interlaced sine rosettes, the fine-line pattern used on banknotes */
+function guilloche(w, h) {
+  let d = "";
+  for (let k = 0; k < 14; k++) {
+    let p = "";
+    for (let x = 0; x <= w; x += 6) {
+      const y = h / 2 + Math.sin(x / 38 + k * 0.45) * (h * 0.32) * Math.cos(x / 210 + k * 0.2) + Math.sin(x / 11 + k) * 3;
+      p += (x ? "L" : "M") + x + " " + y.toFixed(1);
+    }
+    d += `<path d="${p}"/>`;
+  }
+  return d;
+}
+function certificate() {
+  const c = store.cert, p = auth.profile || {};
+  const when = new Date(c.issued_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  const micro = "SIMPLE ACADEMY · SIMDIA · SIMWAR 2026 · OSMECON 2026 · " + c.code + " · ";
+  show(`
+    <div class="bar no-print"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">Your certificate</span></div>
+    <p class="body no-print">Congratulations, ${esc((c.name || "").split(" ")[0])}. Save it as a PDF or print it.</p>
+    <div class="cert-wrap"><article class="cert" aria-label="Certificate of completion">
+      <svg class="cert-bg" viewBox="0 0 1123 794" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#8a3fd6"/><stop offset="1" stop-color="#ec5a3c"/></linearGradient>
+          <path id="mt" d="M34 34H1089V760H34Z"/></defs>
+        <g class="guil" fill="none" stroke="url(#cg)" stroke-width=".6" opacity=".16" transform="translate(0 40)">${guilloche(1123, 160)}</g>
+        <g class="guil" fill="none" stroke="url(#cg)" stroke-width=".6" opacity=".12" transform="translate(0 600)">${guilloche(1123, 150)}</g>
+        <rect x="22" y="22" width="1079" height="750" rx="18" fill="none" stroke="url(#cg)" stroke-width="2.5"/>
+        <rect x="44" y="44" width="1035" height="706" rx="10" fill="none" stroke="#16171a" stroke-opacity=".25" stroke-width=".8"/>
+        <text font-size="5.2" letter-spacing=".6" fill="#6b5a86" font-family="Jost,sans-serif"><textPath href="#mt">${micro.repeat(28)}</textPath></text>
+        <image href="assets/simdia-logo.svg" x="331" y="210" width="460" height="166" opacity=".05"/>
+      </svg>
+      <div class="cert-in">
+        <img class="cert-logo" src="assets/simdia-logo.svg" alt="Simdia">
+        <p class="cert-kicker">SIMple Academy · Certificate of completion</p>
+        <p class="cert-small">This certifies that</p>
+        <h2 class="cert-name">${esc(c.name)}</h2>
+        ${c.institution ? `<p class="cert-small">${esc(c.institution)}</p>` : ""}
+        <p class="cert-body">has successfully completed the pre-course<br><b>The Primary Survey · ABCDE</b><br>for <b>SimWar 2026</b> at <b>OSMECON 2026</b></p>
+        <div class="cert-foot">
+          <div class="cert-sign"><span class="sig">R. Elanjeran</span><i></i><b>Dr Rajkumar Elanjeran</b><small>Course Director · SIMple Academy</small></div>
+          <div class="cert-seal" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="sr" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs>
+            <circle cx="60" cy="60" r="56" fill="url(#cg)"/><circle cx="60" cy="60" r="38" fill="none" stroke="#fff" stroke-opacity=".7"/>
+            <text font-size="8.4" letter-spacing="2.2" fill="#fff" font-family="Jost,sans-serif"><textPath href="#sr">AUTHENTIC · SIMPLE ACADEMY · SIMDIA ·</textPath></text>
+            <text x="60" y="56" text-anchor="middle" font-size="11" fill="#fff" font-family="Jost,sans-serif" font-weight="500">SIMWAR</text><text x="60" y="72" text-anchor="middle" font-size="13" fill="#fff" font-family="Jost,sans-serif">2026</text></svg></div>
+          <div class="cert-id"><div class="qr" id="qr"></div><small>Issued ${esc(when)}</small><b>${esc(c.code)}</b><small>Certificate number</small></div>
+        </div>
+      </div>
+    </article></div>
+    <div class="cert-actions no-print"><button class="btn" data-print>Save as PDF or print</button><button class="btn ghost" data-home>Back to the map</button></div>
+    <p class="note no-print">Each certificate carries a unique number signed by the course. Faculty can check any number in the instructor dashboard; an altered or invented number will fail.</p>`);
+  $("[data-back]").onclick = () => home(); $("[data-home]").onclick = () => home();
+  $("[data-print]").onclick = () => window.print();
+  drawQR($("#qr"), `SIMDIA CERTIFICATE ${c.code}`);
+}
+/* small QR code with the certificate number, drawn with a tiny library loaded on demand */
+function drawQR(el, text) {
+  const go = () => { try { const q = window.qrcode(0, "M"); q.addData(text); q.make(); el.innerHTML = q.createSvgTag({ cellSize: 2, margin: 0, scalable: true }); } catch (_) {} };
+  if (window.qrcode) return go();
+  const s = document.createElement("script"); s.src = "js/vendor/qrcode.js"; s.onload = go; document.head.appendChild(s);
 }
 
 /* ================= home ================= */
@@ -250,12 +372,13 @@ function gameMap({ lessonDone, cardsIn, nextIdx, caseNext, caseFilled, best, nCa
   });
   stops.push({ id: "case", attr: "data-case", badge: "", title: CASE.title, sub: best ? `Best ${best.score}/${nCase}` : `${nCase} decisions · 3 ♥`,
     state: passed ? "done" : caseNext ? "next" : "todo", part: !passed && caseFilled > 0, marks: markRow(CASE.steps.map(() => "assess"), caseFilled), region: 2 });
-  stops.push({ id: "finish", attr: "", badge: "", title: "SimWar 2026", sub: passed ? "Ready for OSMECON" : "The finish", state: passed ? "done" : "todo", marks: "", region: 3 });
+  const allDone = courseComplete();
+  stops.push({ id: "finish", attr: allDone ? "data-cert" : "", badge: "", title: allDone ? "Your certificate" : "SimWar 2026", sub: allDone ? (store.cert ? "Open certificate" : "Feedback, then certificate") : "Finish every stop", state: allDone ? (store.cert ? "done" : "next") : "todo", part: false, marks: "", region: 3 });
   const n = stops.length, GAP = innerWidth >= 1100 ? 136 : 168, W = 96 + GAP * (n - 1) + 96, H = 330;
   const P = stops.map((_, i) => [96 + i * GAP, i % 2 ? 214 : 112]);
   let d = `M${P[0][0]} ${P[0][1]}`;
   for (let i = 1; i < n; i++) { const [x0, y0] = P[i - 1], [x1, y1] = P[i]; d += `C${x0 + GAP * .55} ${y0} ${x1 - GAP * .55} ${y1} ${x1} ${y1}`; }
-  const reached = Math.max(0, stops.findIndex(s => s.state !== "done")), upto = reached < 0 ? n - 1 : reached;
+  const firstOpen = stops.findIndex(s => s.state !== "done"), upto = firstOpen < 0 ? n - 1 : firstOpen;
   const frac = Math.min(100, (upto / (n - 1)) * 100);
   const reg = (i0, i1, cls, label) => { const x0 = P[i0][0] - 80, x1 = P[i1][0] + 80; return `<rect class="reg ${cls}" x="${x0}" y="18" width="${x1 - x0}" height="${H - 30}" rx="34"/><text class="reg-t ${cls}" x="${x0 + 22}" y="44">${label}</text>`; };
   return `<div class="gmap" tabindex="0" aria-label="Course map. Scroll sideways to see every stop.">
@@ -273,7 +396,7 @@ function gameMap({ lessonDone, cardsIn, nextIdx, caseNext, caseFilled, best, nCa
       ${stops.map((st, i) => {
         const [x, y] = P[i], tag = st.attr ? "button" : "div";
         return `<${tag} class="gstop ${st.state} ${st.part ? "part" : ""} s-${st.id}" style="left:${x}px;top:${y}px" ${st.attr} aria-label="${esc(st.title)}: ${esc(st.sub)}">
-          ${st.state === "next" ? `<span class="pin">${st.part ? "Continue" : "You are here"}</span>` : ""}
+          ${st.state === "next" ? `<span class="pin">${st.id === "finish" ? "Claim it" : st.part ? "Continue" : "You are here"}</span>` : ""}
           <span class="medal"><svg viewBox="0 0 48 48" aria-hidden="true">${STOP_ART[st.id]}</svg>${st.badge ? `<i class="lt">${esc(st.badge)}</i>` : ""}${st.state === "done" ? `<i class="tick">✓</i>` : ""}</span>
           <span class="gl"><b>${esc(st.title)}</b><small>${esc(st.sub)}</small>${st.marks ? `<span class="st-marks">${st.marks}</span>` : ""}</span>
         </${tag}>`;
@@ -319,7 +442,7 @@ function home() {
   show(`
     <div class="bar"><span class="brand"><b>SIMple Academy</b> · ${esc(COURSE.event)}</span><span class="spacer"></span><span class="xp">${store.xp} XP</span></div>
     <div class="home-head">
-      <p class="who">Hi ${esc(p?.name?.split(" ")[0] || "there")} · <span class="pill">${esc(p?.class_code || "")}</span></p>
+      <p class="who">Hi ${esc(p?.name?.split(" ")[0] || "there")}${p?.institution ? ` · <span class="pill">${esc(p.institution)}</span>` : ""}</p>
       <p class="eyebrow red" style="margin:0">${esc(COURSE.kicker)}</p>
       <h1>${esc(COURSE.title)}</h1>
     </div>
@@ -338,6 +461,7 @@ function home() {
     ${guide(null)}`);
   $$("[data-lesson]").forEach(b => b.onclick = () => lesson(b.dataset.lesson));
   $("[data-case]").onclick = () => caseIntro();
+  $("[data-cert]") && ($("[data-cert]").onclick = () => openCertificate());
   const gm = $(".gmap"), here = $(".gstop.next") || $(".gstop.done:last-of-type");
   if (gm && here) gm.scrollLeft = Math.max(0, here.offsetLeft - gm.clientWidth / 2);
   $("[data-out]").onclick = async () => { await auth.signOut(); pendingEmail = ""; signIn(); };
@@ -605,11 +729,13 @@ function caseEnd(survived) {
     <h2>Your decisions</h2>
     <ul class="answers">${answers.map(a => `<li><span class="mk ${a.ok ? "y" : "n"}" aria-label="${a.ok ? "Right first time" : "Not first time"}">${a.ok ? "✓" : "✕"}</span><div>${esc(a.letter)}: ${esc(a.q)}<small>${a.first ? "You chose: " + esc(a.first) : "Not reached"}</small></div></li>`).join("")}</ul>
     ${syncLine()}
-    <button class="btn red" data-again>Try the case again</button>
+    ${survived && courseComplete() ? `<button class="btn red" data-cert>${store.cert ? "Open my certificate" : "Get my certificate"}</button>` : ""}
+    <button class="btn ${survived && courseComplete() ? "ghost" : "red"}" data-again>Try the case again</button>
     <button class="btn ghost" data-home>Back to the course</button></div></div>
     ${guide("assess", caseTrack(-1, k => !!(C.picked[k] && C.picked[k].some(j => CASE.steps[k].options[j].ok))))}`);
   if (survived) { sound.win(); setTimeout(() => sound.startMonitor(CASE.outro.vitals.HR[0], CASE.outro.vitals.SpO2[0], false), 900); }
   $("[data-again]").onclick = () => caseIntro();
+  $("[data-cert]") && ($("[data-cert]").onclick = () => openCertificate());
   $("[data-home]").onclick = () => home();
   wireSync();
 }
@@ -617,7 +743,7 @@ function caseEnd(survived) {
 /* ================= routing ================= */
 function route() {
   if (!auth.user) return signIn();
-  if (!auth.profile) return profileScreen();
+  if (!auth.profile || !auth.profile.institution || !auth.profile.consent_at) return profileScreen();
   home();
 }
 store.on(() => {

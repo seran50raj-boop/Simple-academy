@@ -478,3 +478,64 @@ button.gstop:hover .medal{transform:translateY(-3px) scale(1.04)}
 @media (min-width:700px){.gmap{margin:0}}
 @media (prefers-reduced-motion:reduce){.road-done,.pin,.gstop.next .medal{animation:none}.walker{display:none}}
 @media (max-width:699px){.cmap-h{padding:10px 14px}.cmap-big{font-size:26px}.cmap-ring{width:58px;height:58px}.cmap-ring b{font-size:16px}.cmap-ring small{font-size:9px}.home-head h1{font-size:30px}}
+
+/* ---------- sign-up details ---------- */
+.field label small{font-weight:300;color:var(--soft);margin-left:6px}
+.field select,.field textarea{width:100%;font:inherit;font-size:16px;font-weight:300;padding:12px 14px;border:1.5px solid var(--line2);border-radius:14px;background:#fff;color:var(--ink)}
+.field select:focus,.field textarea:focus{outline:none;border-color:var(--ink)}
+.field textarea{resize:vertical;min-height:84px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;font-weight:300;color:var(--muted);line-height:1.45}
+.consent input{width:20px;height:20px;margin-top:1px;accent-color:var(--ink);flex:none}
+
+/* ---------- feedback survey ---------- */
+.survey{display:grid;gap:18px}
+.lk{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px 10px;margin:0;display:grid;gap:10px}
+.lk.missing{border-color:var(--red);background:var(--red-bg)}
+.lk legend{padding:0 4px;font-size:15px;font-weight:400;line-height:1.35}
+.lk legend small{color:var(--soft);font-weight:300}
+.lk-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.lk-row.nps{grid-template-columns:repeat(11,1fr);gap:4px}
+.lk-row.pills{grid-template-columns:repeat(3,1fr)}
+.lk-b{height:42px;border-radius:12px;border:1.5px solid var(--line2);background:#fff;font:inherit;font-size:15px;color:var(--ink);transition:transform .15s,background .15s}
+.lk-row.nps .lk-b{height:38px;font-size:13px;border-radius:9px;padding:0}
+.lk-b.wide{font-size:14px}
+.lk-b[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;transform:translateY(-1px)}
+.lk-ends{display:flex;justify-content:space-between;font-size:11.5px;font-weight:300;color:var(--soft)}
+
+/* ---------- certificate ---------- */
+.cert-wrap{width:100%;overflow-x:auto}
+.cert{position:relative;width:100%;max-width:1000px;margin:0 auto;aspect-ratio:297/210;background:#fdfbf7;border-radius:10px;box-shadow:0 18px 50px rgba(22,23,26,.16);container-type:inline-size;overflow:hidden;color:#1d1b2e}
+.cert-bg{position:absolute;inset:0;width:100%;height:100%}
+.cert-in{position:absolute;inset:7% 8% 6%;display:flex;flex-direction:column;align-items:center;text-align:center}
+.cert-logo{width:20cqw;height:auto}
+.cert-kicker{margin:2.2cqw 0 0;font-size:1.35cqw;letter-spacing:.32em;text-transform:uppercase;font-weight:500;color:#6b5a86}
+.cert-small{margin:1.6cqw 0 0;font-size:1.7cqw;font-weight:300;color:#5c5670}
+.cert-name{margin:.6cqw 0 0;font-size:5.4cqw;font-weight:300;letter-spacing:-.02em;line-height:1.05;background:linear-gradient(95deg,#8a3fd6,#ec5a3c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cert-body{margin:1.8cqw 0 0;font-size:1.85cqw;font-weight:300;line-height:1.6;color:#2b2840}
+.cert-body b{font-weight:500}
+.cert-foot{margin-top:auto;width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:3cqw}
+.cert-sign{display:grid;justify-items:start;text-align:left;gap:.3cqw}
+.cert-sign .sig{font-family:"Brush Script MT","Segoe Script","Snell Roundhand",cursive;font-size:3.2cqw;color:#2d2a6e;line-height:1;transform:rotate(-4deg);margin-left:1cqw}
+.cert-sign i{width:22cqw;height:1px;background:#1d1b2e;opacity:.5}
+.cert-sign b{font-size:1.5cqw;font-weight:500}.cert-sign small{font-size:1.2cqw;font-weight:300;color:#5c5670}
+.cert-seal{width:11cqw;height:11cqw;position:relative;border-radius:50%;overflow:hidden}
+.cert-seal svg{width:100%;height:100%;display:block}
+.cert-seal::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.55),transparent 30%,rgba(255,255,255,.35),transparent 60%);mix-blend-mode:overlay;animation:holo 6s linear infinite}
+@keyframes holo{to{transform:rotate(360deg)}}
+.cert-id{display:grid;justify-items:end;text-align:right;gap:.25cqw}
+.cert-id .qr{width:7cqw;height:7cqw}.cert-id .qr svg{width:100%;height:100%}
+.cert-id b{font-size:1.5cqw;font-weight:500;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.cert-id small{font-size:1.1cqw;font-weight:300;color:#5c5670}
+.cert-actions{display:grid;gap:10px;max-width:480px;width:100%;margin:0 auto}
+@media (prefers-reduced-motion:reduce){.cert-seal::after{animation:none}}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  body *{visibility:hidden}
+  .cert,.cert *{visibility:visible}
+  .cert{position:fixed;left:0;top:0;width:297mm;height:210mm;max-width:none;min-width:0;border-radius:0;box-shadow:none;aspect-ratio:auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .guide{display:none}
+  html,body{height:210mm!important;min-height:0!important;overflow:hidden!important;background:#fff!important}
+  .app,.screen{min-height:0!important;height:auto!important;padding:0!important;box-shadow:none!important}
+  .cert-name{background:none!important;color:#7b3fd0!important;-webkit-text-fill-color:#7b3fd0}
+  .cert-seal::after{display:none}
+}

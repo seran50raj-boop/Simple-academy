@@ -71,11 +71,12 @@ export const auth = {
     if (d?.session?.user) await adopt(d.session.user);
     return user;
   },
-  async saveProfile({ name, roll_no, class_code }) {
-    const row = { id: user.id, email: user.email, name, roll_no, class_code: class_code.toUpperCase(), updated_at: new Date().toISOString() };
+  async saveProfile({ name, phone, dob, institution, year_of_study }) {
+    const row = { id: user.id, email: user.email, name, phone, dob, institution, year_of_study,
+      consent_at: new Date().toISOString(), updated_at: new Date().toISOString() };
     const { error } = await sb.from("ps2_students").upsert(row);
     if (error) throw error;
-    profile = row; emit();
+    profile = { ...(profile || {}), ...row }; emit();
   },
   async signOut() {
     try { await sb.auth.signOut(); } catch (_) {}
@@ -172,4 +173,19 @@ export const store = {
     data.caseSteps = n; data.updated = Date.now(); writeLocal(); emit(); soon();
   },
   retry: () => push(),
+
+  /* end of course: feedback survey, then a certificate signed by the server */
+  async saveSurvey(answers) {
+    const { error } = await sb.from("ps2_surveys").upsert({ user_id: user.id, course: CONFIG.course, answers, created_at: new Date().toISOString() });
+    if (error) throw error;
+    data.surveyDone = true; writeLocal();
+  },
+  get surveyDone() { return !!data.surveyDone; },
+  async certificate() {
+    const { data: c, error } = await sb.rpc("ps2_issue_certificate", { p_course: CONFIG.course });
+    if (error) throw error;
+    data.cert = c; writeLocal(); emit();
+    return c;
+  },
+  get cert() { return data.cert || null; },
 };

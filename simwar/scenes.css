@@ -192,3 +192,7 @@
 /* positioned groups and anything spun around a point in picture coordinates use the picture's own frame */
 .scene-svg [transform]{transform-box:view-box;transform-origin:0 0}
 .scene-svg [style*="transform-origin"]{transform-box:view-box}
+
+/* ---------- small Simdia mark in the corner of every picture ---------- */
+.app .scene::after,.app .bedside::after{content:"";position:absolute;right:10px;bottom:8px;width:64px;height:23px;background:url(assets/simdia-logo.svg) no-repeat right bottom/contain;opacity:.55;pointer-events:none;z-index:2}
+.app .bedside{position:relative}
