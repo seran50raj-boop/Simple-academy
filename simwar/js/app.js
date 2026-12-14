@@ -1,5 +1,6 @@
 import { COURSE, ART, LESSONS, CASE } from "./content.js";
 import { auth, store } from "./store.js";
+import { SCENES, bedside } from "./scenes.js";
 
 const root = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -16,11 +17,57 @@ const badgeFor = l => l.letter || "→";
 /* Show answer options in a random order (kept fixed while the question is on screen). */
 function shuffled(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-function show(html, focusSel) {
-  root.innerHTML = `<div class="screen">${html}</div>`;
-  window.scrollTo(0, 0);
+/* The guide at the bottom: Part 1 is learning (no marks), Part 2 is assessment (scored). */
+function guide(where, lessonTitle) {
+  const learnSub = where === "learn" ? (lessonTitle ? `Now: ${esc(lessonTitle)} · no marks` : "Explore freely · no marks") : "Go back to the guidelines";
+  const testSub = where === "test" ? "Scored · three hearts" : `${esc(CASE.title)} is breathless on the ward`;
+  return `<nav class="guide" aria-label="Course parts">
+    <button class="learn ${where === "learn" ? "on" : ""}" data-guide="learn" ${where === "learn" ? 'aria-current="step"' : ""}><span class="gk"><i></i>Learning</span><span class="gt">Part 1 · Guidelines</span><span class="gs">${learnSub}</span></button>
+    <button class="test ${where === "test" ? "on" : ""}" data-guide="test" ${where === "test" ? 'aria-current="step"' : ""}><span class="gk"><i></i>Assessment</span><span class="gt">Part 2 · The patient</span><span class="gs">${testSub}</span></button>
+  </nav>`;
+}
+let vitalsTimer = null, counterRaf = 0;
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function show(html, focusSel, slide = true) {
+  clearInterval(vitalsTimer); vitalsTimer = null;
+  root.innerHTML = `<div class="screen ${slide ? "slide" : ""}">${html}</div>`;
+  if (slide) window.scrollTo(0, 0);
+  runCounters();
   const f = focusSel && $(focusSel);
   if (f) f.focus({ preventScroll: true });
+}
+/* numbers inside the scenes that tick in time with the animation */
+function runCounters() {
+  cancelAnimationFrame(counterRaf);
+  const crt = root.querySelector(".s-crt"), glu = root.querySelector(".s-glu"), temp = root.querySelector(".s-temp");
+  if (!crt && !glu && !temp) return;
+  const t0 = performance.now();
+  const tick = now => {
+    const t = (now - t0) / 1000;
+    if (crt) { const p = (t % 5) / 5; crt.textContent = p < 0.26 ? "0.0 s" : Math.min(4, (p - 0.26) / 0.74 * 5.4).toFixed(1) + " s"; }
+    if (glu) { const p = Math.min(1, (t % 4) / 2.6); const v = 6.2 - 3 * p; glu.textContent = v.toFixed(1); glu.setAttribute("fill", v < 4 ? "#ff5a46" : "#7ee0a8"); }
+    if (temp) { const p = Math.min(1, (t % 4) / 2.4); temp.textContent = (36.8 + 1.8 * p).toFixed(1) + "°C"; }
+    counterRaf = requestAnimationFrame(tick);
+  };
+  if (calm()) { if (crt) crt.textContent = "4.0 s"; if (glu) glu.textContent = "3.2"; if (temp) temp.textContent = "38.6°C"; return; }
+  counterRaf = requestAnimationFrame(tick);
+}
+/* swipe left to continue, like a feed */
+let touchX = null, touchY = null;
+root.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+root.addEventListener("touchend", e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY; touchX = null;
+  if (dx < -70 && Math.abs(dy) < 50) { const n = root.querySelector("[data-next]:not([disabled])"); if (n) n.click(); }
+}, { passive: true });
+function pop(text, cls = "xp-pop") {
+  if (calm()) return;
+  const el = document.createElement("div"); el.className = cls; el.textContent = text; document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+}
+function shake(sel) {
+  const el = root.querySelector(sel); if (!el || calm()) return;
+  el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
 }
 function syncLine() {
   const s = store.sync, p = store.pending;
@@ -182,14 +229,15 @@ function card() {
   if (c.type === "idea") {
     L.tab = L.tab || 0; L.seen = L.seen || new Set([0]);
     const items = c.tabs.items;
+    const scene = SCENES[`${l.id}:${L.tab}`] || ART[c.art] || "";
     body = `<h1 class="md">${esc(c.headline)}</h1>
-      <div class="idea">${ART[c.art] || ""}<p class="lead">${esc(c.lead)}</p></div>
-      <div class="rule"></div>
+      <div class="scene" aria-live="polite"><span class="badge-live"><i></i>${esc(items[L.tab].label)}</span>${scene}</div>
+      <p class="lead">${esc(c.lead)}</p>
       <p class="q-small">${esc(c.tabs.prompt)}</p>
       <div class="tabs" role="tablist">${items.map((t, k) => `<button class="tab ${L.seen.has(k) ? "seen" : ""}" role="tab" id="t${k}" aria-controls="tp" aria-selected="${k === L.tab}" tabindex="${k === L.tab ? 0 : -1}" data-tab="${k}">${esc(t.label)}</button>`).join("")}</div>
       <div class="panel" role="tabpanel" id="tp" aria-labelledby="t${L.tab}"><p class="t">${esc(items[L.tab].title)}</p><p class="body">${esc(items[L.tab].body)}</p></div>
       <div class="spacer"></div>
-      ${L.seen.size < items.length ? `<p class="hint" style="text-align:center">Tap each tab to continue (${L.seen.size}/${items.length})</p>` : ""}
+      ${L.seen.size < items.length ? `<p class="hint" style="text-align:center">Tap each tab to continue (${L.seen.size}/${items.length})</p>` : `<p class="swipe-hint">Swipe left or tap Continue</p>`}
       <button class="btn" data-next ${L.seen.size < items.length ? "disabled" : ""}>Continue</button>`;
   } else if (c.type === "rules") {
     body = `<h1 class="md">${esc(c.headline)}</h1>
@@ -199,7 +247,7 @@ function card() {
     const picked = L.picked[i] || [];
     const solved = picked.some(k => c.options[k].ok);
     const last = picked.length ? c.options[picked[picked.length - 1]] : null;
-    body = `<p class="eyebrow">Question ${checksBefore + 1}</p>
+    body = `<p class="eyebrow" style="display:flex;align-items:center;gap:8px">Question ${checksBefore + 1} <span class="mode learn">Practice check</span></p>
       <h1 class="md">${esc(c.q)}</h1>
       <div class="opts">${(L.order[i] = L.order[i] || shuffled(c.options.length)).map(k => {
         const o = c.options[k];
@@ -210,22 +258,26 @@ function card() {
       <div class="spacer"></div>
       <button class="btn" data-next ${solved ? "" : "disabled"}>Continue</button>`;
   }
-  show(head + body);
+  show(head + body + (L.returnTo ? "" : guide("learn", l.title)), null, !L.stay);
+  L.stay = false;
   $("[data-back]").onclick = () => leaveLesson();
+  const gl = $('[data-guide="test"]'); if (gl) gl.onclick = () => caseIntro();
+  const gh = $('[data-guide="learn"]'); if (gh) gh.onclick = () => home();
   const next = $("[data-next]");
   if (next) next.onclick = () => { L.i++; L.tab = 0; L.seen = new Set([0]); L.i >= l.cards.length ? lessonDone() : card(); };
   $$("[data-tab]").forEach(b => {
-    b.onclick = () => { L.tab = +b.dataset.tab; L.seen.add(L.tab); card(); $(`#t${L.tab}`)?.focus(); };
+    b.onclick = () => { L.tab = +b.dataset.tab; L.seen.add(L.tab); L.stay = true; card(); $(`#t${L.tab}`)?.focus({ preventScroll: true }); };
     b.onkeydown = e => {
       const n = c.tabs.items.length;
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); L.tab = (L.tab + (e.key === "ArrowRight" ? 1 : n - 1)) % n; L.seen.add(L.tab); card(); $(`#t${L.tab}`)?.focus(); }
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); L.tab = (L.tab + (e.key === "ArrowRight" ? 1 : n - 1)) % n; L.seen.add(L.tab); L.stay = true; card(); $(`#t${L.tab}`)?.focus({ preventScroll: true }); }
     };
   });
   $$("[data-opt]").forEach(b => b.onclick = () => {
     const k = +b.dataset.opt;
     (L.picked[i] = L.picked[i] || []).push(k);
     if (L.picked[i].length === 1) L.results[i] = !!c.options[k].ok;
-    card();
+    L.stay = true; card();
+    if (c.options[k].ok) { if (L.picked[i].length === 1) pop("+10 XP"); } else shake(".opts");
     $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
 }
@@ -267,26 +319,37 @@ let C = null; // { step, hearts, picked:{}, start, lost:false }
 function caseIntro() {
   show(`
     <div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">Part 2 · ${esc(CASE.title)}</span></div>
-    <p class="eyebrow red">Part 2 · The patient</p>
+    <p class="eyebrow red" style="display:flex;align-items:center;gap:8px">Part 2 · The patient <span class="mode test">Assessment</span></p>
     <h1>${esc(CASE.intro.headline)}</h1>
     <p class="body">${esc(CASE.intro.body)}</p>
     <div class="stat-grid"><div class="stat"><span>Decisions</span><b>${CASE.steps.length}</b></div><div class="stat"><span>Hearts</span><b><span class="hearts">${ICON.heart(1).repeat(CASE.hearts)}</span></b></div></div>
     <p class="note">Stuck? Each step has a link back to the guideline. Your score counts the answers you get right first time.</p>
     <div class="spacer"></div>
-    <button class="btn red" data-go>Go to the bedside</button>`);
+    <button class="btn red" data-go>Go to the bedside</button>
+    ${guide("test")}`);
   $("[data-back]").onclick = () => home();
+  $('[data-guide="learn"]').onclick = () => home();
   $("[data-go]").onclick = () => { C = { step: 0, hearts: CASE.hearts, picked: {}, order: {}, start: Date.now(), justLost: false }; step(); };
 }
 function heartsHtml() {
   let h = ""; for (let k = 0; k < CASE.hearts; k++) h += `<span class="${C.justLost && k === C.hearts ? "lost" : ""}">${ICON.heart(k < C.hearts)}</span>`;
   return `<span class="hearts" aria-label="${C.hearts} of ${CASE.hearts} hearts left">${h}</span>`;
 }
+function liveVitals(v) {
+  if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const hr = root.querySelector('[data-v="HR"]'), sp = root.querySelector('[data-v="SpO2"]');
+  vitalsTimer = setInterval(() => {
+    if (hr) hr.textContent = v.HR[0] + Math.round((Math.random() - .5) * 4);
+    if (sp) { const x = v.SpO2[0] + (Math.random() < .3 ? (Math.random() < .5 ? -1 : 1) : 0); sp.textContent = Math.min(100, x) + "%"; }
+  }, 1600);
+}
 function vitalsHtml(v) {
-  if (!v) return `<div class="monitor"><p class="body" style="margin:0">Not on a monitor yet.</p></div>`;
-  const cell = (k, label, unit = "") => `<div><span>${label}</span><strong class="${k === "BP" ? "bp " : ""}${v[k][1] ? "bad" : ""}">${esc(v[k][0])}${unit}</strong></div>`;
-  return `<div class="monitor" aria-label="Monitor">${ICON.ecg}<div class="vitals">${cell("HR", "HR")}${cell("SpO2", "SpO₂", "%")}${cell("BP", "BP")}${cell("RR", "RR")}${cell("GCS", "GCS")}</div></div>`;
+  if (!v) return `<div class="monitor"><div class="monitor-h"><span>Monitor</span><span>Not attached yet</span></div><p class="body" style="margin:0">Not on a monitor yet.</p></div>`;
+  const cell = (k, label, unit = "") => `<div><span>${label}</span><strong data-v="${k}" class="${k === "BP" ? "bp " : ""}${v[k][1] ? "bad" : ""}">${esc(v[k][0])}${unit}</strong></div>`;
+  return `<div class="monitor" aria-label="Monitor"><div class="monitor-h"><span><i class="live-dot"></i>Monitor · live</span><span>Mr Rao</span></div>${ICON.ecg}<div class="vitals">${cell("HR", "HR")}${cell("SpO2", "SpO₂", "%")}${cell("BP", "BP")}${cell("RR", "RR")}${cell("GCS", "GCS")}</div></div>`;
 }
 function step() {
+  const stay = C.stay; C.stay = false;
   const s = CASE.steps[C.step], n = CASE.steps.length;
   const picked = C.picked[C.step] || [];
   const solved = picked.some(k => s.options[k].ok);
@@ -295,6 +358,7 @@ function step() {
   show(`
     <div class="bar"><button class="icon-btn" aria-label="Leave the case" data-back>${ICON.back}</button>
       <span class="bar-title">Part 2 · ${esc(CASE.title)} · Step ${C.step + 1} of ${n}</span>${heartsHtml()}</div>
+    ${bedside(C.step + (solved ? 1 : 0), s.vitals ? s.vitals.RR[0] : 0)}
     ${vitalsHtml(s.vitals)}
     <p class="body">${esc(s.text)}</p>
     <div style="display:grid;gap:6px"><p class="eyebrow red" style="margin:0">${esc(s.letter)}</p><h1 class="md">${esc(s.q)}</h1></div>
@@ -307,8 +371,11 @@ function step() {
     ${last ? `<div class="feedback ${last.ok ? "ok" : "no"}" role="status"><b>${last.ok ? "Good call." : "He gets worse. You lose a heart."}</b><p>${esc(last.why)}</p></div>` : ""}
     <div class="spacer"></div>
     ${solved ? `<button class="btn" data-next>${C.step + 1 < n ? "Next" : "See how he is doing"}</button>` : ""}
-    ${lessonRef ? `<button class="center-link" data-review>Unsure? Review <u>Guidelines · ${esc(lessonRef.short)}</u></button>` : ""}`);
+    ${lessonRef ? `<button class="center-link" data-review>Unsure? Review <u>Guidelines · ${esc(lessonRef.short)}</u></button>` : ""}
+    ${guide("test")}`, null, !stay);
   C.justLost = false;
+  $('[data-guide="learn"]').onclick = () => lessonRef ? lesson(s.lesson, () => step()) : home();
+  liveVitals(s.vitals);
   $("[data-back]").onclick = () => { if (confirm("Leave the case? Your progress on this attempt will be lost.")) home(); };
   $("[data-review]") && ($("[data-review]").onclick = () => lesson(s.lesson, () => step()));
   $("[data-next]") && ($("[data-next]").onclick = () => { C.step++; C.step < n ? step() : caseEnd(true); });
@@ -317,7 +384,8 @@ function step() {
     (C.picked[C.step] = C.picked[C.step] || []).push(k);
     if (!s.options[k].ok) { C.hearts--; C.justLost = true; navigator.vibrate?.(120); }
     if (C.hearts <= 0) return caseEnd(false);
-    step();
+    C.stay = true; step();
+    if (s.options[k].ok) pop("Good call"); else { shake(".opts"); pop("♥", "heart-break"); root.querySelector(".screen")?.classList.add("flash-red"); }
     $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
 }
@@ -337,7 +405,7 @@ function caseEnd(survived) {
   const mins = Math.floor(seconds / 60), secs = String(seconds % 60).padStart(2, "0");
   show(`
     <div class="bar"><span class="bar-title">Part 2 · ${esc(CASE.title)}</span>${heartsHtml()}</div>
-    ${survived ? vitalsHtml(CASE.outro.vitals) : ""}
+    ${survived ? bedside(8, CASE.outro.vitals.RR[0]) + vitalsHtml(CASE.outro.vitals) : ""}
     <p class="eyebrow ${survived ? "" : "red"}">${survived ? "Case complete" : "Out of hearts"}</p>
     <h1 class="md">${survived ? esc(CASE.outro.good) : "Mr Rao deteriorated. The outreach team takes over."}</h1>
     <div class="score"><b>${score}/${n}</b><span>right first time</span></div>
