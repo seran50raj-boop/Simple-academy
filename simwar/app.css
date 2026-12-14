@@ -1,9 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap");
+@font-face{font-family:"Jost";src:url(../assets/fonts/jost-latin-300-normal.woff2) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"Jost";src:url(../assets/fonts/jost-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Jost";src:url(../assets/fonts/jost-latin-500-normal.woff2) format("woff2");font-weight:500 800;font-display:swap}
 
 :root{--ink:#16171a;--muted:#555a63;--soft:#8a8f99;--line:#eeeff2;--line2:#e3e5e9;--red:#d9402e;--red-d:#a92e1f;--green:#1f7a4d;--green-bg:#eef7f1;--red-bg:#fdf1ef;--bg:#fff;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box}
 html,body{margin:0;background:#f6f6f7}
-body{font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-size:16px}
+body{font-family:Jost,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-size:16px}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--red)}a:hover{color:var(--red-d)}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:6px}
@@ -130,7 +132,7 @@ h2{margin:0;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em
 /* forms */
 .field{display:grid;gap:6px}
 .field label{font-size:13px;font-weight:600;color:var(--muted)}
-.field input{height:52px;border-radius:12px;border:1px solid var(--line2);padding:0 14px;font:500 16px Figtree,sans-serif;color:var(--ink);background:#fff}
+.field input{height:52px;border-radius:12px;border:1px solid var(--line2);padding:0 14px;font:400 17px Jost,sans-serif;color:var(--ink);background:#fff}
 .field input:focus{outline:none;border-color:var(--ink)}
 .note{font-size:13px;line-height:1.45;color:var(--soft);margin:0}
 .err{font-size:13px;color:var(--red);margin:0;min-height:18px}
@@ -157,3 +159,41 @@ h2{margin:0;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em
 .hearts span{display:inline-flex}
 .bar .brand{flex:1;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .home-head .pill{vertical-align:middle}
+
+/* light, modern type to match the SIMple Academy landing */
+body{font-size:17px}
+h1{font-weight:300;letter-spacing:-.03em;line-height:1.05;font-size:34px}
+h1.md{font-weight:300;font-size:29px;letter-spacing:-.02em;line-height:1.12}
+h2{font-weight:400}
+.lead{font-weight:400;font-size:18px}
+.body{font-weight:300;font-size:16.5px;color:#4a4f58}
+.eyebrow{font-weight:500;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.brand,.bar-title,.xp,.who{font-weight:400}
+.brand b{font-weight:500}
+.q-small{font-weight:500;font-size:16px}
+.tab{font-weight:400;font-size:16px}
+.tab[aria-selected=true]{font-weight:500}
+.panel .t{font-weight:500;font-size:18px}
+.rules b{font-weight:500;font-size:17px}
+.rules span{font-weight:300;font-size:16px}
+.rules .n{font-weight:400}
+.opt{font-weight:400;font-size:16px}
+.opt.right{font-weight:500}
+.feedback b{font-weight:500;font-size:16px}
+.feedback p{font-weight:300;font-size:16px}
+.btn{font-weight:500;font-size:17px;letter-spacing:.01em}
+.center-link u{font-weight:500}
+.row .badge{font-weight:400;font-size:18px}
+.row .txt b{font-weight:500;font-size:17px}
+.row .txt span{font-size:14px}
+.case-card .t{font-weight:400;font-size:22px}
+.pill{font-weight:500}
+.vitals strong{font-weight:400;font-size:22px}
+.vitals strong.bp{font-size:18px}
+.score b{font-weight:300;font-size:64px}
+.score span{font-weight:400}
+.stat b{font-weight:400;font-size:22px}
+.stat span,.vitals span,.field label{font-weight:500}
+.answers li{font-weight:300;font-size:15px}
+.answers .mk{font-weight:500}
+.note,.footer-note{font-weight:300}
