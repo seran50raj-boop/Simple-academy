@@ -39,6 +39,7 @@ let vitalsTimer = null, counterRaf = 0;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function show(html, focusSel, slide = true) {
   clearInterval(vitalsTimer); vitalsTimer = null; sound.stopMonitor();
+  if (!html.includes('class="scene"')) sound.stopScene();
   root.innerHTML = `<div class="screen ${slide ? "slide" : ""}">${html}</div>`;
   if (slide) window.scrollTo(0, 0);
   runCounters();
@@ -270,7 +271,7 @@ function card() {
   show(head + body + (L.returnTo ? "" : guide("learn", l.title)), null, !L.stay);
   L.stay = false;
   $("[data-back]").onclick = () => leaveLesson();
-  wireSound();
+  if (c.type === "idea") { const key = `${l.id}:${L.tab}`; sound.scene(key); wireSound(() => sound.scene(key)); } else { sound.stopScene(); wireSound(); }
   const gl = $('[data-guide="test"]'); if (gl) gl.onclick = () => caseIntro();
   const gh = $('[data-guide="learn"]'); if (gh) gh.onclick = () => home();
   const next = $("[data-next]");
@@ -412,7 +413,8 @@ function step() {
   $('[data-guide="learn"]').onclick = () => lessonRef ? lesson(s.lesson, () => step()) : home();
   liveVitals(s.vitals);
   const startMon = () => { if (s.vitals) sound.startMonitor(s.vitals.HR[0], s.vitals.SpO2[0], Object.values(s.vitals).some(x => x[1])); };
-  startMon(); wireSound(startMon);
+  const breathe = () => s.vitals && sound.patient(s.vitals.RR[0], { wheeze: /wheeze/i.test(s.text), speak: !stay && C.step === 1 ? "Can't… get… my… breath." : null });
+  startMon(); breathe(); wireSound(() => { startMon(); breathe(); });
   $("[data-back]").onclick = () => { if (confirm("Leave the case? Your progress on this attempt will be lost.")) home(); };
   $("[data-review]") && ($("[data-review]").onclick = () => lesson(s.lesson, () => step()));
   $("[data-next]") && ($("[data-next]").onclick = () => { C.step++; C.step < n ? step() : caseEnd(true); });
