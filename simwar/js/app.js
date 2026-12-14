@@ -101,17 +101,18 @@ function show(html, focusSel, slide = true) {
 /* numbers inside the scenes that tick in time with the animation */
 function runCounters() {
   cancelAnimationFrame(counterRaf);
-  const crt = root.querySelector(".s-crt"), glu = root.querySelector(".s-glu"), temp = root.querySelector(".s-temp");
-  if (!crt && !glu && !temp) return;
+  const crt = root.querySelector(".s-crt"), glu = root.querySelector(".s-glu"), temp = root.querySelector(".s-temp"), gup = root.querySelector(".s-glu-up");
+  if (!crt && !glu && !temp && !gup) return;
   const t0 = performance.now();
   const tick = now => {
     const t = (now - t0) / 1000;
     if (crt) { const p = (t % 5) / 5; crt.textContent = p < 0.26 ? "0.0 s" : Math.min(4, (p - 0.26) / 0.74 * 5.4).toFixed(1) + " s"; }
     if (glu) { const p = Math.min(1, (t % 4) / 2.6); const v = 6.2 - 3 * p; glu.textContent = v.toFixed(1); glu.setAttribute("fill", v < 4 ? "#ff5a46" : "#7ee0a8"); }
     if (temp) { const p = Math.min(1, (t % 4) / 2.4); temp.textContent = (36.8 + 1.8 * p).toFixed(1) + "°C"; }
+    if (gup) { const p = Math.min(1, (t % 5) / 3.4); const v = 2.6 + 3.6 * p; gup.textContent = v.toFixed(1); gup.setAttribute("fill", v < 4 ? "#ff5a46" : "#7ee0a8"); }
     counterRaf = requestAnimationFrame(tick);
   };
-  if (calm()) { if (crt) crt.textContent = "4.0 s"; if (glu) glu.textContent = "3.2"; if (temp) temp.textContent = "38.6°C"; return; }
+  if (calm()) { if (crt) crt.textContent = "4.0 s"; if (glu) glu.textContent = "3.2"; if (temp) temp.textContent = "38.6°C"; if (gup) gup.textContent = "6.2"; return; }
   counterRaf = requestAnimationFrame(tick);
 }
 /* swipe left to continue, like a feed */
@@ -380,11 +381,13 @@ function card() {
       <button class="btn" data-next ${shown < items.length ? "disabled" : ""}>Continue</button></div></div>`;
   } else if (c.type === "rules") {
     L.rv = L.rv || 1;
-    body = `<h1 class="md">${esc(c.headline)}</h1>
-      ${chain(c.items.map(r => ({ label: r.t, body: r.d })), { cur: -1, shown: L.rv, fresh: L.fresh, all: true })}
+    const rc = L.rcur ?? L.rv - 1, rscene = SCENES[`${l.id}:r${rc}`] || "";
+    body = `<div class="split"><div class="lay-vis"><div class="scene" style="--pc:${pc(rc)}" aria-live="polite"><span class="badge-live"><i></i>${esc(c.items[rc].t)}</span>${rscene}</div></div><div class="lay-txt">
+      <h1 class="md">${esc(c.headline)}</h1>
+      ${chain(c.items.map(r => ({ label: r.t, body: r.d })), { cur: rc, shown: L.rv, fresh: L.fresh, all: true })}
       <div class="spacer"></div>
-      ${L.rv < c.items.length ? `<p class="hint" style="text-align:center">Step ${L.rv} of ${c.items.length} · tap the next step</p>` : ""}
-      <button class="btn" data-next ${L.rv < c.items.length ? "disabled" : ""}>Continue</button>`;
+      ${L.rv < c.items.length ? `<p class="hint" style="text-align:center">Step ${L.rv} of ${c.items.length} · tap the next step</p>` : `<p class="swipe-hint">All ${c.items.length} steps · tap any step to see it again</p>`}
+      <button class="btn" data-next ${L.rv < c.items.length ? "disabled" : ""}>Continue</button></div></div>`;
   } else {
     const picked = L.picked[i] || [];
     const solved = picked.some(k => c.options[k].ok);
@@ -410,19 +413,20 @@ function card() {
   if (next) next.onclick = () => {
     const rec = c.type === "check" && L.picked[i] ? { [i]: { ok: !!L.results[i], first: c.options[L.picked[i][0]].t } } : {};
     store.saveCard(l.id, i + 1, rec);
-    L.i++; L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.fresh = -1; L.i >= l.cards.length ? lessonDone() : card(); };
+    L.i++; L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.rcur = null; L.fresh = -1; L.i >= l.cards.length ? lessonDone() : card(); };
   /* one point leads to the next: reveal it, draw the arrow, switch the picture */
   const reveal = $("[data-reveal]");
   if (reveal) reveal.onclick = () => {
     sound.tap();
     if (c.type === "idea") { const k = L.seen.size; L.seen.add(k); L.tab = k; L.fresh = k; }
-    else { L.fresh = L.rv; L.rv++; }
+    else { L.fresh = L.rv; L.rcur = L.rv; L.rv++; }
     L.stay = true; card();
     setTimeout(() => $(".pt.fresh")?.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" }), 380);
   };
   $$("[data-pt]").forEach(b => b.onclick = () => {
-    if (c.type !== "idea") return;
-    sound.tap(); L.tab = +b.dataset.pt; L.stay = true; card();
+    sound.tap();
+    if (c.type === "idea") L.tab = +b.dataset.pt; else L.rcur = +b.dataset.pt;
+    L.stay = true; card();
   });
   $$("[data-opt]").forEach(b => b.onclick = () => {
     const k = +b.dataset.opt;

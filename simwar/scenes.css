@@ -162,3 +162,33 @@
 @keyframes breatheS{from{transform:scale(1,1)}to{transform:scale(1.03,1.05)}}
 .br-scm{animation:alarm 1.2s infinite}
 @media (prefers-reduced-motion:reduce){.torso,.s-expand,.s-expand path,.s-arrA,.s-arrB,.br-scm{animation:none!important}}
+
+/* ---------- rules-step pictures ---------- */
+.q{opacity:0;animation:q-in 6s infinite;animation-delay:calc(var(--i) * .9s)}
+@keyframes q-in{0%{opacity:0;transform:translateY(8px)}8%,78%{opacity:1;transform:none}92%,100%{opacity:0}}
+.s-spin{animation:spin 6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.s-wave{animation:wave 1.2s ease-in-out infinite}@keyframes wave{50%{transform:rotate(-16deg)}}
+.s-look .s-iris{animation:gaze 3s ease-in-out infinite}@keyframes gaze{0%,100%{transform:translateX(-6px)}50%{transform:translateX(8px)}}
+.s-gaze{animation:march 1s linear infinite}
+.s-wavein{opacity:0;animation:wavein 1.2s ease-out infinite}@keyframes wavein{0%{opacity:0;transform:translateX(-8px)}40%{opacity:1}100%{opacity:0;transform:translateX(12px)}}
+.s-puff{opacity:0;animation:puff 1.4s ease-out infinite}@keyframes puff{0%{opacity:0;transform:translateX(-10px)}30%{opacity:1}100%{opacity:0;transform:translateX(24px)}}
+.s-bag{animation:bag 2.4s ease-in-out infinite}@keyframes bag{50%{transform:scale(.8,.7)}}
+.s-needle{animation:needle 4s cubic-bezier(.4,1.6,.5,1) infinite}@keyframes needle{0%{transform:rotate(-70deg)}40%,85%{transform:rotate(58deg)}100%{transform:rotate(-70deg)}}
+.s-mist{opacity:0;animation:mist 2s ease-out infinite}@keyframes mist{0%{opacity:0;transform:translateY(0) scale(.6)}30%{opacity:.9}100%{opacity:0;transform:translateY(-46px) scale(1.6)}}
+.s-collapse{animation:collapse 3s ease-in-out infinite;transform-origin:right center}@keyframes collapse{50%{transform:scale(.55,.8)}}
+.s-shove{animation:shove 3s ease-in-out infinite}@keyframes shove{50%{transform:translateX(-8px) rotate(-4deg)}}
+.s-push{animation:pushL 1s ease-in-out infinite}
+.s-squeeze{animation:squeeze 1.6s ease-in-out infinite}@keyframes squeeze{0%,60%,100%{transform:scale(1)}30%{transform:scale(.7,.8)}}
+.s-fill{transform-origin:bottom;animation:tube 3.6s ease-out infinite}@keyframes tube{0%{transform:scaleY(0)}50%,90%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+.s-drain{transform-origin:bottom;animation:drain 5s linear infinite}@keyframes drain{0%{transform:scaleY(1)}90%{transform:scaleY(.08)}100%{transform:scaleY(1)}}
+.s-hand{animation:spin 5s linear infinite}
+.s-press2{animation:press3 2.4s ease-in-out infinite}@keyframes press3{0%,100%{transform:translateY(-14px)}40%,80%{transform:translateY(4px)}}
+.s-bleed{animation:bleed 2.4s ease-in-out infinite}@keyframes bleed{0%,30%{opacity:1}50%,100%{opacity:0}}
+.s-glass2{animation:hunt 6s ease-in-out infinite}@keyframes hunt{0%,100%{transform:translate(-70px,-38px)}25%{transform:translate(70px,-38px)}50%{transform:translate(-70px,38px)}75%{transform:translate(70px,38px)}}
+.s-flow2{animation:march .8s linear infinite}
+.s-roll{animation:roll 4s ease-in-out infinite}@keyframes roll{0%,30%{transform:rotate(0)}55%,100%{transform:rotate(-4deg) translateY(-2px)}}
+.s-orbit{animation:spin 3.5s linear infinite}
+@media (prefers-reduced-motion:reduce){.q{opacity:1;animation:none}.s-spin,.s-wave,.s-iris,.s-wavein,.s-puff,.s-bag,.s-needle,.s-mist,.s-collapse,.s-shove,.s-squeeze,.s-fill,.s-drain,.s-hand,.s-press2,.s-bleed,.s-glass2,.s-roll,.s-orbit{animation:none!important;opacity:1}}
+/* positioned groups and anything spun around a point in picture coordinates use the picture's own frame */
+.scene-svg [transform]{transform-box:view-box;transform-origin:0 0}
+.scene-svg [style*="transform-origin"]{transform-box:view-box}
