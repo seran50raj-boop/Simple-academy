@@ -213,40 +213,59 @@ function profileScreen(err = "") {
 /* ================= home ================= */
 function home() {
   const p = auth.profile;
-  const doneCount = LESSONS.filter(l => store.lesson(l.id)).length;
   const best = store.caseBest;
-  const rows = LESSONS.map(l => {
-    const r = store.lesson(l.id);
+  const nCase = CASE.steps.length;
+  const lessonDone = LESSONS.map(l => !!store.lesson(l.id));
+  const caseFilled = best ? (best.survived ? nCase : best.score) : 0;
+  const nextIdx = lessonDone.indexOf(false);                 // first lesson not done, or -1
+  const caseNext = nextIdx < 0 && !(best && best.survived);
+  const cardsAll = LESSONS.reduce((n, l) => n + l.cards.length, 0) + nCase;
+  const cardsDone = LESSONS.reduce((n, l, i) => n + (lessonDone[i] ? l.cards.length : 0), 0) + caseFilled;
+  const stopsDone = lessonDone.filter(Boolean).length + (best && best.survived ? 1 : 0);
+  const stops = LESSONS.length + 1;
+  const markRow = (kinds, filled) => kinds.map((k, j) => `<span class="mk ${k} ${j < filled ? "done" : ""}">${SHAPE[k]}</span>`).join("");
+  const count = (l, k) => l.cards.filter(c => kindOf(c) === k).length;
+
+  const stop = (l, i) => {
+    const r = store.lesson(l.id), done = lessonDone[i], next = i === nextIdx;
     const checks = l.cards.filter(c => c.type === "check").length;
-    return `<li><button class="row ${r ? "done" : ""}" data-lesson="${l.id}">
-      <span class="badge" aria-hidden="true">${esc(badgeFor(l))}</span>
-      <span class="txt"><b>${esc(l.title)}</b><span>${r ? `Done · ${r.score}/${checks} first try` : `${checks} question${checks > 1 ? "s" : ""}`}</span></span>
-      <span class="go">${ICON.go}</span></button></li>`;
-  }).join("");
+    const what = `${count(l, "teach")} teach · ${count(l, "practice")} practice`;
+    return `<li class="stop ${done ? "done" : next ? "next" : "todo"}"><button data-lesson="${l.id}">
+      <span class="node" aria-hidden="true">${done ? "✓" : esc(badgeFor(l))}</span>
+      <span class="st"><b>${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</b>
+        <span class="st-sub">${done ? `Done · ${r.score}/${checks} right first try` : what}</span>
+        <span class="st-marks" aria-label="${done ? l.cards.length : 0} of ${l.cards.length} cards done">${markRow(l.cards.map(kindOf), done ? l.cards.length : 0)}</span></span>
+      ${next ? `<span class="here">Next up</span>` : `<span class="go">${ICON.go}</span>`}</button></li>`;
+  };
+  const caseStop = `<li class="stop case ${best && best.survived ? "done" : caseNext ? "next" : "todo"}"><button data-case>
+      <span class="node" aria-hidden="true">${best && best.survived ? "✓" : "✱"}</span>
+      <span class="st"><b>${esc(CASE.title)}</b>
+        <span class="st-sub">${best ? `Best ${best.score}/${nCase} right first try · ${best.hearts} ♥ left` : `${nCase} decisions · 3 hearts${nextIdx >= 0 ? " · best after Part 1" : ""}`}</span>
+        <span class="st-marks" aria-label="${caseFilled} of ${nCase} steps done">${markRow(CASE.steps.map(() => "assess"), caseFilled)}</span></span>
+      ${caseNext ? `<span class="here red">Next up</span>` : `<span class="go">${ICON.go}</span>`}</button></li>`;
+
   show(`
     <div class="bar"><span class="brand"><b>SIMple Academy</b> · ${esc(COURSE.event)}</span><span class="spacer"></span><span class="xp">${store.xp} XP</span></div>
     <div class="home-head">
       <p class="who">Hi ${esc(p?.name?.split(" ")[0] || "there")} · <span class="pill">${esc(p?.class_code || "")}</span></p>
       <p class="eyebrow red" style="margin:0">${esc(COURSE.kicker)}</p>
       <h1>${esc(COURSE.title)}</h1>
-      <p class="body">${esc(COURSE.subtitle)}</p>
     </div>
-    <div class="home-grid">
-    <section class="part" aria-labelledby="p1">
-      <div class="part-h"><p class="eyebrow" id="p1">Part 1 · Guidelines</p><span class="xp">${doneCount}/${LESSONS.length}</span></div>
-      <div class="mini-track"><i style="width:${(doneCount / LESSONS.length) * 100}%"></i></div>
-      <ul class="list">${rows}</ul>
+    <section class="cmap" aria-labelledby="cm">
+      <div class="cmap-h">
+        <div><p class="eyebrow" id="cm" style="margin:0">Your course map</p>
+          <p class="cmap-big">${stopsDone}<small> of ${stops} stops</small></p></div>
+        <div class="cmap-ring" style="--p:${Math.round(cardsDone / cardsAll * 100)}" role="img" aria-label="${cardsDone} of ${cardsAll} cards done"><b>${cardsDone}</b><small>/${cardsAll} cards</small></div>
+      </div>
+      <ol class="route">
+        <li class="leg"><span class="leg-t">Part 1 · Guidelines</span><span class="leg-k"><i class="mk teach done">${SHAPE.teach}</i>Teach <i class="mk practice done">${SHAPE.practice}</i>Practice · no marks</span></li>
+        ${LESSONS.map(stop).join("")}
+        <li class="leg red"><span class="leg-t">Part 2 · The patient</span><span class="leg-k"><i class="mk assess done">${SHAPE.assess}</i>Assess · scored</span></li>
+        ${caseStop}
+        <li class="stop finish ${best && best.survived ? "done" : ""}"><div><span class="node" aria-hidden="true">⚑</span>
+          <span class="st"><b>SimWar 2026</b><span class="st-sub">${best && best.survived ? "Pre-course complete. See you at OSMECON." : "Finish every stop before the day"}</span></span></div></li>
+      </ol>
     </section>
-    <section class="part" aria-labelledby="p2">
-      <div class="part-h"><p class="eyebrow red" id="p2">Part 2 · The patient</p></div>
-      <button class="case-card" data-case>
-        <span class="t">${esc(CASE.title)}</span>
-        <span class="body">${esc(CASE.teaser)} Eight decisions, three hearts.</span>
-        ${best ? `<span class="pill ${best.score === CASE.steps.length ? "green" : ""}">Best: ${best.score}/${CASE.steps.length} first try · ${best.hearts} ♥ left</span>`
-               : doneCount < LESSONS.length ? `<span class="pill">Best after Part 1</span>` : `<span class="pill red">Ready when you are</span>`}
-      </button>
-    </section>
-    </div>
     <div class="spacer"></div>
     ${syncLine()}
     <button class="center-link" data-out>Not ${esc(p?.name || "you")}? <u>Sign out</u></button>

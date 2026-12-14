@@ -339,3 +339,50 @@ h2{font-weight:400}
 @media (min-width:900px) and (min-height:560px) and (orientation:landscape),(min-width:1100px){.g-track{max-width:1180px}}
 @media (max-height:520px) and (orientation:landscape){.g-track{margin-bottom:4px}.screen.has-guide{padding-bottom:84px}}
 @media (prefers-reduced-motion:reduce){.mk{transition:none}.mk.now.done{animation:none}}
+
+/* ---------- course map (home, right after signing in) ---------- */
+.cmap{display:grid;gap:14px}
+.cmap-h{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;border-radius:20px;background:#f6f7f9}
+.cmap-big{margin:4px 0 0;font-size:34px;font-weight:300;letter-spacing:-.02em;line-height:1}
+.cmap-big small{font-size:15px;color:var(--soft);font-weight:300;letter-spacing:0}
+.cmap-ring{--p:0;width:78px;height:78px;border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1;
+  background:radial-gradient(closest-side,#f6f7f9 78%,transparent 80% 100%),conic-gradient(var(--ink) calc(var(--p)*1%),#dfe2e7 0)}
+.cmap-ring b{font-size:20px;font-weight:500}.cmap-ring small{display:block;font-size:10px;color:var(--soft);margin-top:2px}
+.route{list-style:none;margin:0;padding:0;display:grid}
+.route li{position:relative}
+/* the line that joins the stops */
+.route .stop::before{content:"";position:absolute;left:19px;top:0;bottom:0;width:2px;background:repeating-linear-gradient(#cfd3da 0 5px,transparent 5px 10px)}
+.route .stop.done::before{background:var(--ink)}
+.route .stop.finish::before{bottom:50%}
+.route .leg+.stop::before{top:50%}
+.leg{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;padding:16px 0 8px}
+.leg-t{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.leg.red .leg-t{color:var(--red)}
+.leg-k{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:300;color:var(--soft)}
+.leg-k .mk{width:12px;height:12px}.leg-k .mk svg{width:10px;height:10px}.leg-k .mk+.mk,.leg-k .mk:not(:first-child){margin-left:6px}
+.stop>button,.stop>div{position:relative;width:100%;display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:14px;padding:10px 0;background:none;border:0;text-align:left;color:inherit;font:inherit}
+.stop>button{cursor:pointer}
+.stop>button:hover .st b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.node{position:relative;z-index:1;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:500;background:#fff;border:1.5px solid #cfd3da;color:var(--soft)}
+.stop.done .node{background:var(--ink);border-color:var(--ink);color:#fff}
+.stop.next .node{border:2px solid var(--ink);color:var(--ink);box-shadow:0 0 0 0 rgba(22,23,26,.25);animation:here 1.8s ease-out infinite}
+.stop.case .node{color:var(--red);border-color:#f0b8af}
+.stop.case.next .node{border-color:var(--red);animation-name:hereRed}
+.stop.case.done .node{background:var(--red);border-color:var(--red);color:#fff}
+.stop.finish .node{border-style:dashed}
+.stop.finish.done .node{background:#0f8a62;border:0;color:#fff}
+@keyframes here{0%{box-shadow:0 0 0 0 rgba(22,23,26,.28)}70%,100%{box-shadow:0 0 0 12px rgba(22,23,26,0)}}
+@keyframes hereRed{0%{box-shadow:0 0 0 0 rgba(217,64,46,.35)}70%,100%{box-shadow:0 0 0 12px rgba(217,64,46,0)}}
+.st{display:grid;gap:3px;min-width:0}
+.st b{font-size:17px;font-weight:500}
+.stop.todo .st b{color:var(--muted)}
+.st-sub{font-size:13px;font-weight:300;color:var(--soft)}
+.st-marks{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.st-marks .mk{width:13px;height:13px}.st-marks .mk svg{width:11px;height:11px}
+.here{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--ink);color:#fff;white-space:nowrap}
+.here.red{background:var(--red)}
+@media (min-width:900px) and (min-height:560px) and (orientation:landscape),(min-width:1100px){
+  .app .cmap{max-width:760px;width:100%;margin:0 auto}
+  .app .home-head{max-width:760px;width:100%;margin:0 auto}
+}
+@media (prefers-reduced-motion:reduce){.stop.next .node{animation:none}}
