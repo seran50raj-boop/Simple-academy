@@ -95,7 +95,7 @@
 .s-rash,.s-calf{animation:alarm 1.4s infinite}
 
 /* ---------- Mr Rao at the bedside ---------- */
-.bedside{border-radius:18px;background:linear-gradient(180deg,#f7f8fb,#eef1f6);overflow:hidden;aspect-ratio:16/6.4;margin-bottom:-6px}
+.bedside{border-radius:18px;background:linear-gradient(180deg,#f7f8fb,#eef1f6);overflow:hidden;aspect-ratio:16/4.6;margin-bottom:-6px}
 .bedside .scene-svg{height:100%}
 .br-chest{animation:rise calc(var(--rr) / 2) ease-in-out infinite alternate;transform-origin:bottom}
 .br-breath path{animation:zz var(--rr) infinite}
@@ -116,3 +116,33 @@
 @keyframes rightpop{0%{transform:scale(.97)}60%{transform:scale(1.02)}100%{transform:none}}
 .swipe-hint{font-size:12px;color:var(--soft);text-align:center;margin:-6px 0 0}
 @media (prefers-reduced-motion:reduce){.scene *,.bedside *,.screen.slide,.shake,.xp-pop,.heart-break{animation:none!important}.s-bub,.s-tags,.s-tick,.s-fix,.s-suction,.s-mottle,.s-warn,.s-z text{opacity:1}}
+
+/* ---------- a real-looking bedside monitor ---------- */
+.mon{background:#05080a;border-radius:14px;padding:8px 10px 10px;border:5px solid #2b2e34;box-shadow:0 0 0 1px #15171b,0 12px 30px rgba(0,0,0,.18),inset 0 0 40px rgba(57,255,122,.04);color:#cfd6dc;font-family:Jost,system-ui,sans-serif;display:grid;gap:2px;position:relative;overflow:hidden}
+.mon::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+.mon-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10.5px;letter-spacing:.06em;color:#8a949e;padding:0 2px 4px;border-bottom:1px solid #1a1f24}
+.mon-alarm{background:#ff3b30;color:#fff;font-weight:500;padding:2px 8px;border-radius:4px;letter-spacing:.08em;animation:monblink 1s steps(1) infinite}
+@keyframes monblink{50%{background:#5a0f0b;color:#ff8a80}}
+.mon-ok{color:#39ff7a}
+.mon-row{display:grid;grid-template-columns:34px 1fr 74px;align-items:center;gap:6px;min-height:36px}
+.mon .lbl{font-size:10px;letter-spacing:.06em}
+.lbl.ecg,.num.ecg{color:#39ff7a}.lbl.spo,.num.spo{color:#3fd8ff}.lbl.rr,.num.rr{color:#ffe14d}
+.mon-wave{height:34px;overflow:hidden}
+.mon-wave svg{width:200%;height:100%;display:block}
+.mon-wave path{fill:none;stroke-width:1.8;vector-effect:non-scaling-stroke;stroke-linejoin:round;filter:drop-shadow(0 0 2px currentColor)}
+.mon-wave .trk{animation:sweep var(--dur) linear infinite}
+@keyframes sweep{from{transform:translateX(0)}to{transform:translateX(-240px)}}
+.mon .num{display:grid;justify-items:end;line-height:1}
+.mon .num span{font-size:10px;letter-spacing:.06em;opacity:.9;display:flex;gap:4px;align-items:center}
+.mon .num b{font-size:27px;font-weight:400;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.mon .num.hot b{text-shadow:0 0 10px currentColor}
+.mon .num.hot{animation:hotnum 1.2s steps(1) infinite}
+@keyframes hotnum{50%{opacity:.6}}
+.mon .beat{font-style:normal;color:#39ff7a;animation:beatdot var(--beat) ease-out infinite}
+@keyframes beatdot{0%{opacity:1;transform:scale(1.25)}40%,100%{opacity:.25;transform:none}}
+.mon-foot{display:flex;justify-content:space-between;align-items:end;border-top:1px solid #1a1f24;padding-top:6px;margin-top:2px}
+.num.bp{color:#f2f4f7;justify-items:start!important;grid-auto-flow:column;align-items:baseline;gap:6px}.num.bp span{grid-column:1/3}.num.bp b{font-size:22px!important}.num.bp small{font-size:12px;color:#aab3bc;margin-top:2px}
+.num.gcs{color:#c7b8ff}
+.mon.off .mon-flat{height:120px;display:grid;align-items:center}.mon.off svg{width:100%;height:40px}
+.icon-btn.snd{margin-left:2px;margin-right:-10px}
+@media (prefers-reduced-motion:reduce){.mon *{animation:none!important}}

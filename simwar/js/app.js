@@ -1,6 +1,7 @@
 import { COURSE, ART, LESSONS, CASE } from "./content.js";
 import { auth, store } from "./store.js";
 import { SCENES, bedside } from "./scenes.js";
+import { sound } from "./sound.js";
 
 const root = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -14,6 +15,14 @@ const ICON = {
   ecg: `<svg class="ecg" viewBox="0 0 318 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26h38l5-5 5 5h14l4 6 6-26 6 34 5-14h30l6-5 6 5h20l4 6 6-26 6 34 5-14h30l6-5 6 5h20l4 6 6-26 6 34 5-14h20" fill="none" stroke="#d9402e" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`,
 };
 const badgeFor = l => l.letter || "→";
+const SPK = on => on
+  ? `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#16171a"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="#16171a" stroke-width="1.8" stroke-linecap="round"/></svg>`
+  : `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#9aa1ab"/><path d="M16 9l5 6M21 9l-5 6" stroke="#9aa1ab" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const soundBtn = () => `<button class="icon-btn snd" data-sound aria-pressed="${sound.on}" aria-label="${sound.on ? "Mute sounds" : "Turn sounds on"}">${SPK(sound.on)}</button>`;
+function wireSound(restart) {
+  const b = root.querySelector("[data-sound]"); if (!b) return;
+  b.onclick = () => { const on = sound.toggle(); b.outerHTML = soundBtn(); wireSound(restart); if (on && restart) restart(); };
+}
 /* Show answer options in a random order (kept fixed while the question is on screen). */
 function shuffled(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -29,7 +38,7 @@ function guide(where, lessonTitle) {
 let vitalsTimer = null, counterRaf = 0;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function show(html, focusSel, slide = true) {
-  clearInterval(vitalsTimer); vitalsTimer = null;
+  clearInterval(vitalsTimer); vitalsTimer = null; sound.stopMonitor();
   root.innerHTML = `<div class="screen ${slide ? "slide" : ""}">${html}</div>`;
   if (slide) window.scrollTo(0, 0);
   runCounters();
@@ -223,7 +232,7 @@ function card() {
   const xp = Object.values(L.results).filter(Boolean).length * 10;
   const head = `<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button>
       <div class="track" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Lesson progress"><i style="width:${pct}%"></i></div>
-      <span class="xp">+${xp} XP</span></div>
+      <span class="xp">+${xp} XP</span>${soundBtn()}</div>
     <p class="eyebrow ${l.letter ? "red" : ""}">Part 1 · ${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</p>`;
   let body = "";
   if (c.type === "idea") {
@@ -261,12 +270,13 @@ function card() {
   show(head + body + (L.returnTo ? "" : guide("learn", l.title)), null, !L.stay);
   L.stay = false;
   $("[data-back]").onclick = () => leaveLesson();
+  wireSound();
   const gl = $('[data-guide="test"]'); if (gl) gl.onclick = () => caseIntro();
   const gh = $('[data-guide="learn"]'); if (gh) gh.onclick = () => home();
   const next = $("[data-next]");
   if (next) next.onclick = () => { L.i++; L.tab = 0; L.seen = new Set([0]); L.i >= l.cards.length ? lessonDone() : card(); };
   $$("[data-tab]").forEach(b => {
-    b.onclick = () => { L.tab = +b.dataset.tab; L.seen.add(L.tab); L.stay = true; card(); $(`#t${L.tab}`)?.focus({ preventScroll: true }); };
+    b.onclick = () => { sound.tap(); L.tab = +b.dataset.tab; L.seen.add(L.tab); L.stay = true; card(); $(`#t${L.tab}`)?.focus({ preventScroll: true }); };
     b.onkeydown = e => {
       const n = c.tabs.items.length;
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); L.tab = (L.tab + (e.key === "ArrowRight" ? 1 : n - 1)) % n; L.seen.add(L.tab); L.stay = true; card(); $(`#t${L.tab}`)?.focus({ preventScroll: true }); }
@@ -277,7 +287,7 @@ function card() {
     (L.picked[i] = L.picked[i] || []).push(k);
     if (L.picked[i].length === 1) L.results[i] = !!c.options[k].ok;
     L.stay = true; card();
-    if (c.options[k].ok) { if (L.picked[i].length === 1) pop("+10 XP"); } else shake(".opts");
+    if (c.options[k].ok) { sound.right(); if (L.picked[i].length === 1) { pop("+10 XP"); sound.xp(); } } else { sound.wrong(); shake(".opts"); }
     $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
 }
@@ -318,7 +328,7 @@ function lessonDone() {
 let C = null; // { step, hearts, picked:{}, start, lost:false }
 function caseIntro() {
   show(`
-    <div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">Part 2 · ${esc(CASE.title)}</span></div>
+    <div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">Part 2 · ${esc(CASE.title)}</span>${soundBtn()}</div>
     <p class="eyebrow red" style="display:flex;align-items:center;gap:8px">Part 2 · The patient <span class="mode test">Assessment</span></p>
     <h1>${esc(CASE.intro.headline)}</h1>
     <p class="body">${esc(CASE.intro.body)}</p>
@@ -329,6 +339,7 @@ function caseIntro() {
     ${guide("test")}`);
   $("[data-back]").onclick = () => home();
   $('[data-guide="learn"]').onclick = () => home();
+  wireSound();
   $("[data-go]").onclick = () => { C = { step: 0, hearts: CASE.hearts, picked: {}, order: {}, start: Date.now(), justLost: false }; step(); };
 }
 function heartsHtml() {
@@ -340,13 +351,37 @@ function liveVitals(v) {
   const hr = root.querySelector('[data-v="HR"]'), sp = root.querySelector('[data-v="SpO2"]');
   vitalsTimer = setInterval(() => {
     if (hr) hr.textContent = v.HR[0] + Math.round((Math.random() - .5) * 4);
-    if (sp) { const x = v.SpO2[0] + (Math.random() < .3 ? (Math.random() < .5 ? -1 : 1) : 0); sp.textContent = Math.min(100, x) + "%"; }
+    if (sp) { const x = v.SpO2[0] + (Math.random() < .3 ? (Math.random() < .5 ? -1 : 1) : 0); sp.textContent = Math.min(100, x); }
   }, 1600);
 }
+function wave(kind, beats) {
+  // one tile of a waveform, repeated; drawn in a 240 x 40 box
+  let d = "", x = 0;
+  const w = 240 / beats;
+  for (let i = 0; i < beats; i++) {
+    if (kind === "ecg") d += `M${x} 26h${w*0.3}l${w*0.05} -3 ${w*0.05} 3h${w*0.08}l${w*0.03} 4 ${w*0.04} -24 ${w*0.05} 30 ${w*0.03} -10h${w*0.12}q${w*0.06} -8 ${w*0.12} 0h${w*0.08}`;
+    else if (kind === "pleth") { const X = f => (x + w * f).toFixed(1); d += `M${x} 32C${X(.08)} 32 ${X(.12)} 6 ${X(.2)} 6C${X(.3)} 6 ${X(.36)} 17 ${X(.42)} 19C${X(.46)} 20 ${X(.48)} 14 ${X(.53)} 15C${X(.63)} 17 ${X(.8)} 32 ${X(1)} 32`; }
+    else d += `M${x} 30q${w*0.25} -26 ${w*0.5} 0t${w*0.5} 0`;
+    x += w;
+  }
+  return d;
+}
 function vitalsHtml(v) {
-  if (!v) return `<div class="monitor"><div class="monitor-h"><span>Monitor</span><span>Not attached yet</span></div><p class="body" style="margin:0">Not on a monitor yet.</p></div>`;
-  const cell = (k, label, unit = "") => `<div><span>${label}</span><strong data-v="${k}" class="${k === "BP" ? "bp " : ""}${v[k][1] ? "bad" : ""}">${esc(v[k][0])}${unit}</strong></div>`;
-  return `<div class="monitor" aria-label="Monitor"><div class="monitor-h"><span><i class="live-dot"></i>Monitor · live</span><span>Mr Rao</span></div>${ICON.ecg}<div class="vitals">${cell("HR", "HR")}${cell("SpO2", "SpO₂", "%")}${cell("BP", "BP")}${cell("RR", "RR")}${cell("GCS", "GCS")}</div></div>`;
+  if (!v) return `<div class="mon off"><div class="mon-top"><span>Bed 4 · Mr Rao, 68</span><span>No leads attached</span></div><div class="mon-flat"><svg viewBox="0 0 240 40" preserveAspectRatio="none"><path d="M0 26h240" stroke="#2e5c3e" stroke-width="1.5" fill="none"/></svg></div></div>`;
+  const hr = v.HR[0], rr = v.RR[0], sp = v.SpO2[0];
+  const [sys, dia] = String(v.BP[0]).split("/").map(Number);
+  const map = Math.round((sys + 2 * dia) / 3);
+  const alarms = [v.SpO2[1] && "SpO₂ LOW", v.HR[1] && "HR HIGH", v.BP[1] && "NIBP LOW", v.RR[1] && "RR HIGH"].filter(Boolean);
+  const beats = 4, ecgDur = (beats * 60 / hr).toFixed(2), respBeats = 1, respDur = (respBeats * 60 / rr).toFixed(2);
+  const trace = (kind, n, dur, color) => `<div class="mon-wave"><svg viewBox="0 0 480 40" preserveAspectRatio="none" style="--dur:${dur}s"><g class="trk"><path d="${wave(kind, n)}" stroke="${color}"/><path d="${wave(kind, n)}" stroke="${color}" transform="translate(240 0)"/></g></svg></div>`;
+  const now = new Date(), clock = now.toTimeString().slice(0, 5);
+  return `<div class="mon ${alarms.length ? "alarming" : ""}" role="img" aria-label="Monitor: heart rate ${hr}, SpO2 ${sp} percent, blood pressure ${v.BP[0]}, respiratory rate ${rr}">
+    <div class="mon-top"><span>Bed 4 · Mr Rao, 68</span>${alarms.length ? `<span class="mon-alarm">*** ${alarms[0]}</span>` : `<span class="mon-ok">Adult</span>`}<span>${clock}</span></div>
+    <div class="mon-row"><span class="lbl ecg">II</span>${trace("ecg", beats, ecgDur, "#39ff7a")}<div class="num ecg ${v.HR[1] ? "hot" : ""}"><span>HR <i class="beat" style="--beat:${(60 / hr).toFixed(2)}s">♥</i></span><b data-v="HR">${hr}</b></div></div>
+    <div class="mon-row"><span class="lbl spo">Pleth</span>${trace("pleth", beats, ecgDur, "#3fd8ff")}<div class="num spo ${v.SpO2[1] ? "hot" : ""}"><span>SpO₂ %</span><b data-v="SpO2">${sp}</b></div></div>
+    <div class="mon-row"><span class="lbl rr">Resp</span>${trace("resp", respBeats, respDur, "#ffe14d")}<div class="num rr ${v.RR[1] ? "hot" : ""}"><span>RR</span><b>${rr}</b></div></div>
+    <div class="mon-foot"><div class="num bp ${v.BP[1] ? "hot" : ""}"><span>NIBP mmHg</span><b data-v="BP">${esc(v.BP[0])}</b><small>(${map})</small></div><div class="num gcs"><span>GCS</span><b>${v.GCS[0]}</b></div></div>
+  </div>`;
 }
 function step() {
   const stay = C.stay; C.stay = false;
@@ -357,7 +392,7 @@ function step() {
   const lessonRef = LESSONS.find(l => l.id === s.lesson);
   show(`
     <div class="bar"><button class="icon-btn" aria-label="Leave the case" data-back>${ICON.back}</button>
-      <span class="bar-title">Part 2 · ${esc(CASE.title)} · Step ${C.step + 1} of ${n}</span>${heartsHtml()}</div>
+      <span class="bar-title">Part 2 · ${esc(CASE.title)} · Step ${C.step + 1} of ${n}</span>${heartsHtml()}${soundBtn()}</div>
     ${bedside(C.step + (solved ? 1 : 0), s.vitals ? s.vitals.RR[0] : 0)}
     ${vitalsHtml(s.vitals)}
     <p class="body">${esc(s.text)}</p>
@@ -376,6 +411,8 @@ function step() {
   C.justLost = false;
   $('[data-guide="learn"]').onclick = () => lessonRef ? lesson(s.lesson, () => step()) : home();
   liveVitals(s.vitals);
+  const startMon = () => { if (s.vitals) sound.startMonitor(s.vitals.HR[0], s.vitals.SpO2[0], Object.values(s.vitals).some(x => x[1])); };
+  startMon(); wireSound(startMon);
   $("[data-back]").onclick = () => { if (confirm("Leave the case? Your progress on this attempt will be lost.")) home(); };
   $("[data-review]") && ($("[data-review]").onclick = () => lesson(s.lesson, () => step()));
   $("[data-next]") && ($("[data-next]").onclick = () => { C.step++; C.step < n ? step() : caseEnd(true); });
@@ -383,9 +420,10 @@ function step() {
     const k = +b.dataset.opt;
     (C.picked[C.step] = C.picked[C.step] || []).push(k);
     if (!s.options[k].ok) { C.hearts--; C.justLost = true; navigator.vibrate?.(120); }
+    if (C.hearts <= 0) sound.lose();
     if (C.hearts <= 0) return caseEnd(false);
     C.stay = true; step();
-    if (s.options[k].ok) pop("Good call"); else { shake(".opts"); pop("♥", "heart-break"); root.querySelector(".screen")?.classList.add("flash-red"); }
+    if (s.options[k].ok) { pop("Good call"); sound.right(); } else { sound.heartLost(); shake(".opts"); pop("♥", "heart-break"); root.querySelector(".screen")?.classList.add("flash-red"); }
     $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
 }
@@ -420,6 +458,7 @@ function caseEnd(survived) {
     ${syncLine()}
     <button class="btn red" data-again>Try the case again</button>
     <button class="btn ghost" data-home>Back to the course</button>`);
+  if (survived) { sound.win(); setTimeout(() => sound.startMonitor(CASE.outro.vitals.HR[0], CASE.outro.vitals.SpO2[0], false), 900); }
   $("[data-again]").onclick = () => caseIntro();
   $("[data-home]").onclick = () => home();
   wireSync();
