@@ -226,6 +226,7 @@ function home() {
     <div class="spacer"></div>
     ${syncLine()}
     <button class="center-link" data-out>Not ${esc(p?.name || "you")}? <u>Sign out</u></button>
+    <p class="footer-note credits">Sounds: real recordings from SPRSound (SJTU, CC BY 4.0) and ESC-50 / Freesound (CC0). <a href="audio/CREDITS.md" target="_blank" rel="noopener">Credits</a></p>
     ${guide(null)}`);
   $$("[data-lesson]").forEach(b => b.onclick = () => lesson(b.dataset.lesson));
   $("[data-case]").onclick = () => caseIntro();

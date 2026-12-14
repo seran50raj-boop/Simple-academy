@@ -1,7 +1,6 @@
 /* Sounds made in the browser (no audio files, no voices).
-   Clinical breath sounds come from clinical.js; the monitor and feedback are simple tones.
+   Breath sounds are real recordings in ../audio; the monitor and feedback are simple tones.
    Starts only after the student taps something, and can be muted; the choice is remembered. */
-import * as clinical from "./clinical.js";
 
 const KEY = "sa-ps2-sound";
 let ctx = null, master = null;
@@ -36,41 +35,47 @@ function tone(freq, dur, { type = "sine", gain = 0.25, when = 0, slide = 0 } = {
 }
 function thud(freq = 70, dur = 0.18, gain = 0.4, when = 0) { tone(freq, dur, { type: "sine", gain, when, slide: -freq * 0.4 }); }
 
-/* ---------- looping clinical sounds ---------- */
+/* ---------- real clinical recordings (see audio/CREDITS.md) ---------- */
+const AUDIO = new URL("../audio/", import.meta.url);
 const cache = new Map();
-function buffer(name, make) {
-  const a = audio(); if (!a) return null;
+function buffer(name) {
+  const a = audio(); if (!a) return Promise.resolve(null);
   if (!cache.has(name)) {
-    const data = make(a.sampleRate);
-    const b = a.createBuffer(1, data.length, a.sampleRate);
-    b.getChannelData(0).set(data);
-    cache.set(name, b);
+    cache.set(name, fetch(new URL(name + ".mp3", AUDIO))
+      .then(r => r.arrayBuffer())
+      .then(d => new Promise((ok, no) => a.decodeAudioData(d, ok, no)))
+      .catch(() => null));
   }
   return cache.get(name);
 }
-/* play a buffer on a loop; returns a stop function */
-function loop(name, make, gain = 0.6) {
+/* play a recording on a loop; returns a stop function (safe to call before it starts) */
+function loop(name, gain = 0.8) {
   if (!on) return () => {};
-  const a = audio(), b = buffer(name, make); if (!a || !b) return () => {};
-  const src = a.createBufferSource(), g = a.createGain();
-  src.buffer = b; src.loop = true;
-  g.gain.setValueAtTime(0.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(gain, a.currentTime + 0.15);
-  src.connect(g); g.connect(master); src.start();
+  const a = audio(); if (!a) return () => {};
+  let stopped = false, src = null, g = null;
+  buffer(name).then(b => {
+    if (!b || stopped || !on) return;
+    src = a.createBufferSource(); g = a.createGain();
+    src.buffer = b; src.loop = true;
+    g.gain.setValueAtTime(0.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(gain, a.currentTime + 0.3);
+    src.connect(g); g.connect(master); src.start();
+  });
   return () => {
-    try { g.gain.setTargetAtTime(0.0001, a.currentTime, 0.05); src.stop(a.currentTime + 0.3); } catch (_) {}
+    stopped = true;
+    if (src) try { g.gain.setTargetAtTime(0.0001, a.currentTime, 0.06); src.stop(a.currentTime + 0.4); } catch (_) {}
   };
 }
 
-/* each lesson scene: either a loop of a clinical sound, or a repeating short effect */
+/* each lesson scene: a real recording on a loop, or a short repeating effect */
 const SCENE_SOUNDS = {
-  "approach:1": { loop: ["breath28", sr => clinical.breath(sr, 28, 1), 0.45] },          // breathless patient
+  "approach:1": { loop: ["breathless", 0.7] },
   "approach:2": { every: 3000, play: () => { for (let i = 0; i < 2; i++) { tone(440, 0.4, { gain: .08, when: i * 0.6 }); tone(480, 0.4, { gain: .08, when: i * 0.6 }); } } },
-  "airway:0": { loop: ["snore", clinical.snore, 0.7] },
-  "airway:1": { loop: ["gurgle", clinical.gurgle, 0.7] },
-  "airway:2": { loop: ["stridor", clinical.stridor, 0.5] },
+  "airway:0": { loop: ["snoring", 0.9] },
+  "airway:1": { loop: ["gurgling", 1] },
+  "airway:2": { loop: ["stridor", 1] },
   // airway:3 is complete obstruction: deliberate silence
-  "breathing:0": { loop: ["breath30", sr => clinical.breath(sr, 30, 1), 0.5] },
-  "breathing:1": { loop: ["wheeze", sr => clinical.wheeze(sr, 22), 0.55] },
+  "breathing:0": { loop: ["breathless", 0.8] },
+  "breathing:1": { loop: ["wheeze", 1] },
   "breathing:2": { every: 900, play: (() => { let n = 0; return () => { n++ % 2 ? thud(140, .35, .35) : thud(90, .08, .35); }; })() },
   "circulation:1": { every: 1000, play: () => tone(1800, .02, { type: "square", gain: .02 }) },
   "circulation:2": { every: 520, play: () => { thud(58, .12, .45); thud(72, .1, .3, .14); } },
@@ -124,11 +129,13 @@ export const sound = {
     if (sceneStop) { sceneStop(); sceneStop = null; }
   },
 
-  /* Mr Rao breathing at his rate, with a wheeze when present */
+  /* Mr Rao: real breathless breathing, with a real wheeze underneath when present */
   patient(rr, { wheeze = false } = {}) {
     if (patientStop) { patientStop(); patientStop = null; }
     if (!on || !rr) return;
-    patientStop = loop(`rao-${rr}-${wheeze}`, sr => clinical.patient(sr, rr, wheeze), 0.32);
+    const stops = [loop("breathless", 0.35)];
+    if (wheeze) stops.push(loop("wheeze", 0.55));
+    patientStop = () => stops.forEach(f => f());
   },
 
   right() { tone(660, 0.12, { gain: 0.2 }); tone(990, 0.22, { gain: 0.2, when: 0.1 }); },
