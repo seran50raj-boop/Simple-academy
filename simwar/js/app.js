@@ -216,33 +216,34 @@ function home() {
   const best = store.caseBest;
   const nCase = CASE.steps.length;
   const lessonDone = LESSONS.map(l => !!store.lesson(l.id));
-  const caseFilled = best ? (best.survived ? nCase : best.score) : 0;
+  const caseFilled = Math.max(store.caseSteps, best ? (best.survived ? nCase : best.score) : 0);
+  const cardsIn = (l, i) => lessonDone[i] ? l.cards.length : Math.min(l.cards.length, store.cards(l.id)?.n || 0);
   const nextIdx = lessonDone.indexOf(false);                 // first lesson not done, or -1
   const caseNext = nextIdx < 0 && !(best && best.survived);
   const cardsAll = LESSONS.reduce((n, l) => n + l.cards.length, 0) + nCase;
-  const cardsDone = LESSONS.reduce((n, l, i) => n + (lessonDone[i] ? l.cards.length : 0), 0) + caseFilled;
+  const cardsDone = LESSONS.reduce((n, l, i) => n + cardsIn(l, i), 0) + caseFilled;
   const stopsDone = lessonDone.filter(Boolean).length + (best && best.survived ? 1 : 0);
   const stops = LESSONS.length + 1;
   const markRow = (kinds, filled) => kinds.map((k, j) => `<span class="mk ${k} ${j < filled ? "done" : ""}">${SHAPE[k]}</span>`).join("");
   const count = (l, k) => l.cards.filter(c => kindOf(c) === k).length;
 
   const stop = (l, i) => {
-    const r = store.lesson(l.id), done = lessonDone[i], next = i === nextIdx;
+    const r = store.lesson(l.id), done = lessonDone[i], next = i === nextIdx, got = cardsIn(l, i), part = !done && got > 0;
     const checks = l.cards.filter(c => c.type === "check").length;
     const what = `${count(l, "teach")} teach · ${count(l, "practice")} practice`;
-    return `<li class="stop ${done ? "done" : next ? "next" : "todo"}"><button data-lesson="${l.id}">
+    return `<li class="stop ${done ? "done" : next ? "next" : "todo"} ${part ? "part" : ""}"><button data-lesson="${l.id}">
       <span class="node" aria-hidden="true">${done ? "✓" : esc(badgeFor(l))}</span>
       <span class="st"><b>${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</b>
-        <span class="st-sub">${done ? `Done · ${r.score}/${checks} right first try` : what}</span>
-        <span class="st-marks" aria-label="${done ? l.cards.length : 0} of ${l.cards.length} cards done">${markRow(l.cards.map(kindOf), done ? l.cards.length : 0)}</span></span>
-      ${next ? `<span class="here">Next up</span>` : `<span class="go">${ICON.go}</span>`}</button></li>`;
+        <span class="st-sub">${done ? `Done · ${r.score}/${checks} right first try` : part ? `In progress · ${got} of ${l.cards.length} cards` : what}</span>
+        <span class="st-marks" aria-label="${got} of ${l.cards.length} cards done">${markRow(l.cards.map(kindOf), got)}</span></span>
+      ${next ? `<span class="here">${part ? "Continue" : "Next up"}</span>` : `<span class="go">${ICON.go}</span>`}</button></li>`;
   };
   const caseStop = `<li class="stop case ${best && best.survived ? "done" : caseNext ? "next" : "todo"}"><button data-case>
       <span class="node" aria-hidden="true">${best && best.survived ? "✓" : "✱"}</span>
       <span class="st"><b>${esc(CASE.title)}</b>
         <span class="st-sub">${best ? `Best ${best.score}/${nCase} right first try · ${best.hearts} ♥ left` : `${nCase} decisions · 3 hearts${nextIdx >= 0 ? " · best after Part 1" : ""}`}</span>
         <span class="st-marks" aria-label="${caseFilled} of ${nCase} steps done">${markRow(CASE.steps.map(() => "assess"), caseFilled)}</span></span>
-      ${caseNext ? `<span class="here red">Next up</span>` : `<span class="go">${ICON.go}</span>`}</button></li>`;
+      ${caseNext ? `<span class="here red">${caseFilled ? "Continue" : "Next up"}</span>` : `<span class="go">${ICON.go}</span>`}</button></li>`;
 
   show(`
     <div class="bar"><span class="brand"><b>SIMple Academy</b> · ${esc(COURSE.event)}</span><span class="spacer"></span><span class="xp">${store.xp} XP</span></div>
@@ -281,8 +282,14 @@ function home() {
 let L = null; // { l, i, results:{}, seenTabs:Set, xp, start, returnTo }
 function lesson(id, returnTo = null) {
   const l = LESSONS.find(x => x.id === id);
-  L = { l, i: 0, results: {}, seen: new Set([0]), tab: 0, start: Date.now(), returnTo, picked: {}, order: {} };
+  // pick up where the student left off (card by card), unless the lesson is already finished
+  const saved = store.cards(id);
+  const start = !returnTo && !store.lesson(id) && saved && saved.n > 0 && saved.n < l.cards.length ? saved.n : 0;
+  const prior = start ? saved.r || {} : {};
+  L = { l, i: start, results: Object.fromEntries(Object.entries(prior).map(([k, v]) => [k, !!v.ok])), prior,
+        seen: new Set([0]), tab: 0, start: Date.now(), returnTo, picked: {}, order: {} };
   card();
+  if (start) pop(`Welcome back · card ${start + 1} of ${l.cards.length}`, "xp-pop resume");
 }
 function card() {
   const { l, i } = L, c = l.cards[i];
@@ -332,7 +339,10 @@ function card() {
   $("[data-back]").onclick = () => leaveLesson();
   if (c.type === "idea") { const key = `${l.id}:${L.tab}`; sound.scene(key); wireSound(() => sound.scene(key)); } else { sound.stopScene(); wireSound(); }
   const next = $("[data-next]");
-  if (next) next.onclick = () => { L.i++; L.tab = 0; L.seen = new Set([0]); L.i >= l.cards.length ? lessonDone() : card(); };
+  if (next) next.onclick = () => {
+    const rec = c.type === "check" && L.picked[i] ? { [i]: { ok: !!L.results[i], first: c.options[L.picked[i][0]].t } } : {};
+    store.saveCard(l.id, i + 1, rec);
+    L.i++; L.tab = 0; L.seen = new Set([0]); L.i >= l.cards.length ? lessonDone() : card(); };
   $$("[data-tab]").forEach(b => {
     b.onclick = () => { sound.tap(); L.tab = +b.dataset.tab; L.seen.add(L.tab); L.stay = true; card(); $(`#t${L.tab}`)?.focus({ preventScroll: true }); };
     b.onkeydown = e => {
@@ -359,7 +369,7 @@ function lessonDone() {
   const score = checks.filter(k => L.results[k]).length;
   const first = !store.lesson(l.id);
   const xp = score * 10 + (first ? 20 : 0);
-  const answers = checks.map(k => ({ q: l.cards[k].q, first: l.cards[k].options[L.picked[k][0]].t, ok: !!L.results[k] }));
+  const answers = checks.map(k => ({ q: l.cards[k].q, first: L.picked[k] ? l.cards[k].options[L.picked[k][0]].t : L.prior?.[k]?.first ?? null, ok: !!L.results[k] }));
   store.finishLesson(l.id, { score, max: checks.length, xp, at: new Date().toISOString() },
     { score, max_score: checks.length, seconds: Math.round((Date.now() - L.start) / 1000), answers });
   const nextL = LESSONS[LESSONS.indexOf(l) + 1];
@@ -484,7 +494,7 @@ function step() {
     if (C.hearts <= 0) sound.lose();
     if (C.hearts <= 0) return caseEnd(false);
     C.stay = true; step();
-    if (s.options[k].ok) { pop("Good call"); sound.right(); } else { sound.heartLost(); shake(".opts"); pop("♥", "heart-break"); root.querySelector(".screen")?.classList.add("flash-red"); }
+    if (s.options[k].ok) { store.saveCaseStep(C.step + 1); pop("Good call"); sound.right(); } else { sound.heartLost(); shake(".opts"); pop("♥", "heart-break"); root.querySelector(".screen")?.classList.add("flash-red"); }
     $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
 }

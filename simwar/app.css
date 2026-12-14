@@ -386,3 +386,6 @@ h2{font-weight:400}
   .app .home-head{max-width:760px;width:100%;margin:0 auto}
 }
 @media (prefers-reduced-motion:reduce){.stop.next .node{animation:none}}
+.stop.part .node{border:2px solid var(--ink);color:var(--ink);background:conic-gradient(#e9ebef 0 50%,#fff 0)}
+.stop.part .st b{color:var(--ink)}
+.xp-pop.resume{background:var(--ink);font-size:15px;box-shadow:0 10px 30px rgba(22,23,26,.25);white-space:nowrap}

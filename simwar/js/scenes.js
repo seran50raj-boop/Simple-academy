@@ -9,6 +9,30 @@ const head = (extra = "") => `
   <path d="M118 96c12 10 14 26 14 40v34" fill="none" stroke="${SOFT}" stroke-width="10" stroke-linecap="round"/>
   ${extra}`;
 
+
+/* a real front-view thorax: neck, shoulders, collarbones, sternum, chest muscles, ribs, costal margins.
+   Drawn around x = 0, y = 0..180; place it with translate/scale. */
+const RIB = "#d9b39f";
+const torso = (x, y = 0, k = 1, cls = "") => `<g transform="translate(${x} ${y}) scale(${k})"><g class="torso ${cls}">
+  <path d="M-15 2C-15 14-16 23-19 31C-34 37-58 38-70 47C-81 56-83 71-79 87L-77 93C-71 112-67 133-63 150C-61 160-62 170-64 180H64C62 170 61 160 63 150C67 133 71 112 77 93L79 87C83 71 81 56 70 47C58 38 34 37 19 31C16 23 15 14 15 2Z" fill="${SKIN}"/><path d="M-15 2C-15 14-16 23-19 31C-34 37-58 38-70 47C-81 56-83 71-79 87L-77 93C-71 112-67 133-63 150C-61 160-62 170-64 180H64C62 170 61 160 63 150C67 133 71 112 77 93L79 87C83 71 81 56 70 47C58 38 34 37 19 31C16 23 15 14 15 2" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+  <g fill="none" stroke="${RIB}" stroke-width="1.5" stroke-linecap="round">
+    <path d="M-10 60C-28 60-48 62-64 70M10 60C28 60 48 62 64 70"/>
+    <path d="M-10 102C-26 104-46 108-62 116M10 102C26 104 46 108 62 116"/>
+    <path d="M-8 116C-24 120-42 126-58 134M8 116C24 120 42 126 58 134" opacity=".7"/>
+    <path d="M0 112V168" opacity=".6"/>
+  </g>
+  <g fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round">
+    <path d="M-6 40C-22 42-40 37-60 46M6 40C22 42 40 37 60 46"/>
+    <path d="M-6 40Q0 44 6 40"/>
+    <path d="M0 45V100M-4 100L0 108L4 100"/>
+    <path d="M-5 88C-22 93-46 91-63 76M5 88C22 93 46 91 63 76"/>
+    <path d="M-77 93C-70 88-66 80-66 68M77 93C70 88 66 80 66 68" opacity=".7"/>
+    <path d="M0 108C-16 116-38 127-56 133M0 108C16 116 38 127 56 133"/>
+  </g>
+  <circle cx="-34" cy="83" r="2.4" fill="#b98a78"/><circle cx="34" cy="83" r="2.4" fill="#b98a78"/>
+  <ellipse cx="0" cy="160" rx="2.2" ry="3.4" fill="none" stroke="${INK}" stroke-width="1.5"/>
+</g></g>`;
+
 export const SCENES = {
   /* ---------- the approach ---------- */
   "approach:0": svg("Scanning the scene for danger, then a green tick", `
@@ -41,29 +65,42 @@ export const SCENES = {
     <path class="s-narrow" d="M114 96c8 8 10 20 10 32" fill="none" stroke="${RED}" stroke-width="5" stroke-linecap="round"/>
     <path class="s-squeal" d="M180 70l8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10" fill="none" stroke="${RED}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" pathLength="100"/>
     <text x="186" y="150" font-family="Jost,sans-serif" font-size="14" fill="${RED}">Call senior help early</text>`)),
-  "airway:3": svg("Silence with a see-saw chest: complete obstruction", `
-    <rect x="40" y="96" width="240" height="56" rx="28" fill="${SKIN}" stroke="${INK}" stroke-width="2.4"/>
-    <g class="s-chest"><path d="M80 98c0-44 70-44 70 0z" fill="#fff" stroke="${INK}" stroke-width="2.4"/></g>
-    <g class="s-belly"><path d="M170 98c0-44 70-44 70 0z" fill="#fff" stroke="${INK}" stroke-width="2.4"/></g>
-    <text x="115" y="140" text-anchor="middle" font-family="Jost,sans-serif" font-size="13" fill="${INK}">chest</text><text x="205" y="140" text-anchor="middle" font-family="Jost,sans-serif" font-size="13" fill="${INK}">abdomen</text>
-    <g class="s-flash"><text x="160" y="36" text-anchor="middle" font-family="Jost,sans-serif" font-size="18" font-weight="500" fill="${RED}">No air moving</text></g>`),
+  "airway:3": svg("Silence with a see-saw: chest sucks in while the abdomen pushes out", `
+    <rect x="18" y="140" width="292" height="8" rx="4" fill="#e6e8ec"/>
+    <g class="s-chest"><path d="M70 141V124C82 108 106 100 132 99C150 98 164 101 180 109V141Z" fill="${SKIN}"/><path d="M70 124C82 108 106 100 132 99C150 98 164 101 180 109" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/></g>
+    <g class="s-belly"><path d="M174 141V108C200 104 232 110 256 127V141Z" fill="${SKIN}"/><path d="M178 108C202 104 232 110 256 127" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/></g>
+    <path d="M250 141V127C272 127 292 128 306 131V141Z" fill="${SKIN}"/><path d="M252 127C272 127 292 128 306 131V140" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M60 132L72 126" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M30 120C30 106 40 98 52 98L54 92L58 99C66 102 72 110 72 120C72 128 68 134 62 140H38C33 134 30 128 30 120Z" fill="${SKIN}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M44 108Q48 106 50 109" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M110 130C140 134 164 132 186 126" fill="none" stroke="${RIB}" stroke-width="1.6" stroke-linecap="round"/>
+    <g class="s-arrA" fill="none" stroke="${RED}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M122 62V86M115 79L122 86L129 79"/></g>
+    <g class="s-arrB" fill="none" stroke="${RED}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M218 94V68M211 75L218 68L225 75"/></g>
+    <text x="122" y="54" text-anchor="middle" font-family="Jost,sans-serif" font-size="12" fill="${INK}">chest sucks in</text>
+    <text x="232" y="58" text-anchor="middle" font-family="Jost,sans-serif" font-size="12" fill="${INK}">abdomen pushes out</text>
+    <g class="s-flash"><text x="160" y="26" text-anchor="middle" font-family="Jost,sans-serif" font-size="18" font-weight="500" fill="${RED}">No air moving</text></g>
+    <text x="160" y="168" text-anchor="middle" font-family="Jost,sans-serif" font-size="12" fill="${INK}">See-saw breathing: complete obstruction</text>`),
 
   /* ---------- B: breathing ---------- */
-  "breathing:0": svg("Look: count a fast breathing rate", `
-    <g class="s-rise"><path d="M60 140c0-50 40-70 70-70s70 20 70 70z" fill="${SKIN}" stroke="${INK}" stroke-width="2.4"/></g>
-    <rect x="216" y="56" width="84" height="64" rx="14" fill="${INK}"/><text x="258" y="80" text-anchor="middle" font-family="Jost,sans-serif" font-size="11" fill="#b8bcc6">RR / min</text>
-    <text class="s-count" x="258" y="108" text-anchor="middle" font-family="Jost,sans-serif" font-size="30" fill="#ff7a66">30</text>
-    <text x="40" y="168" font-family="Jost,sans-serif" font-size="13" fill="${INK}">Normal 12–20 · fast is an early warning</text>`),
-  "breathing:1": svg("Listen: stethoscope on the chest, wheeze trace", `
-    <path d="M40 150c0-50 40-70 70-70s70 20 70 70z" fill="${SKIN}" stroke="${INK}" stroke-width="2.4"/>
-    <g class="s-steth"><circle cx="110" cy="110" r="12" fill="#cfd3da" stroke="${INK}" stroke-width="2.4"/><path d="M110 98c0-40 60-60 90-40" fill="none" stroke="${INK}" stroke-width="3"/></g>
-    <path class="s-wheeze" d="M200 90q6-14 12 0t12 0 12 0 12 0 12 0 12 0 12 0" fill="none" stroke="${RED}" stroke-width="3" stroke-linecap="round" pathLength="100"/>
-    <text x="206" y="130" font-family="Jost,sans-serif" font-size="13" fill="${RED}">wheeze</text>`),
+  "breathing:0": svg("Look: the chest rising and falling fast", `
+    ${torso(104, 0, 1, "s-breathe")}
+    <g class="s-expand" fill="none" stroke="${RED}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 96H2M8 90L2 96L8 102"/><path d="M194 96H206M200 90L206 96L200 102"/></g>
+    <rect x="222" y="54" width="84" height="64" rx="14" fill="${INK}"/><text x="264" y="78" text-anchor="middle" font-family="Jost,sans-serif" font-size="11" fill="#b8bcc6">RR / min</text>
+    <text class="s-count" x="264" y="106" text-anchor="middle" font-family="Jost,sans-serif" font-size="30" fill="#ff7a66">30</text>
+    <text x="264" y="140" text-anchor="middle" font-family="Jost,sans-serif" font-size="12" fill="${INK}">Normal 12–20</text>
+    <text x="264" y="156" text-anchor="middle" font-family="Jost,sans-serif" font-size="12" fill="${RED}">Fast = early warning</text>`),
+  "breathing:1": svg("Listen: stethoscope moving over the chest, wheeze trace", `
+    ${torso(104, 0, 1, "s-breathe slow")}
+    <g class="s-steth"><path d="M74 102C74 60 150 28 206 52" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="74" cy="104" r="10" fill="#cfd3da" stroke="${INK}" stroke-width="2.4"/><circle cx="74" cy="104" r="4" fill="#9aa1ab"/></g>
+    <path class="s-wheeze" d="M214 92q6-14 12 0t12 0 12 0 12 0 12 0 12 0 12 0" fill="none" stroke="${RED}" stroke-width="3" stroke-linecap="round" pathLength="100"/>
+    <text x="222" y="126" font-family="Jost,sans-serif" font-size="13" fill="${RED}">wheeze</text>
+    <text x="222" y="144" font-family="Jost,sans-serif" font-size="12" fill="${INK}">Both sides,</text><text x="222" y="160" font-family="Jost,sans-serif" font-size="12" fill="${INK}">front and back</text>`),
   "breathing:2": svg("Feel: percussion over the chest, dull versus resonant", `
-    <path d="M30 160c0-60 50-90 100-90s100 30 100 90z" fill="${SKIN}" stroke="${INK}" stroke-width="2.4"/>
-    <g class="s-tap"><rect x="96" y="96" width="42" height="12" rx="6" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M118 60v34" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></g>
-    <circle class="s-ripple" cx="117" cy="110" r="10" fill="none" stroke="${RED}" stroke-width="2"/>
-    <text x="232" y="70" font-family="Jost,sans-serif" font-size="13" fill="${INK}">Dull:</text><text x="232" y="86" font-family="Jost,sans-serif" font-size="13" fill="${INK}">fluid</text><text x="232" y="110" font-family="Jost,sans-serif" font-size="13" fill="${RED}">Hyper-</text><text x="232" y="126" font-family="Jost,sans-serif" font-size="13" fill="${RED}">resonant:</text><text x="232" y="142" font-family="Jost,sans-serif" font-size="13" fill="${RED}">pneumothorax</text>`),
+    ${torso(104, 0, 1)}
+    <circle class="s-ripple" cx="138" cy="112" r="9" fill="none" stroke="${RED}" stroke-width="2"/>
+    <g class="s-tap"><rect x="118" y="106" width="42" height="11" rx="5.5" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M140 62V102" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></g>
+    <text x="226" y="62" font-family="Jost,sans-serif" font-size="13" fill="${INK}">Dull:</text><text x="226" y="78" font-family="Jost,sans-serif" font-size="13" fill="${INK}">fluid</text><text x="226" y="106" font-family="Jost,sans-serif" font-size="13" fill="${RED}">Hyper-resonant:</text><text x="226" y="122" font-family="Jost,sans-serif" font-size="13" fill="${RED}">pneumothorax</text>`),
 
   /* ---------- C: circulation ---------- */
   "circulation:0": svg("Look: skin turning pale and mottled", `
@@ -135,7 +172,14 @@ export function bedside(step, rr) {
     <rect x="20" y="132" width="280" height="14" rx="7" fill="#e6e8ec"/><path d="M40 146v22M280 146v22" stroke="#c9ccd2" stroke-width="6" stroke-linecap="round"/>
     <path d="M60 132c0-40 30-58 60-58h20" fill="#eef1f6" stroke="${INK}" stroke-width="2" opacity=".6"/>
     <rect x="150" y="104" width="140" height="30" rx="12" fill="#dfe8f6"/>
-    <g class="br-chest"><path d="M86 132c0-34 18-52 44-52s40 18 40 52z" fill="#9fb7d6" stroke="${INK}" stroke-width="2.2"/></g>
+    <path d="M117 66V82H131V66" fill="${SKIN}" stroke="${INK}" stroke-width="2"/>
+    <g class="br-chest">
+      <path d="M100 82C86 84 78 92 76 104L72 132H176L172 104C170 92 162 84 148 82C142 86 134 88 124 88C114 88 106 86 100 82Z" fill="#a9c0dd" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M108 84L124 100L140 84C134 87 129 88 124 88C119 88 114 87 108 84Z" fill="${SKIN}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M86 102C83 114 84 124 88 132M162 102C165 114 164 124 160 132" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>
+      <g fill="#7f99bd"><circle cx="104" cy="108" r="1.6"/><circle cx="118" cy="116" r="1.6"/><circle cx="134" cy="108" r="1.6"/><circle cx="146" cy="118" r="1.6"/><circle cx="110" cy="124" r="1.6"/><circle cx="140" cy="126" r="1.6"/><circle cx="126" cy="128" r="1.6"/></g>
+    </g>
+    ${calm ? "" : `<path class="br-scm" d="M119 70L114 82M129 70L134 82" fill="none" stroke="${RIB}" stroke-width="1.6" stroke-linecap="round"/>`}
     <circle cx="124" cy="58" r="18" fill="${SKIN}" stroke="${INK}" stroke-width="2.2"/>
     ${mask ? `<g class="br-in"><path d="M128 60c10-2 16 4 16 10s-6 10-14 8" fill="#e9f6ff" stroke="${INK}" stroke-width="2"/><path d="M144 70c20 4 30 20 40 60" fill="none" stroke="#7fbce8" stroke-width="3"/></g>` : `<g class="br-breath"><path d="M146 60q8-4 14 0M150 70q8-4 14 0" fill="none" stroke="#9aa3ad" stroke-width="2" stroke-linecap="round"/></g>`}
     ${iv ? `<g class="br-in"><path d="M250 20v60" stroke="#c9ccd2" stroke-width="3"/><rect x="236" y="20" width="28" height="38" rx="6" fill="#e9f6ff" stroke="${INK}" stroke-width="2"/><path class="br-drip" d="M250 62v6" stroke="#7fbce8" stroke-width="3" stroke-linecap="round"/><path d="M250 70c0 20-60 20-90 40" fill="none" stroke="#7fbce8" stroke-width="2"/></g>` : ""}

@@ -12,7 +12,7 @@ export const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {
   auth: { persistSession: true, autoRefreshToken: true, storageKey: "sa-ps2-auth" },
 });
 
-const blank = () => ({ v: 3, lessons: {}, caseBest: null, caseRuns: 0, xp: 0, queue: [], updated: 0 });
+const blank = () => ({ v: 3, lessons: {}, cards: {}, caseSteps: 0, caseBest: null, caseRuns: 0, xp: 0, queue: [], updated: 0 });
 const keyFor = uid => `sa-ps2-progress-${uid}`;
 
 let user = null;      // supabase auth user
@@ -39,6 +39,13 @@ function merge(local, remote) {
   const ids = new Set([...Object.keys(local.lessons || {}), ...Object.keys(remote.lessons || {})]);
   ids.forEach(id => { out.lessons[id] = better(local.lessons?.[id], remote.lessons?.[id]); });
   out.caseBest = better(local.caseBest, remote.caseBest);
+  // card-by-card progress: keep whichever device got further in each lesson
+  const cids = new Set([...Object.keys(local.cards || {}), ...Object.keys(remote.cards || {})]);
+  cids.forEach(id => {
+    const a = local.cards?.[id], b = remote.cards?.[id];
+    out.cards[id] = !a ? b : !b ? a : (b.n > a.n ? { n: b.n, r: { ...a.r, ...b.r } } : { n: a.n, r: { ...b.r, ...a.r } });
+  });
+  out.caseSteps = Math.max(local.caseSteps || 0, remote.caseSteps || 0);
   out.caseRuns = Math.max(local.caseRuns || 0, remote.caseRuns || 0);
   out.xp = Math.max(local.xp || 0, remote.xp || 0);
   out.queue = local.queue || [];
@@ -124,6 +131,9 @@ async function push() {
   return pushing;
 }
 window.addEventListener("online", () => push());
+/* card saves are frequent: send them to the cloud a moment later, in one go */
+let soonTimer = null;
+function soon() { clearTimeout(soonTimer); soonTimer = setTimeout(() => push(), 1500); }
 
 export const store = {
   on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
@@ -148,6 +158,18 @@ export const store = {
     data.updated = Date.now();
     data.queue.push({ course: CONFIG.course, kind: "case", item_id: "mr-rao", ...attempt });
     writeLocal(); emit(); return push();
+  },
+  /* card by card: how far a student got in a lesson, and their first answers so far */
+  cards(id) { return data.cards?.[id] || null; },
+  get caseSteps() { return data.caseSteps || 0; },
+  saveCard(id, n, results) {
+    const old = data.cards[id] || { n: 0, r: {} };
+    data.cards[id] = { n: Math.max(old.n, n), r: { ...old.r, ...results } };
+    data.updated = Date.now(); writeLocal(); emit(); soon();
+  },
+  saveCaseStep(n) {
+    if (n <= (data.caseSteps || 0)) return;
+    data.caseSteps = n; data.updated = Date.now(); writeLocal(); emit(); soon();
   },
   retry: () => push(),
 };
