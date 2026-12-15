@@ -449,24 +449,58 @@ function profileScreen(err = "") {
       <div class="field"><label for="name">Full name <small>as it should appear on your certificate</small></label><input id="name" autocomplete="name" required value="${esc(p.name)}"></div>
       <div class="field"><label for="phone">Phone number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" required value="${esc(p.phone)}" placeholder="10-digit mobile number"></div>
       <div class="field"><label for="dob">Date of birth</label><input id="dob" type="date" required value="${esc(p.dob)}" max="${new Date().toISOString().slice(0, 10)}"></div>
-      <div class="field"><label for="inst">Institution</label><input id="inst" autocomplete="organization" required value="${esc(p.institution)}" placeholder="Your medical college or hospital"></div>
+      <div class="field"><label for="st">State of your college</label><select id="st" required><option value="">Loading…</option></select></div>
+      <div class="field"><label for="col">Medical college</label><select id="col" required disabled><option value="">Choose a state first</option></select></div>
+      <div class="field" id="otherWrap" hidden><label for="inst">Name of your college or hospital</label><input id="inst" autocomplete="organization" value="${esc(p.institution)}" placeholder="Type the full name"></div>
       <div class="field"><label for="year">Year of study</label><select id="year" required><option value="">Choose…</option>${YEARS.map(y => `<option ${p.year_of_study === y ? "selected" : ""}>${esc(y)}</option>`).join("")}</select></div>
       <label class="consent"><input type="checkbox" id="ok" ${p.consent_at ? "checked" : ""}> <span>I agree that SIMple Academy may store these details to track my progress and issue my certificate. Only the course faculty can see them.</span></label>
       <p class="err" id="err" role="alert">${esc(err)}</p>
       <button class="btn" type="submit">Save and start</button>
     </form>
     <p class="note">Signed in as ${esc(auth.user?.email)}.</p>`, "#name");
+  /* state, then college (from the NMC list), with "Other" to type a name */
+  const OTHER = "__other";
+  import("./colleges.js").then(({ COLLEGES, STATES, OUTSIDE }) => {
+    const st = $("#st"), col = $("#col"), wrap = $("#otherWrap"), inst = $("#inst");
+    if (!st) return;
+    st.innerHTML = `<option value="">Choose…</option>${STATES.map(x => `<option>${esc(x)}</option>`).join("")}<option>${esc(OUTSIDE)}</option>`;
+    const fill = (state, pick) => {
+      const list = (COLLEGES[state] || []).slice().sort((a, b) => a.localeCompare(b, "en"));
+      col.disabled = !state || state === OUTSIDE;
+      col.innerHTML = !state ? `<option value="">Choose a state first</option>` : state === OUTSIDE ? `<option value="${OTHER}">Type your college below</option>`
+        : `<option value="">Choose your college (${list.length})…</option>${list.map(x => `<option ${x === pick ? "selected" : ""}>${esc(x)}</option>`).join("")}<option value="${OTHER}" ${pick === OTHER ? "selected" : ""}>Other: my college isn't listed</option>`;
+      if (state === OUTSIDE) col.value = OTHER;
+      const other = col.value === OTHER;
+      wrap.hidden = !other; inst.required = other;
+      if (!other) inst.value = "";
+    };
+    st.onchange = () => { $("#err").textContent = ""; fill(st.value, ""); };
+    inst.oninput = () => { $("#err").textContent = ""; };
+    col.onchange = () => { $("#err").textContent = ""; const other = col.value === OTHER; wrap.hidden = !other; inst.required = other; if (other) inst.focus(); };
+    // returning students: show what they gave before
+    const ps = p.institution_state, pi = p.institution || "";
+    if (ps && (STATES.includes(ps) || ps === OUTSIDE)) {
+      st.value = ps;
+      const known = (COLLEGES[ps] || []).includes(pi);
+      fill(ps, known ? pi : pi ? OTHER : "");
+      if (!known && pi) { inst.value = pi; wrap.hidden = false; inst.required = true; }
+    } else if (pi) { wrap.hidden = false; inst.value = pi; }
+  });
   $("#f").onsubmit = async e => {
     e.preventDefault();
     const v = id => $(id).value.trim();
-    const name = v("#name"), phone = v("#phone").replace(/[\s-]/g, ""), dob = v("#dob"), institution = v("#inst"), year_of_study = v("#year");
-    if (!name || !phone || !dob || !institution || !year_of_study) { $("#err").textContent = "Please fill in every field."; return; }
+    const institution_state = v("#st"), colPick = $("#col").value;
+    const institution = colPick && colPick !== OTHER ? colPick : v("#inst");
+    const name = v("#name"), phone = v("#phone").replace(/[\s-]/g, ""), dob = v("#dob"), year_of_study = v("#year");
+    if (!institution_state) { $("#err").textContent = "Please choose the state of your college."; return; }
+    if (!institution) { $("#err").textContent = colPick === OTHER ? "Please type the name of your college." : "Please choose your college."; return; }
+    if (!name || !phone || !dob || !year_of_study) { $("#err").textContent = "Please fill in every field."; return; }
     if (!/^(\+?91)?[6-9]\d{9}$/.test(phone) && !/^\+\d{8,15}$/.test(phone)) { $("#err").textContent = "Please enter a valid mobile number."; return; }
     const age = (Date.now() - new Date(dob)) / 3.156e10;
     if (!(age > 15 && age < 90)) { $("#err").textContent = "Please check your date of birth."; return; }
     if (!$("#ok").checked) { $("#err").textContent = "Please tick the consent box to continue."; return; }
     const btn = $("#f .btn"); btn.disabled = true; btn.textContent = "Saving…";
-    try { await auth.saveProfile({ name, phone, dob, institution, year_of_study }); home(); }
+    try { await auth.saveProfile({ name, phone, dob, institution, institution_state, year_of_study }); home(); }
     catch (ex) { btn.disabled = false; btn.textContent = "Save and start"; $("#err").textContent = friendly(ex); }
   };
 }
@@ -1136,7 +1170,7 @@ function caseEnd(survived) {
 /* ================= routing ================= */
 function route() {
   if (!auth.user) return signIn();
-  if (!auth.profile || !auth.profile.institution || !auth.profile.consent_at) return profileScreen();
+  if (!auth.profile || !auth.profile.institution || !auth.profile.institution_state || !auth.profile.consent_at) return profileScreen();
   home();
 }
 store.on(() => {

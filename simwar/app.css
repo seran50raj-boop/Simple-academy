@@ -689,3 +689,4 @@ html.dark .road-dash{stroke:#17181c}
 html.dark .pt{--t:color-mix(in srgb,var(--pc) 18%,#17181c);--b:color-mix(in srgb,var(--pc) 55%,#17181c)}
 html.dark .chain .link path{stroke:currentColor}
 html.dark .pin{color:#121317}
+[hidden]{display:none!important}
