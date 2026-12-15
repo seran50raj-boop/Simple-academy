@@ -58,10 +58,27 @@ export const SCENES = {
     <g class="s-team"><circle cx="40" cy="120" r="10" fill="${INK}"/><circle cx="64" cy="120" r="10" fill="${INK}" opacity=".7"/><circle cx="256" cy="120" r="10" fill="${INK}" opacity=".7"/><circle cx="280" cy="120" r="10" fill="${INK}"/></g>`),
 
   /* ---------- A: airway ---------- */
-  "airway:0": svg("Snoring: the tongue falls back and partly blocks the airway, then head tilt and chin lift pull it forward", head(`
-    <path class="s-tongue" d="M56 136C66 128 84 126 96 132" fill="none" stroke="${RED}" stroke-width="12" stroke-linecap="round"/>`, `
-    <g class="s-z s-block"><text x="200" y="70" font-family="Jost,sans-serif" font-size="30" fill="${INK}">z</text><text x="222" y="52" font-family="Jost,sans-serif" font-size="24" fill="${INK}">z</text><text x="240" y="38" font-family="Jost,sans-serif" font-size="18" fill="${INK}">z</text></g>
-    <g class="s-fix"><path d="M150 40C170 44 180 60 176 76" fill="none" stroke="${GREEN}" stroke-width="3" stroke-linecap="round"/><path d="M170 72l6 6 5-8" fill="none" stroke="${GREEN}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="198" y="150" font-family="Jost,sans-serif" font-size="14" fill="${GREEN}">Head tilt · chin lift</text></g>`)),
+  "airway:0": svg("Patient lying on his back, side view. Snoring: the head is flexed and the tongue falls back against the throat. Then head tilt and chin lift: the forehead is pushed back, the chin lifted, and the tongue comes off the airway", `
+    <path d="M100 99H160V134H100Z" fill="#f3d3bf" stroke="#22252b" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M100 120C120 118 140 118 160 120" fill="none" stroke="#cfe8fb" stroke-width="9" stroke-linecap="round"/>
+    <path d="M152 134V104C170 92 200 88 236 92C262 94 290 96 316 98V134Z" fill="#f3d3bf" stroke="#22252b" stroke-width="2.4" stroke-linejoin="round"/>
+    <g class="s-block"><g transform="translate(88 112) rotate(7 -32 22)"><path d="M-36 22C-48 10-48-14-30-27C-20-35-6-37 4-35L10-37C13-40 15-45 17-50L22-42L25-40C27-40 28-38 27-36C29-36 31-36 31-34C34-33 37-31 39-27C41-23 39-19 34-18C28-14 22-6 18 4L14 22Z" fill="#f3d3bf" stroke="#22252b" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M-8-8C-2-10 2-4-2 2C-5 6-10 4-10 0" fill="none" stroke="#22252b" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M3-30C6-28 9-28 11-30" fill="none" stroke="#22252b" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M28-34C24-24 18-14 12-4C8 6 10 14 20 16" fill="none" stroke="#cfe8fb" stroke-width="9" stroke-linecap="round"/><path d="M10 -14C14 -8 16 -2 14 4" fill="none" stroke="#e5484d" stroke-width="11" stroke-linecap="round"/></g></g>
+    <g class="s-fix"><g transform="translate(88 112) rotate(-16 -32 22)"><path d="M-36 22C-48 10-48-14-30-27C-20-35-6-37 4-35L10-37C13-40 15-45 17-50L22-42L25-40C27-40 28-38 27-36C29-36 31-36 31-34C34-33 37-31 39-27C41-23 39-19 34-18C28-14 22-6 18 4L14 22Z" fill="#f3d3bf" stroke="#22252b" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M-8-8C-2-10 2-4-2 2C-5 6-10 4-10 0" fill="none" stroke="#22252b" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M3-30C6-28 9-28 11-30" fill="none" stroke="#22252b" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M28-34C24-24 18-14 12-4C8 6 10 14 20 16" fill="none" stroke="#cfe8fb" stroke-width="9" stroke-linecap="round"/><path d="M18 -24C22 -20 24 -16 24 -12" fill="none" stroke="#e5484d" stroke-width="11" stroke-linecap="round"/></g></g>
+    <rect x="6" y="134" width="308" height="14" rx="6" fill="#e6e8ec"/>
+    <g class="s-block"><g class="s-z"><text x="150" y="58" font-family="Jost,sans-serif" font-size="26" fill="#22252b">z</text><text x="170" y="42" font-family="Jost,sans-serif" font-size="20" fill="#22252b">z</text><text x="186" y="28" font-family="Jost,sans-serif" font-size="15" fill="#22252b">z</text></g>
+    <text x="14" y="172" font-family="Jost,sans-serif" font-size="13" fill="#e5484d">Tongue falls back: snoring</text></g>
+    <g class="s-fix">
+    <path d="M48 32C50 40 52 46 54 52" stroke="#1f9d68" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M47 46l7 8 5-10" fill="none" stroke="#1f9d68" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M116 100C115 94 114 88 112 80" stroke="#1f9d68" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M106 86l6-7 7 6" fill="none" stroke="#1f9d68" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="62" y="34" font-family="Jost,sans-serif" font-size="12" fill="#1f9d68">Forehead back</text>
+    <text x="124" y="80" font-family="Jost,sans-serif" font-size="12" fill="#1f9d68">Chin up</text>
+    <text x="14" y="172" font-family="Jost,sans-serif" font-size="13" fill="#1f9d68">Head tilt · chin lift: airway open</text></g>`),
   "airway:1": svg("Gurgling: bubbles of fluid in the airway, cleared with suction under direct vision", head(`
     <g class="s-clear"><g class="s-bubbles"><circle cx="100" cy="160" r="5" fill="#9fd6ff" stroke="${INK}" stroke-width="1.5"/><circle cx="103" cy="146" r="6" fill="#9fd6ff" stroke="${INK}" stroke-width="1.5"/><circle cx="98" cy="134" r="4" fill="#9fd6ff" stroke="${INK}" stroke-width="1.5"/><circle cx="84" cy="128" r="5" fill="#9fd6ff" stroke="${INK}" stroke-width="1.5"/></g></g>`, `
     <g class="s-suction"><path d="M310 30C286 30 268 42 252 62L204 110L150 127" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M310 30C286 30 268 42 252 62L204 110L150 127" fill="none" stroke="#e7f2fa" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M296 31C276 34 264 44 252 60" fill="none" stroke="#5a6b80" stroke-width="5" stroke-linecap="round"/><text x="196" y="160" font-family="Jost,sans-serif" font-size="14" fill="${GREEN}">Suction under vision</text></g>`)),
@@ -290,7 +307,7 @@ Object.assign(SCENES, {
     ${q(2, person(218, 120, AMBER) + T(218, 166, "Drugs", { a: "middle", size: 11 }))}
     ${q(3, person(274, 120, "#0e7c86") + `<rect x="284" y="98" width="16" height="22" rx="3" fill="#fff" stroke="${INK}" stroke-width="1.6"/>` + T(274, 166, "Scribe", { a: "middle", size: 11 }))}`),
 
-  /* Airway: look, listen, feel, treat */
+  /* Airway: look, listen, treat, call for help */
   "airway:r0": svg("Look: an eye scans the chest, abdomen and neck", `
     ${torso(204, 10, .86)}
     <g class="s-look"><path d="M18 90C38 64 82 64 102 90C82 116 38 116 18 90Z" fill="#fff" stroke="${INK}" stroke-width="2.4"/><circle class="s-iris" cx="60" cy="90" r="13" fill="#7aa6c9"/><circle class="s-iris" cx="60" cy="90" r="6" fill="${INK}"/></g>
@@ -301,12 +318,7 @@ Object.assign(SCENES, {
     <g transform="translate(232 92)"><path d="M-12 -26C8 -32 22 -18 20 0C18 14 6 14 4 26C2 34 -10 34 -12 26" fill="${SKIN}" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><path d="M-2 -12C6 -12 10 -4 6 4" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/></g>
     ${[0, 1, 2].map(i => `<path class="s-wavein" style="animation-delay:${i * .4}s" d="M${148 + i * 16} 74C${156 + i * 16} 84 ${156 + i * 16} 102 ${148 + i * 16} 112" fill="none" stroke="${BLUE}" stroke-width="3" stroke-linecap="round"/>`).join("")}
     ${T(160, 168, "Air moving? Snoring, gurgling, stridor?", { a: "middle", size: 12 })}`),
-  "airway:r2": svg("Feel: breath on your cheek", `
-    ${face(96, 96, 1.6)}
-    <path d="M250 40C220 40 200 64 200 96C200 128 220 150 250 150" fill="${SKIN}" stroke="${INK}" stroke-width="2.4"/>
-    ${[0, 1, 2].map(i => `<path class="s-puff" style="animation-delay:${i * .35}s" d="M140 ${86 + i * 10}C156 ${80 + i * 10} 168 ${92 + i * 10} 192 ${86 + i * 10}" fill="none" stroke="${O2}" stroke-width="3" stroke-linecap="round"/>`).join("")}
-    ${T(250, 170, "your cheek", { a: "middle", size: 12 })}`),
-  "airway:r3": svg("Treat: high-flow oxygen through a reservoir mask at 15 litres a minute", `
+  "airway:r2": svg("Treat: high-flow oxygen through a reservoir mask at 15 litres a minute", `
     ${face(96, 92, 1.6)}
     <path d="M118 68C138 64 150 78 150 96C150 112 138 124 120 120Z" fill="#e9f6ff" stroke="${INK}" stroke-width="2.2" opacity=".95"/>
     <path d="M150 96C170 96 180 104 186 118" fill="none" stroke="${O2}" stroke-width="4"/>
@@ -314,6 +326,12 @@ Object.assign(SCENES, {
     <path d="M212 130C240 130 250 110 260 80" fill="none" stroke="${O2}" stroke-width="3"/>
     <rect x="244" y="40" width="40" height="44" rx="8" fill="#fff" stroke="${INK}" stroke-width="2.2"/>${T(264, 60, "O₂", { a: "middle", size: 12 })}${T(264, 76, "15 L", { a: "middle", size: 12, fill: O2, w: 500 })}
     ${T(30, 30, "Open · suction · adjunct · oxygen", { size: 12 })}`),
+
+  "airway:r3": svg("Call for help: a phone calling the anaesthetist", `
+    <rect x="128" y="34" width="64" height="112" rx="12" fill="#fff" stroke="${INK}" stroke-width="2.6"/><rect x="138" y="48" width="44" height="72" rx="4" fill="#fdf1ef"/>
+    ${T(160, 80, "SENIOR", { a: "middle", size: 10, fill: RED, w: 500 })}${T(160, 96, "HELP", { a: "middle", size: 13, fill: RED, w: 500 })}
+    <g class="s-ring"><path d="M106 64c-8 10-8 30 0 40M92 54c-14 16-14 44 0 60M214 64c8 10 8 30 0 40M228 54c14 16 14 44 0 60" fill="none" stroke="${RED}" stroke-width="3" stroke-linecap="round"/></g>
+    ${T(160, 170, "Stridor · silence · can't keep it open", { a: "middle", size: 12 })}`),
 
   /* Breathing: treat what you find */
   "breathing:r0": svg("Oxygen to a target: the SpO2 gauge settles in the 94 to 98 band, or 88 to 92 in COPD", `
@@ -409,4 +427,42 @@ Object.assign(SCENES, {
       q(i, `<rect x="24" y="${18 + i * 38}" width="196" height="30" rx="10" fill="${c}" opacity=".12"/><rect x="24" y="${18 + i * 38}" width="30" height="30" rx="10" fill="${c}"/>${T(39, 39 + i * 38, l, { a: "middle", fill: "#fff", w: 500 })}${T(64, 38 + i * 38, t, { size: 13 })}`)).join("")}
     <rect x="248" y="56" width="40" height="72" rx="9" fill="#fff" stroke="${INK}" stroke-width="2.4"/>
     <g class="s-ring"><path d="M298 74c6 6 6 18 0 24M308 66c10 10 10 30 0 40" fill="none" stroke="${RED}" stroke-width="3" stroke-linecap="round"/></g>`),
+});
+
+/* Evaluate, identify, intervene: one cycle, the current step lit */
+const eii = k => svg(["Evaluate", "Identify", "Intervene"][k] + ": one step of the evaluate, identify, intervene cycle", `
+  <circle cx="160" cy="92" r="58" fill="none" stroke="#e6e8ec" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+  ${[["Evaluate", 160, 34, "M135 40C116 46 104 58 100 76"], ["Identify", 228, 132, "M190 34C210 40 222 54 226 72"], ["Intervene", 92, 132, "M200 150C180 160 140 160 120 150"]].map(([t, x, y], j) => {
+    const on = j === k, col = on ? GREEN : "#9aa0a8";
+    return `<g class="${on ? "s-pulse" : ""}" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${on ? 30 : 24}" fill="${on ? "#e6f5ee" : "#f1f2f4"}" stroke="${col}" stroke-width="${on ? 3 : 2}"/>
+      <text x="${x}" y="${y + 4}" text-anchor="middle" font-family="Jost,sans-serif" font-size="${on ? 12.5 : 11}" font-weight="${on ? 500 : 400}" fill="${on ? INK : "#5c6068"}">${t}</text></g>`; }).join("")}
+  <g fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M188 46C204 60 214 78 218 100"/><path d="M211 94l7 8 4-10"/>
+    <path d="M198 140C178 150 144 150 124 140"/><path d="M131 135l-8 5 8 5"/>
+    <path d="M78 104C76 82 100 52 130 44"/><path d="M122 40l9 4-5 8"/></g>
+  <text x="160" y="96" text-anchor="middle" font-family="Jost,sans-serif" font-size="11" fill="#5c6068">then again</text>
+  ${T(14, 172, ["Look · listen · feel · measure", "Could this kill soon?", "Act now, then recheck"][k], { size: 12, fill: GREEN, w: 500 })}`);
+Object.assign(SCENES, { "eii:0": eii(0), "eii:1": eii(1), "eii:2": eii(2) });
+
+/* Basic life support */
+const lying = `<rect x="14" y="140" width="292" height="8" rx="4" fill="#e6e8ec"/>
+  <path d="M70 140V120C70 112 76 108 84 108H250C262 108 270 116 270 126V140Z" fill="${SKIN}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="50" cy="122" r="17" fill="${SKIN}" stroke="${INK}" stroke-width="2.2"/>`;
+Object.assign(SCENES, {
+  "bls:0": svg("Check: tap and shout, then look for normal breathing and feel the carotid pulse for no more than 10 seconds", `${lying}
+    <g class="s-tick"><path d="M58 104C66 96 80 96 88 102" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><path d="M84 96l6 6-8 3" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <circle cx="246" cy="52" r="30" fill="#fff" stroke="${INK}" stroke-width="2.4"/><path d="M246 52V32" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+    <path class="s-sweep" d="M246 22A30 30 0 0 1 276 52" fill="none" stroke="${RED}" stroke-width="5" stroke-linecap="round"/>
+    ${T(246, 98, "10 s at most", { a: "middle", size: 12, fill: RED, w: 500 })}
+    ${T(20, 46, "Response?", { size: 12 })}${T(20, 64, "Breathing normally?", { size: 12 })}${T(20, 82, "Carotid pulse?", { size: 12 })}`),
+  "bls:1": svg("Call: the cardiac arrest team, and bring the defibrillator", `
+    <rect x="58" y="34" width="60" height="104" rx="12" fill="#fff" stroke="${INK}" stroke-width="2.6"/><rect x="67" y="47" width="42" height="66" rx="4" fill="#fdf1ef"/>
+    ${T(88, 78, "CODE", { a: "middle", size: 12, fill: RED, w: 500 })}${T(88, 94, "BLUE", { a: "middle", size: 12, fill: RED, w: 500 })}
+    <g class="s-ring"><path d="M40 62c-8 10-8 30 0 40M136 62c8 10 8 30 0 40" fill="none" stroke="${RED}" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="s-team"><rect x="176" y="54" width="96" height="78" rx="12" fill="${GREEN}" stroke="${INK}" stroke-width="2.4"/><path d="M224 70l-12 22h12l-6 22 18-28h-12l6-16z" fill="#fff"/>${T(224, 150, "Defibrillator (AED)", { a: "middle", size: 12 })}</g>`),
+  "bls:2": svg("Compress: heel of the hand on the lower half of the sternum, 5 to 6 centimetres deep, 100 to 120 a minute", `${lying}
+    <g class="s-cpr"><path d="M136 44h48v12c0 18-10 34-24 40c-14-6-24-22-24-40z" fill="#cfe4ff" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M150 18v28M170 18v28" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M150 18v28M170 18v28" stroke="#cfe4ff" stroke-width="6" stroke-linecap="round"/></g>
+    <path d="M214 92v38M208 98l6-6 6 6M208 124l6 6 6-6" fill="none" stroke="${RED}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    ${T(226, 116, "5–6 cm", { size: 12, fill: RED, w: 500 })}
+    ${T(20, 46, "100–120 a minute", { size: 13, w: 500 })}${T(20, 64, "Full recoil · 30:2", { size: 12 })}${T(20, 82, "Pauses under 10 s", { size: 12 })}`),
 });

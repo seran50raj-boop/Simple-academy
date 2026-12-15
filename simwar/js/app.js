@@ -799,13 +799,13 @@ function card() {
   const xp = lessonQXp();
   const head = `<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button>
       <div class="track" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Lesson progress"><i style="width:${pct}%"></i></div>
-      <span class="xp">${L.practice ? "Practice" : `+${xp} XP`}</span>${c.type === "idea" || c.type === "rules" ? starBtn(`${l.id}:${i}`) : ""}${soundBtn(c.type === "idea" && sound.has(`${l.id}:${L.tab}`))}</div>
+      <span class="xp">${L.practice ? "Practice" : `+${xp} XP`}</span>${c.type === "idea" || c.type === "rules" ? starBtn(`${l.id}:${i}`) : ""}${soundBtn(c.type === "idea" && sound.has(`${c.scene || l.id}:${L.tab}`))}</div>
     <p class="eyebrow ${l.letter ? "red" : ""}">Part 1 · ${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</p>`;
   let body = "";
   if (c.type === "idea") {
     L.tab = L.tab || 0; L.seen = L.seen || new Set([0]);
     const items = c.tabs.items, shown = L.seen.size;
-    const scene = SCENES[`${l.id}:${L.tab}`] || ART[c.art] || "";
+    const scene = SCENES[`${c.scene || l.id}:${L.tab}`] || ART[c.art] || "";
     body = `<div class="split"><div class="lay-vis"><div class="scene" style="--pc:${pc(L.tab)}" aria-live="polite"><span class="badge-live"><i></i>${esc(items[L.tab].label)}</span>${scene}</div></div><div class="lay-txt">
       <h1 class="md">${esc(c.headline)}</h1>
       <p class="lead">${esc(c.lead)}</p>
@@ -914,7 +914,26 @@ const ZONE_WHY = {
   mid: "That's over the breastbone and the heart. Chest drains go in the side of the chest.",
   normal: "That pupil is small and normal. Look for the one that is larger than the other.",
 };
-const DO_LABEL = { order: "Put in order", dial: "Set the dial", count: "Count it", tap: "Tap the spot" };
+const DO_LABEL = { order: "Put in order", dial: "Set the dial", count: "Count it", tap: "Tap the spot", cpr: "CPR rate" };
+/* CPR rate meter: 0–160 a minute on a half dial; green band 100–120 */
+const CPR_MIN = 60, CPR_MAX = 160, cprAng = r => -90 + 180 * (Math.min(CPR_MAX, Math.max(CPR_MIN, r)) - CPR_MIN) / (CPR_MAX - CPR_MIN);
+const cprArc = (a, b, col) => { const P = r => { const t = (cprAng(r) - 90) * Math.PI / 180; return `${(160 + 110 * Math.cos(t)).toFixed(1)} ${(150 + 110 * Math.sin(t)).toFixed(1)}`; };
+  return `<path d="M${P(a)}A110 110 0 0 1 ${P(b)}" fill="none" stroke="${col}" stroke-width="22"/>`; };
+const cprGauge = (r = 0) => `<svg class="do-svg cpr-g" viewBox="0 0 320 198" role="img" aria-label="Compression rate meter. Green band 100 to 120 a minute">
+  ${cprArc(60, 100, "#f6d48b")}${cprArc(100, 120, "#3fb37a")}${cprArc(120, 160, "#f2a39f")}
+  ${[60, 80, 100, 120, 140, 160].map(v => { const t = (cprAng(v) - 90) * Math.PI / 180; return `<text x="${(160 + 136 * Math.cos(t)).toFixed(1)}" y="${(154 + 136 * Math.sin(t)).toFixed(1)}" text-anchor="middle" font-family="Jost,sans-serif" font-size="11" fill="#5c6068">${v}</text>`; }).join("")}
+  <text x="58" y="172" text-anchor="middle" font-family="Jost,sans-serif" font-size="11" fill="#a06b00">Too slow</text><text x="262" y="172" text-anchor="middle" font-family="Jost,sans-serif" font-size="11" fill="#c2302b">Too fast</text>
+  <g class="cpr-needle" style="transform:rotate(${cprAng(r)}deg)"><path d="M160 150L156 146L160 52L164 146Z" fill="#16171a"/></g><circle cx="160" cy="150" r="9" fill="#16171a"/>
+  <text x="160" y="190" text-anchor="middle" font-family="Jost,sans-serif" fill="#5c6068" font-size="12"><tspan class="cpr-rate" font-size="26" font-weight="500" fill="#16171a">${r ? Math.round(r) : "–"}</tspan> a minute</text></svg>`;
+function cprScore(ts, secs) {
+  const iv = []; for (let k = 1; k < ts.length; k++) iv.push(ts[k] - ts[k - 1]);
+  const n = ts.length, span = n > 1 ? (ts[n - 1] - ts[0]) / 1000 : 0;
+  const avg = n > 1 ? 60 * (n - 1) / span : 0;
+  const good = iv.filter(d => d >= 500 && d <= 600).length;                 /* 100–120 a minute */
+  const slow = iv.filter(d => d > 600).length, fast = iv.filter(d => d < 500).length;
+  const pauses = iv.filter(d => d > 1500).length;
+  return { n, avg, good: iv.length ? Math.round(100 * good / iv.length) : 0, slow, fast, pauses, span };
+}
 function doCard(c, i, before) {
   L.tries = L.tries || {}; L.doS = L.doS || {};
   const t = L.tries[i] || [], solved = t.includes(true), st = L.doS[i] = L.doS[i] || {};
@@ -952,6 +971,20 @@ function doCard(c, i, before) {
         ${solved ? "" : `<button class="center-link" data-rewatch><u>Watch again</u></button>`}` : ""}</div>`;
   } else if (c.kind === "tap") {
     area = `<div class="do-tap ${solved ? "solved" : ""}">${DO_ART[c.art]}</div>`;
+  } else if (c.kind === "cpr") {
+    const phase = solved ? "done" : st.phase || "ready", sc = st.score;
+    area = `<div class="do-cpr">${cprGauge(sc && phase !== "run" ? sc.avg : 0)}
+      ${phase === "run" ? `<p class="cpr-live"><span><b id="cprT">${c.secs}</b> s left</span><span><b id="cprN">0</b> compressions</span></p>` : ""}
+      ${phase === "ready" ? `<p class="body">The timer starts with your first push. Find a steady rhythm and hold it for ${c.secs} seconds. No metronome: that's the point.</p>` : ""}
+      ${phase === "ready" || phase === "run" ? `<button class="cpr-pad" data-cpr aria-label="Push. Tap here for each compression">
+          <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M30 72c0-26 12-40 30-40s30 14 30 40" fill="#f4ddd0" stroke="#16171a" stroke-width="2.4"/><path d="M38 30c10-12 34-12 44 0l-4 12H42z" fill="#cfe4ff" stroke="#16171a" stroke-width="2.2" stroke-linejoin="round"/><path d="M60 8v14M53 16l7 7 7-7" fill="none" stroke="#16171a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>${phase === "run" ? "Push" : "Tap to start"}</span></button>` : ""}
+      ${sc && phase !== "run" ? `<div class="cpr-res">
+          <div><b>${Math.round(sc.avg)}</b><small>a minute on average</small></div>
+          <div><b>${sc.good}%</b><small>at 100–120 a minute</small></div>
+          <div><b>${sc.n}</b><small>compressions</small></div></div>
+          <div class="cpr-bar" aria-hidden="true"><i style="width:${sc.slow / Math.max(1, sc.n - 1) * 100}%" class="s"></i><i style="width:${sc.good}%" class="g"></i><i style="width:${sc.fast / Math.max(1, sc.n - 1) * 100}%" class="f"></i></div>
+          ${solved ? "" : `<button class="btn sm ghost" data-cpragain>Try again</button>`}` : ""}</div>`;
   }
   const lastOk = t.length && t[t.length - 1];
   return `<p class="eyebrow" style="display:flex;align-items:center;gap:8px">Question ${before + 1} <span class="mode learn">Hands-on · ${DO_LABEL[c.kind]}</span></p>
@@ -968,7 +1001,7 @@ function judgeDo(i, ok, why) {
   if (L.tries[i].length === 1) L.results[i] = ok;
   L.doWhy = L.doWhy || {}; L.doWhy[i] = why;
   L.stay = true; card();
-  if (ok) { sound.right(); if (!L.practice) { pop(`+${triesXp(QXP, L.tries[i].length)} XP`); sound.xp(); } } else { sound.wrong(); shake(".do-svg, .do-chips, .opts, .do-dial"); }
+  if (ok) { sound.right(); if (!L.practice) { pop(`+${triesXp(QXP, L.tries[i].length)} XP`); sound.xp(); } } else { sound.wrong(); shake(".do-svg, .do-chips, .opts, .do-dial, .cpr-res"); }
   $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 let cntTimer = null;
@@ -996,6 +1029,7 @@ function wireDo(c, i) {
     $("[data-breath]") && ($("[data-breath]").onclick = () => { st.n = (st.n || 0) + 1; document.getElementById("cntN").textContent = st.n; sound.tap(); });
     $$("[data-copt]").forEach(b => b.onclick = () => { const k = +b.dataset.copt, o = c.options[k]; (st.picked = st.picked || []).push(k); judgeDo(i, o.ok, o.why); });
   }
+  if (c.kind === "cpr") wireCpr(c, i, st);
   if (c.kind === "tap") {
     const svg = root.querySelector(".do-tap svg"); if (!svg || (L.tries[i] || []).includes(true)) return;
     svg.onclick = e => {
@@ -1004,6 +1038,48 @@ function wireDo(c, i) {
       else judgeDo(i, false, ZONE_WHY[z] || c.miss);
     };
   }
+}
+
+function wireCpr(c, i, st) {
+  const again = $("[data-cpragain]"); again && (again.onclick = () => { st.phase = "ready"; st.score = null; L.stay = true; card(); });
+  const pad = $("[data-cpr]"); if (!pad) return;
+  let ts = [], timer = null, raf = 0;
+  const needle = root.querySelector(".cpr-needle"), rateEl = root.querySelector(".cpr-rate");
+  const show = r => { if (needle) needle.style.transform = `rotate(${cprAng(r)}deg)`; if (rateEl) rateEl.textContent = r ? Math.round(r) : "–"; };
+  const live = () => {                                     /* rate from the last few pushes; falls if you stop */
+    const n = ts.length; if (n < 2) return 0;
+    const k = Math.max(0, n - 5), r = 60000 * (n - 1 - k) / (ts[n - 1] - ts[k]);
+    const gap = performance.now() - ts[n - 1];
+    return gap > 60000 / r ? Math.min(r, 60000 / gap) : r;
+  };
+  const tick = () => { show(live()); raf = requestAnimationFrame(tick); };
+  const finish = () => {
+    clearInterval(timer); cancelAnimationFrame(raf); document.onkeydown = null;
+    const sc = st.score = cprScore(ts, c.secs); st.phase = "ask";
+    const okRate = sc.avg >= 100 && sc.avg <= 120, okSteady = sc.good >= 70;
+    let why;
+    if (okRate && okSteady) why = `Average ${Math.round(sc.avg)} a minute, ${sc.good}% of pushes in the green band. ${c.why}`;
+    else if (sc.n < 10) why = "Keep pushing for the whole 30 seconds. Tap again and find a steady rhythm.";
+    else if (!okRate) why = sc.avg < 100 ? `Average ${Math.round(sc.avg)} a minute: too slow. Aim for about two pushes every second.` : `Average ${Math.round(sc.avg)} a minute: too fast. The heart needs time to fill. Slow down a little.`;
+    else why = `Your average was right, but only ${sc.good}% of pushes were in the green band${sc.pauses ? `, with ${sc.pauses} pause${sc.pauses > 1 ? "s" : ""}` : ""}. Aim for at least 70%: keep it even.`;
+    judgeDo(i, okRate && okSteady, why);
+  };
+  const push = () => {
+    const now = performance.now(); ts.push(now); sound.tap();
+    pad.classList.remove("hit"); void pad.offsetWidth; pad.classList.add("hit");
+    if (ts.length === 1) {
+      st.phase = "run"; pad.querySelector("span").textContent = "Push";
+      pad.insertAdjacentHTML("beforebegin", `<p class="cpr-live"><span><b id="cprT">${c.secs}</b> s left</span><span><b id="cprN">0</b> compressions</span></p>`);
+      root.querySelector(".do-cpr .body")?.remove();
+      const end = now + c.secs * 1000;
+      timer = setInterval(() => { const left = Math.max(0, Math.ceil((end - performance.now()) / 1000)); const el = document.getElementById("cprT"); if (!el) { clearInterval(timer); cancelAnimationFrame(raf); return; } el.textContent = left; if (left <= 0) finish(); }, 200);
+      tick();
+    }
+    const n = document.getElementById("cprN"); if (n) n.textContent = ts.length;
+  };
+  pad.onpointerdown = e => { e.preventDefault(); push(); };
+  pad.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) push(); } };
+  pad.onclick = e => e.preventDefault();
 }
 
 function leaveLesson() {

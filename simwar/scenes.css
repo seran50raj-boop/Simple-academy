@@ -207,3 +207,10 @@
 @keyframes tvbreathe{from{transform:scaleY(1)}to{transform:scaleY(1.09)}}
 .topview .tv-hiss path{animation:zz 1.2s infinite}
 @media (prefers-reduced-motion:reduce){.topview .tv-l,.topview .tv-r,.topview .tv-hiss path{animation:none!important}}
+.s-pulse{animation:eiipulse 2s ease-in-out infinite}
+@keyframes eiipulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.s-sweep{animation:sweep 3s linear infinite;stroke-dasharray:200;stroke-dashoffset:0}
+@keyframes sweep{0%{stroke-dasharray:0 200}100%{stroke-dasharray:47 200}}
+.s-cpr{animation:cprpush .54s ease-in-out infinite}
+@keyframes cprpush{0%,100%{transform:translateY(0)}45%{transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.s-pulse,.s-sweep,.s-cpr{animation:none!important}}

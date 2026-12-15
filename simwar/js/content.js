@@ -34,10 +34,18 @@ export const LESSONS = [
           { label: "Speak", title: "Ask: “Are you all right?”", body: "A normal reply tells you a lot at once: the airway is open, they are breathing, and the brain is being perfused." },
           { label: "Shout", title: "Call for help early.", body: "If they do not respond and are not breathing normally, call the cardiac arrest team and start CPR. You can always stand help down later." },
         ] } },
+      { type: "idea", scene: "eii",
+        headline: "Evaluate, identify, intervene. Then evaluate again.",
+        lead: "At every letter, A to E, you go round the same three steps. Keep going round until that letter is safe, then move on.",
+        tabs: { prompt: "The cycle at every letter", items: [
+          { label: "Evaluate", title: "Look, listen, feel, measure.", body: "Gather what you need for this letter: what you see and hear, what you find on examination, and the numbers (SpO₂, heart rate, BP, glucose)." },
+          { label: "Identify", title: "Name the problem.", body: "Put it into words: “stridor, upper airway narrowing” or “no problem in B”. Ask yourself: could this kill the patient in the next few minutes?" },
+          { label: "Intervene", title: "Act on it now.", body: "Oxygen, suction, a nebuliser, a fluid bolus, glucose, calling for help. Then go straight back to Evaluate: did it work?" },
+        ] } },
       { type: "rules", headline: "Four rules that keep you safe",
         items: [
-          { t: "Treat as you find", d: "Fix each problem before you move to the next letter." },
-          { t: "Reassess after every action", d: "Did the oxygen work? Did the fluid help? Go back and check." },
+          { t: "Intervene as you find", d: "Fix each problem before you move to the next letter." },
+          { t: "Evaluate again after every action", d: "Did the oxygen work? Did the fluid help? Go round the cycle again." },
           { t: "Call for help early", d: "Recognise when you are out of your depth, and say so." },
           { t: "Use the team", d: "One person leads the ABCDE; others carry out tasks and record times." },
         ] },
@@ -47,9 +55,31 @@ export const LESSONS = [
           { t: "After you have finished A to E", ok: false, why: "Waiting wastes minutes. The ABCDE approach is ‘treat as you find’." },
           { t: "Only once a senior arrives", ok: false, why: "Call for help, but start treatment yourself in the meantime." },
         ] },
+      { type: "check", q: "SpO₂ is 86% on room air. You start oxygen through a reservoir mask. What do you do next?",
+        options: [
+          { t: "Evaluate B again: recheck SpO₂, rate and effort", ok: true, why: "Evaluate, identify, intervene, then evaluate again. You only know the oxygen has worked when you have checked." },
+          { t: "Move straight on to C", ok: false, why: "Not yet. Go back to Evaluate first: if SpO₂ is still low, there is still a B problem to identify and treat." },
+          { t: "Finish A to E, then come back to the oxygen", ok: false, why: "Waiting hides a treatment that is not working. Check the effect of every action straight away." },
+        ] },
       { type: "do", kind: "order", q: "Put the approach in order. Tap the steps from first to last.",
         items: ["Check it is safe", "Speak to the patient", "Call for help", "Airway", "Breathing", "Circulation", "Disability", "Exposure"],
         why: "Safe, speak, shout, then A to E. The same order every time means nothing gets missed." },
+      { type: "idea", scene: "bls",
+        headline: "Not responding, not breathing normally? Start CPR.",
+        lead: "If the patient is in cardiac arrest, ABCDE stops and basic life support starts. Every minute without compressions lowers the chance of survival.",
+        tabs: { prompt: "Basic life support", items: [
+          { label: "Check", title: "Response, breathing and pulse.", body: "Tap and shout. Check breathing and the carotid pulse together, for no more than 10 seconds. Occasional gasps are not normal breathing." },
+          { label: "Call", title: "Arrest team and a defibrillator.", body: "Shout for help, call the cardiac arrest team, and send someone for the defibrillator (AED). Attach it as soon as it arrives." },
+          { label: "Compress", title: "Hard, fast, and without stopping.", body: "Heel of the hand on the lower half of the sternum. Push 5–6 cm deep at 100–120 a minute and let the chest come all the way back up. 30 compressions to 2 breaths. Keep pauses under 10 seconds." },
+        ] } },
+      { type: "check", q: "An unresponsive patient makes an occasional gasp. You cannot feel a pulse in 10 seconds. What do you do?",
+        options: [
+          { t: "Call for help and start chest compressions now", ok: true, why: "Occasional gasps (agonal breathing) are a sign of cardiac arrest, not breathing. No pulse and no normal breathing means CPR straight away." },
+          { t: "Give oxygen and check again in a minute", ok: false, why: "Gasping is not normal breathing. A minute without compressions costs brain and heart. Start CPR now." },
+          { t: "Start the ABCDE at A", ok: false, why: "ABCDE is for a patient with a pulse. In cardiac arrest, start basic life support." },
+        ] },
+      { type: "do", kind: "cpr", secs: 30, q: "Do 30 seconds of chest compressions. Tap the pad at 100–120 a minute and keep it steady.",
+        why: "That is the rate that keeps blood moving. Too slow and the brain gets too little; too fast and the heart has no time to fill between pushes." },
     ] },
 
   {
@@ -64,12 +94,12 @@ export const LESSONS = [
           { label: "Stridor", title: "The upper airway is narrowed.", body: "A high-pitched noise, usually on breathing in. Sit them up, give oxygen and call senior and anaesthetic help early." },
           { label: "Silence", title: "Silence can mean complete obstruction.", body: "If the chest and abdomen move in a see-saw pattern but no air moves, act immediately and call for help." },
         ] } },
-      { type: "rules", headline: "Look, listen, feel, then treat",
+      { type: "rules", headline: "Look, listen, then treat",
         items: [
           { t: "Look", d: "Chest and abdomen moving? See-saw breathing? Using neck muscles?" },
           { t: "Listen", d: "Is there air moving at the mouth and nose? Any noises?" },
-          { t: "Feel", d: "Feel for air on your cheek." },
           { t: "Treat", d: "Open the airway, suction, consider an airway adjunct, and give high-flow oxygen (15 L/min through a reservoir mask)." },
+          { t: "Call for help", d: "Stridor, silence, or an airway you cannot keep open: call senior and anaesthetic help now." },
         ] },
       { type: "check", q: "An unresponsive patient is snoring. There is no suspicion of trauma. What do you do first?",
         options: [
@@ -98,7 +128,7 @@ export const LESSONS = [
         tabs: { prompt: "Look, listen, feel", items: [
           { label: "Look", title: "Rate, effort and colour.", body: "Normal rate is 12–20 a minute. Look for accessory muscle use, uneven chest movement and cyanosis. Check SpO₂." },
           { label: "Listen", title: "Breath sounds.", body: "Listen on both sides: wheeze, crackles, bronchial breathing, or a silent chest, which is a danger sign in asthma." },
-          { label: "Feel", title: "Trachea and percussion.", body: "Is the trachea central? Percuss: dull suggests fluid or consolidation; hyper-resonant suggests a pneumothorax." },
+          { label: "Feel", title: "Palpate and percuss.", body: "Palpate: is the trachea central, is chest expansion equal on both sides, and is there tenderness or surgical emphysema (a crackling feel under the skin)? Percuss both sides: dull suggests fluid or consolidation; hyper-resonant suggests a pneumothorax." },
         ] } },
       { type: "rules", headline: "Treat what you find",
         items: [

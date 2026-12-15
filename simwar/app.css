@@ -700,3 +700,20 @@ html.dark .pin{color:#121317}
 .medal-n.m3{background:linear-gradient(135deg,#e0a479,#b06b3e)}
 .board-opt{font-size:13px}
 .consent small{display:block;color:var(--soft);font-size:12px;margin-top:2px}
+/* CPR rate meter */
+.do-cpr{display:grid;gap:12px;justify-items:center}
+.cpr-g{max-width:340px;width:100%}
+.cpr-needle{transform-origin:160px 150px;transform-box:view-box;transition:transform .25s ease-out}
+.cpr-live{display:flex;gap:20px;margin:0;color:var(--muted);font-size:14px}.cpr-live b{color:var(--ink);font-size:18px;font-weight:500}
+.cpr-pad{appearance:none;border:2px solid var(--ink);background:var(--card,#fff);border-radius:28px;width:min(280px,80vw);height:150px;display:grid;place-items:center;gap:2px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;font:500 16px Jost,sans-serif;color:var(--ink);transition:transform .08s}
+.cpr-pad svg{width:96px;height:72px}
+.cpr-pad.hit{animation:cprhit .18s ease-out}
+@keyframes cprhit{0%{transform:scale(.94);box-shadow:inset 0 6px 0 rgba(0,0,0,.08)}100%{transform:none}}
+.cpr-pad:focus-visible{outline:3px solid #3fb37a;outline-offset:3px}
+.cpr-res{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:420px;text-align:center}
+.cpr-res b{display:block;font-size:22px;font-weight:500}.cpr-res small{color:var(--muted);font-size:12px}
+.cpr-bar{display:flex;width:100%;max-width:420px;height:10px;border-radius:6px;overflow:hidden;background:#eceef1}
+.cpr-bar i{display:block;height:100%}.cpr-bar .s{background:#f6d48b}.cpr-bar .g{background:#3fb37a}.cpr-bar .f{background:#f2a39f}
+html.dark .cpr-pad{background:#1d1f24;border-color:#e8e9ec}
+html.dark .cpr-g .cpr-rate,html.dark .cpr-g path[fill="#16171a"],html.dark .cpr-g circle{fill:#e8e9ec}
+@media (prefers-reduced-motion:reduce){.cpr-needle{transition:none}.cpr-pad.hit{animation:none}}
