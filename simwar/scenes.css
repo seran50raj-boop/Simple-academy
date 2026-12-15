@@ -117,7 +117,6 @@
 .opt.right{animation:rightpop .4s var(--ease)}
 @keyframes rightpop{0%{transform:scale(.97)}60%{transform:scale(1.02)}100%{transform:none}}
 .swipe-hint{font-size:12px;color:var(--soft);text-align:center;margin:-6px 0 0}
-@media (prefers-reduced-motion:reduce){.scene *,.bedside *,.screen.slide,.shake,.xp-pop,.heart-break{animation:none!important}.s-bub,.s-tags,.s-tick,.s-fix,.s-suction,.s-mottle,.s-warn,.s-z text{opacity:1}}
 
 /* ---------- a real-looking bedside monitor ---------- */
 .mon{background:#05080a;border-radius:14px;padding:8px 10px 10px;border:5px solid #2b2e34;box-shadow:0 0 0 1px #15171b,0 12px 30px rgba(0,0,0,.18),inset 0 0 40px rgba(57,255,122,.04);color:#cfd6dc;font-family:Jost,system-ui,sans-serif;display:grid;gap:2px;position:relative;overflow:hidden}
@@ -147,7 +146,6 @@
 .num.gcs{color:#c7b8ff}
 .mon.off .mon-flat{height:120px;display:grid;align-items:center}.mon.off svg{width:100%;height:40px}
 .icon-btn.snd{margin-left:2px;margin-right:-10px}
-@media (prefers-reduced-motion:reduce){.mon *{animation:none!important}}
 
 /* real thorax: the whole chest wall widens and lifts with each breath */
 .torso{transform-origin:50% 100%}
@@ -163,7 +161,6 @@
 .br-chest{animation-name:breatheS}
 @keyframes breatheS{from{transform:scale(1,1)}to{transform:scale(1.03,1.05)}}
 .br-scm{animation:alarm 1.2s infinite}
-@media (prefers-reduced-motion:reduce){.torso,.s-expand,.s-expand path,.s-arrA,.s-arrB,.br-scm{animation:none!important}}
 
 /* ---------- rules-step pictures ---------- */
 .q{opacity:0;animation:q-in 6s infinite;animation-delay:calc(var(--i) * .9s)}
@@ -190,7 +187,6 @@
 .s-flow2{animation:march .8s linear infinite}
 .s-roll{animation:roll 4s ease-in-out infinite}@keyframes roll{0%,30%{transform:rotate(0)}55%,100%{transform:rotate(-4deg) translateY(-2px)}}
 .s-orbit{animation:spin 3.5s linear infinite}
-@media (prefers-reduced-motion:reduce){.q{opacity:1;animation:none}.s-spin,.s-wave,.s-iris,.s-wavein,.s-puff,.s-bag,.s-needle,.s-mist,.s-collapse,.s-shove,.s-squeeze,.s-fill,.s-drain,.s-hand,.s-press2,.s-bleed,.s-glass2,.s-roll,.s-orbit{animation:none!important;opacity:1}}
 /* positioned groups and anything spun around a point in picture coordinates use the picture's own frame */
 .scene-svg [transform]{transform-box:view-box;transform-origin:0 0}
 .scene-svg [style*="transform-origin"]{transform-box:view-box}
@@ -206,11 +202,9 @@
 .topview.tension .tv-r{animation:none;transform:scaleY(1.1)}
 @keyframes tvbreathe{from{transform:scaleY(1)}to{transform:scaleY(1.09)}}
 .topview .tv-hiss path{animation:zz 1.2s infinite}
-@media (prefers-reduced-motion:reduce){.topview .tv-l,.topview .tv-r,.topview .tv-hiss path{animation:none!important}}
 .s-pulse{animation:eiipulse 2s ease-in-out infinite}
 @keyframes eiipulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .s-sweep{animation:sweep 3s linear infinite;stroke-dasharray:200;stroke-dashoffset:0}
 @keyframes sweep{0%{stroke-dasharray:0 200}100%{stroke-dasharray:47 200}}
 .s-cpr{animation:cprpush .54s ease-in-out infinite}
 @keyframes cprpush{0%,100%{transform:translateY(0)}45%{transform:translateY(12px)}}
-@media (prefers-reduced-motion:reduce){.s-pulse,.s-sweep,.s-cpr{animation:none!important}}

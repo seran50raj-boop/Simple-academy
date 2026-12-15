@@ -15,7 +15,6 @@ a{color:var(--red)}a:hover{color:var(--red-d)}
 @media (min-width:600px){.app{min-height:calc(100dvh - 48px);margin:24px auto;border-radius:28px;box-shadow:0 20px 60px rgba(22,23,26,.08)}}
 .screen{flex:1;display:flex;flex-direction:column;gap:16px;padding:18px 24px 28px;animation:in .28s var(--ease)}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.screen{animation:none}}
 
 /* top bar */
 .bar{display:flex;align-items:center;gap:14px;min-height:44px}
@@ -94,7 +93,6 @@ h2{margin:0;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em
 .monitor svg.ecg{width:100%;height:40px}
 .ecg path{stroke-dasharray:640;animation:trace 2.6s linear infinite}
 @keyframes trace{from{stroke-dashoffset:640}to{stroke-dashoffset:0}}
-@media (prefers-reduced-motion:reduce){.ecg path{animation:none;stroke-dasharray:none}}
 .vitals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .vitals div{display:grid;gap:2px}
 .vitals span{font-size:11px;font-weight:600;color:var(--soft)}
@@ -236,7 +234,6 @@ h2{font-weight:400}
 .mode{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
 .mode.learn{background:#f1f2f4;color:var(--muted)}
 .mode.test{background:var(--red-bg);color:var(--red)}
-@media (prefers-reduced-motion:reduce){.art *,.vitals strong.bad,.monitor .live-dot,.hearts span svg,.opts .opt{animation:none!important}.art-approach .a-wave{opacity:1}}
 
 /* ---------- layouts for every screen ---------- */
 .split{display:contents}
@@ -338,7 +335,6 @@ h2{font-weight:400}
 .g-count small{font-size:11px;font-weight:300;color:var(--soft)}
 @media (min-width:900px) and (min-height:560px) and (orientation:landscape),(min-width:1100px){.g-track{max-width:1180px}}
 @media (max-height:520px) and (orientation:landscape){.g-track{margin-bottom:4px}.screen.has-guide{padding-bottom:84px}}
-@media (prefers-reduced-motion:reduce){.mk{transition:none}.mk.now.done{animation:none}}
 
 /* ---------- course map (home, right after signing in) ---------- */
 .cmap{display:grid;gap:14px}
@@ -385,7 +381,6 @@ h2{font-weight:400}
   .app .cmap{max-width:760px;width:100%;margin:0 auto}
   .app .home-head{max-width:760px;width:100%;margin:0 auto}
 }
-@media (prefers-reduced-motion:reduce){.stop.next .node{animation:none}}
 .stop.part .node{border:2px solid var(--ink);color:var(--ink);background:conic-gradient(#e9ebef 0 50%,#fff 0)}
 .stop.part .st b{color:var(--ink)}
 .xp-pop.resume{background:var(--ink);font-size:15px;box-shadow:0 10px 30px rgba(22,23,26,.25);white-space:nowrap}
@@ -426,7 +421,6 @@ h2{font-weight:400}
 @keyframes march{to{stroke-dashoffset:-9}}
 .pt.fresh{animation:pt-in .5s .35s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes pt-in{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.pt.ghost,.link .run,.link.wait .ln,.link.fresh .ln,.link.fresh .hd,.pt.fresh{animation:none}}
 
 /* ---------- course map as a winding game path ---------- */
 .gmap{overflow-x:auto;overflow-y:hidden;margin:0 -24px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;outline:none}
@@ -476,7 +470,6 @@ button.gstop:hover .medal{transform:translateY(-3px) scale(1.04)}
   .app .cmap{max-width:1180px}.gmap{margin:0}
 }
 @media (min-width:700px){.gmap{margin:0}}
-@media (prefers-reduced-motion:reduce){.road-done,.pin,.gstop.next .medal{animation:none}.walker{display:none}}
 @media (max-width:699px){.cmap-h{padding:10px 14px}.cmap-big{font-size:26px}.cmap-ring{width:58px;height:58px}.cmap-ring b{font-size:16px}.cmap-ring small{font-size:9px}.home-head h1{font-size:30px}}
 
 /* ---------- sign-up details ---------- */
@@ -527,7 +520,6 @@ button.gstop:hover .medal{transform:translateY(-3px) scale(1.04)}
 .cert-id b{font-size:1.5cqw;font-weight:500;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .cert-id small{font-size:1.1cqw;font-weight:300;color:#5c5670}
 .cert-actions{display:grid;gap:10px;max-width:480px;width:100%;margin:0 auto}
-@media (prefers-reduced-motion:reduce){.cert-seal::after{animation:none}}
 @media print{
   @page{size:A4 landscape;margin:0}
   body *{visibility:hidden}
@@ -555,7 +547,6 @@ button.gstop:hover .medal{transform:translateY(-3px) scale(1.04)}
 .snd-vol::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #16171a}
 .snd-vol::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #16171a}
 @media (max-width:420px){.snd-vol{width:56px}.bar .xp{display:none}}
-@media (prefers-reduced-motion:reduce){.snd-wrap.quiet .snd::before,.snd-wrap.quiet .snd::after,.snd-tag{animation:none}}
 
 /* ---------- celebrations ---------- */
 .confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
@@ -716,7 +707,6 @@ html.dark .pin{color:#121317}
 .cpr-bar i{display:block;height:100%}.cpr-bar .s{background:#f6d48b}.cpr-bar .g{background:#3fb37a}.cpr-bar .f{background:#f2a39f}
 html.dark .cpr-pad{background:#1d1f24;border-color:#e8e9ec}
 html.dark .cpr-g .cpr-rate,html.dark .cpr-g path[fill="#16171a"],html.dark .cpr-g circle{fill:#e8e9ec}
-@media (prefers-reduced-motion:reduce){.cpr-needle{transition:none}.cpr-pad.hit{animation:none}}
 /* quick guide */
 .home-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .tour{position:fixed;inset:0;z-index:200}
@@ -729,7 +719,6 @@ html.dark .cpr-g .cpr-rate,html.dark .cpr-g path[fill="#16171a"],html.dark .cpr-
 .tour-btns{display:flex;align-items:center;gap:8px}.tour-btns .spacer{flex:1}
 .tour-btns .btn.sm{width:auto;padding:9px 16px;margin:0}
 html.dark .tour-tip{background:#1d1f24}
-@media (prefers-reduced-motion:reduce){.tour-hole,.tour-tip{transition:none}}
 .chain .link{pointer-events:none}
 /* light / dark switch */
 .th-sw{position:relative;flex:none;width:58px;height:30px;border-radius:999px;border:1px solid var(--line2,#d6d9de);background:#eef0f3;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 7px;color:#9aa1ab;-webkit-tap-highlight-color:transparent}
@@ -744,7 +733,6 @@ html.dark .tour-tip{background:#1d1f24}
 html{transition:background-color .3s}
 .tour.lets-tap{pointer-events:none}.tour.lets-tap .tour-tip{pointer-events:auto}
 .tour-demo{width:100%;margin:0 0 10px}
-@media (prefers-reduced-motion:reduce){.th-knob,.th-sw svg{transition:none}}
 /* dark mode: icons drawn in ink, open points, guide buttons */
 html.dark .icon-btn svg [stroke="#16171a"]{stroke:#e8e9ec}
 html.dark .icon-btn svg [fill="#16171a"]{fill:#e8e9ec}

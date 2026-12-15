@@ -121,7 +121,8 @@ function chain(items, { cur, shown, fresh, all = false }) {
   return `<div class="chain">${h}</div>`;
 }
 let vitalsTimer = null, counterRaf = 0;
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* animations are part of the teaching, so they play whatever the phone's "reduce motion" setting is */
+const calm = () => false;
 function show(html, focusSel, slide = true) {
   clearInterval(vitalsTimer); vitalsTimer = null; sound.stopMonitor();
   if (!html.includes('class="scene"')) sound.stopScene();
