@@ -302,27 +302,53 @@ function dailyDone() {
 }
 
 /* ---------- college league: totals per college, no names ---------- */
+/* your own position: only you see it */
+const rankLine = r => {
+  if (!r || !r.total) return "";
+  if (!r.xp) return `Earn your first XP to join the rankings (${r.total} student${r.total === 1 ? "" : "s"} taking part).`;
+  const pct = Math.max(1, Math.ceil(r.rank / r.total * 100));
+  return pct <= 50 ? `You're <b>#${r.rank}</b> of ${r.total} · top ${pct}%` : `You're <b>#${r.rank}</b> of ${r.total}. Every answer you get right first time moves you up.`;
+};
+async function showMyRank() {
+  const el = document.getElementById("myRank"); if (!el) return;
+  try { const { data } = await sb.rpc("ps2_my_rank"); const t = rankLine(data); if (t && document.getElementById("myRank")) { el.innerHTML = t + ` <small>Only you can see this.</small>`; el.hidden = false; } } catch (_) {}
+}
+
 async function league() {
-  show(`<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">College league</span></div>
-    <h1 class="md">College league</h1><p class="body">Loading…</p>`);
+  show(`<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">Leaderboards</span></div>
+    <h1 class="md">Leaderboards</h1><p class="body">Loading…</p>`);
   $("[data-back]").onclick = () => home();
   const mine = (auth.profile?.institution || "").trim().replace(/\s+/g, " ").toLowerCase();
-  let rows = [];
-  try { const { data, error } = await sb.rpc("ps2_league"); if (error) throw error; rows = data || []; }
+  let rows = [], top = [], mineRank = null;
+  try {
+    const [a, b, c] = await Promise.all([sb.rpc("ps2_league"), sb.rpc("ps2_top10"), sb.rpc("ps2_my_rank")]);
+    if (a.error) throw a.error; rows = a.data || []; top = b.data || []; mineRank = c.data || null;
+  }
   catch (_) { root.querySelector(".body").textContent = "Couldn't load the league. Check your connection and try again."; return; }
   const max = Math.max(1, ...rows.map(r => +r.total_xp));
   const me = rows.findIndex(r => r.institution.trim().replace(/\s+/g, " ").toLowerCase() === mine);
   show(`
-    <div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">College league</span></div>
+    <div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">Leaderboards</span></div>
     <p class="eyebrow red" style="margin:0">${esc(COURSE.event)}</p>
-    <h1 class="md">College league</h1>
-    <p class="body">${me >= 0 ? `${esc(rows[me].institution)} is <b>#${me + 1}</b> of ${rows.length}.` : "Your college will appear once you earn XP."} Every student's XP counts towards their college. Only totals are shown, never names.</p>
+    <h1 class="md">Leaderboards</h1>
+    <h2 class="lb-h">Top 10 students</h2>
+    ${mineRank && rankLine(mineRank) ? `<p class="my-rank">${rankLine(mineRank)} <small>Only you can see your rank.</small></p>` : ""}
+    <ol class="league top10">${top.map(t => `<li class="${t.me ? "me" : ""}"><span class="lg-n">${t.pos <= 3 ? `<span class="medal-n m${t.pos}">${t.pos}</span>` : t.pos}</span>
+      <span class="lg-b"><b>${t.me ? "You" : t.name ? esc(t.name) : "A student"}</b><small>${esc(t.institution || "")}</small></span>
+      <span class="lg-x">${Number(t.xp).toLocaleString("en-IN")}<small>XP</small></span></li>`).join("") || `<li class="empty">No XP yet. Be the first.</li>`}</ol>
+    <label class="consent board-opt"><input type="checkbox" id="boardOpt" ${auth.profile?.show_on_board ? "checked" : ""}> <span>Show my first name on the top-10 board</span></label>
+    <h2 class="lb-h">College league</h2>
+    <p class="body">${me >= 0 ? `${esc(rows[me].institution)} is <b>#${me + 1}</b> of ${rows.length}.` : "Your college will appear once you earn XP."} Every student's XP counts towards their college.</p>
     <ol class="league">${rows.map((r, k) => `<li class="${k === me ? "me" : ""}"><span class="lg-n">${k + 1}</span>
       <span class="lg-b"><b>${esc(r.institution)}</b><small>${r.students} student${r.students === 1 ? "" : "s"} · average ${r.avg_xp} XP</small><span class="lg-bar"><i style="width:${Math.round(r.total_xp / max * 100)}%"></i></span></span>
       <span class="lg-x">${Number(r.total_xp).toLocaleString("en-IN")}<small>XP</small></span></li>`).join("") || `<li class="empty">No XP yet. Be the first.</li>`}</ol>
-    <p class="note">Spelled your college differently from your classmates? It may show twice. Ask your faculty to tidy it up.</p>
     <button class="btn ghost" data-home>Back to the map</button>`);
   $("[data-back]").onclick = () => home(); $("[data-home]").onclick = () => home();
+  $("#boardOpt").onchange = async e => {
+    const on = e.target.checked;
+    try { await auth.setBoard(on); pop(on ? "Your first name will show on the board" : "You'll show as \"A student\""); league(); }
+    catch (_) { e.target.checked = !on; pop("Couldn't save. Try again."); }
+  };
 }
 
 /* ---------- appearance: auto (follow the phone), light or dark ---------- */
@@ -347,11 +373,12 @@ function homeExtras() {
   const earned = BADGES.filter(b => b.ok()).length;
   return `<section class="extras" aria-label="More">
     ${left !== null ? `<p class="countdown"><b>${left}</b> day${left === 1 ? "" : "s"} to SimWar</p>` : ""}
+    <p class="my-rank" id="myRank" hidden></p>
     <div class="ex-row">
       <button class="ex-tile" data-sheet><span class="ex-ic">${STAR(true)}</span><b>My cheat sheet</b><small>${store.stars.length ? `${store.stars.length} saved card${store.stars.length === 1 ? "" : "s"}` : "Star cards to save them"}</small></button>
       <button class="ex-tile ${partOneDone() ? "" : "locked"}" data-daily ${partOneDone() ? "" : "aria-disabled=\"true\""}><span class="ex-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 6.5 6 11a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><b>Daily refresher</b>
         <small>${!partOneDone() ? "Unlocks after the six lessons" : d.last === today ? `Done today · ${d.streak}-day streak` : streakLive && d.streak ? `${d.streak}-day streak · keep it going` : "3 questions · 1 minute"}</small></button>
-      <button class="ex-tile" data-league><span class="ex-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>College league</b><small>See where your college ranks</small></button>
+      <button class="ex-tile" data-league><span class="ex-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Leaderboards</b><small>Top 10 students and the college league</small></button>
     </div>
     <div class="more-pts"><p class="eyebrow" style="margin:0">Practice patients · optional</p>
       <div class="pt-row">${PRACTICE.map(pc => { const b = store.practiceBest(pc.id);
@@ -453,6 +480,7 @@ function profileScreen(err = "") {
       <div class="field"><label for="col">Medical college</label><select id="col" required disabled><option value="">Choose a state first</option></select></div>
       <div class="field" id="otherWrap" hidden><label for="inst">Name of your college or hospital</label><input id="inst" autocomplete="organization" value="${esc(p.institution)}" placeholder="Type the full name"></div>
       <div class="field"><label for="year">Year of study</label><select id="year" required><option value="">Choose…</option>${YEARS.map(y => `<option ${p.year_of_study === y ? "selected" : ""}>${esc(y)}</option>`).join("")}</select></div>
+      <label class="consent"><input type="checkbox" id="board" ${p.show_on_board ? "checked" : ""}> <span>Show my first name and college on the top-10 board. <small>Optional: if you leave this off, you appear as "A student".</small></span></label>
       <label class="consent"><input type="checkbox" id="ok" ${p.consent_at ? "checked" : ""}> <span>I agree that SIMple Academy may store these details to track my progress and issue my certificate. Only the course faculty can see them.</span></label>
       <p class="err" id="err" role="alert">${esc(err)}</p>
       <button class="btn" type="submit">Save and start</button>
@@ -500,7 +528,7 @@ function profileScreen(err = "") {
     if (!(age > 15 && age < 90)) { $("#err").textContent = "Please check your date of birth."; return; }
     if (!$("#ok").checked) { $("#err").textContent = "Please tick the consent box to continue."; return; }
     const btn = $("#f .btn"); btn.disabled = true; btn.textContent = "Saving…";
-    try { await auth.saveProfile({ name, phone, dob, institution, institution_state, year_of_study }); home(); }
+    try { await auth.saveProfile({ name, phone, dob, institution, institution_state, year_of_study, show_on_board: $("#board").checked }); home(); }
     catch (ex) { btn.disabled = false; btn.textContent = "Save and start"; $("#err").textContent = friendly(ex); }
   };
 }
@@ -741,6 +769,7 @@ function home() {
   $("[data-sheet]").onclick = () => cheatSheet();
   $("[data-daily]").onclick = () => partOneDone() ? daily() : pop("Finish the six lessons first");
   $("[data-league]").onclick = () => league();
+  showMyRank();
   $("[data-theme]").onclick = e => { e.currentTarget.textContent = "Appearance: " + THEMES[cycleTheme()]; };
   $$("[data-pcase]").forEach(b => b.onclick = () => partOneDone() ? caseIntro(PRACTICE.find(pc => pc.id === b.dataset.pcase)) : pop("Finish the six lessons first"));
   checkBadges();

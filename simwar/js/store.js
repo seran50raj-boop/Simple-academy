@@ -81,8 +81,13 @@ export const auth = {
     if (d?.session?.user) await adopt(d.session.user);
     return user;
   },
-  async saveProfile({ name, phone, dob, institution, institution_state, year_of_study }) {
-    const row = { id: user.id, email: user.email, name, phone, dob, institution, institution_state, year_of_study,
+  async setBoard(on) {
+    const { error } = await sb.from("ps2_students").update({ show_on_board: !!on }).eq("id", user.id);
+    if (error) throw error;
+    profile = { ...(profile || {}), show_on_board: !!on }; emit();
+  },
+  async saveProfile({ name, phone, dob, institution, institution_state, year_of_study, show_on_board = false }) {
+    const row = { id: user.id, email: user.email, name, phone, dob, institution, institution_state, year_of_study, show_on_board,
       consent_at: new Date().toISOString(), updated_at: new Date().toISOString() };
     const { error } = await sb.from("ps2_students").upsert(row);
     if (error) throw error;

@@ -690,3 +690,13 @@ html.dark .pt{--t:color-mix(in srgb,var(--pc) 18%,#17181c);--b:color-mix(in srgb
 html.dark .chain .link path{stroke:currentColor}
 html.dark .pin{color:#121317}
 [hidden]{display:none!important}
+.my-rank{margin:0;font-size:15px;font-weight:300;color:var(--muted)}
+.my-rank b{font-size:20px;font-weight:500;color:var(--ink)}
+.my-rank small{display:block;font-size:11.5px;color:var(--soft);margin-top:2px}
+.lb-h{margin:14px 0 0;font-size:18px;font-weight:400}
+.medal-n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-size:14px;font-weight:600}
+.medal-n.m1{background:linear-gradient(135deg,#f6c24a,#d99a12)}
+.medal-n.m2{background:linear-gradient(135deg,#cfd5dc,#98a2ae)}
+.medal-n.m3{background:linear-gradient(135deg,#e0a479,#b06b3e)}
+.board-opt{font-size:13px}
+.consent small{display:block;color:var(--soft);font-size:12px;margin-top:2px}
