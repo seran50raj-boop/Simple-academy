@@ -10,10 +10,23 @@ let vol = (() => { try { const v = parseFloat(localStorage.getItem(VKEY)); retur
 let beatTimer = null, alarmTimer = null;
 const listeners = new Set();
 
+/* iPhone: play even when the side switch is on silent (newer Safari has a setting for this;
+   older ones switch over once an ordinary <audio> element has played) */
+let silentEl = null;
+function playbackMode() {
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) {}
+  if (silentEl) return;
+  try {
+    silentEl = new Audio("data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==");
+    silentEl.setAttribute("playsinline", ""); silentEl.volume = 0.01;
+    silentEl.play().catch(() => { silentEl = null; });
+  } catch (_) { silentEl = null; }
+}
 function audio() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) {}
     ctx = new AC();
     master = ctx.createGain(); master.gain.value = vol * 0.72; master.connect(ctx.destination);
     ctx.onstatechange = () => listeners.forEach(f => f(on));
@@ -21,8 +34,17 @@ function audio() {
   if (ctx.state === "suspended") ctx.resume();
   return ctx;
 }
-// unlock on the first tap anywhere (browsers block sound until then)
-window.addEventListener("pointerdown", () => { if (on) audio(); }, { once: true, capture: true });
+/* unlock on a tap anywhere. Phones only count the END of a touch as permission to play,
+   so listen for that too, and keep listening until the sound is really running */
+const UNLOCK = ["pointerup", "touchend", "click", "keydown"];
+function unlockOnTap() {
+  if (!on) return;
+  playbackMode();
+  const a = audio();
+  if (a && a.state === "running") UNLOCK.forEach(e => window.removeEventListener(e, unlockOnTap, true));
+  else if (a) a.resume().then(() => { if (a.state === "running") { UNLOCK.forEach(e => window.removeEventListener(e, unlockOnTap, true)); listeners.forEach(f => f(on)); } }).catch(() => {});
+}
+UNLOCK.forEach(e => window.addEventListener(e, unlockOnTap, true));
 
 function tone(freq, dur, { type = "sine", gain = 0.25, when = 0, slide = 0 } = {}) {
   if (!on) return;
@@ -100,11 +122,11 @@ export const sound = {
     try { localStorage.setItem(VKEY, String(vol)); } catch (_) {}
     if (master) master.gain.setTargetAtTime(vol * 0.72, ctx.currentTime, 0.05);
   },
-  unlock() { if (on) audio(); },
+  unlock() { if (on) { playbackMode(); const a = audio(); a && a.resume().then(() => listeners.forEach(f => f(on))).catch(() => {}); } },
   toggle() {
     on = !on;
     try { localStorage.setItem(KEY, on ? "on" : "off"); } catch (_) {}
-    if (!on) { this.stopMonitor(); this.stopScene(); } else audio();
+    if (!on) { this.stopMonitor(); this.stopScene(); if (silentEl) { silentEl.pause(); silentEl = null; } } else { playbackMode(); audio(); }
     listeners.forEach(f => f(on));
     return on;
   },

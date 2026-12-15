@@ -279,7 +279,15 @@ const T = (x, y, s, { size = 13, fill = INK, a = "start", w = 400, cls = "" } = 
 const q = (i, body) => `<g class="q" style="--i:${i}">${body}</g>`;   // appears in turn
 const BLUE = "#2563c9", AMBER = "#c26a0a", O2 = "#3fa7e0";
 const face = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 -30C-17 -30 -28 -17 -28 0C-28 10 -24 18 -18 23V34H8V26C14 26 18 22 18 16V10L24 8L18 -2C18 -20 12 -30 0 -30Z" fill="${SKIN}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
-const person = (x, y, c = INK, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><circle cx="0" cy="-26" r="9" fill="${SKIN}" stroke="${INK}" stroke-width="2"/><path d="M-15 12C-15 -6 -9 -14 0 -14S15 -6 15 12Z" fill="${c}"/></g>`;
+/* a small white role sign on the shirt */
+const ROLE = {
+  leader: `<path d="M0 -8l2.4 4.9 5.4.8-3.9 3.8.9 5.4L0 4.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" fill="#fff"/>`,
+  airway: `<path d="M0 -8v5M0 -3c-2 0-3 1-4 3M0 -3c2 0 3 1 4 3" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><path d="M-2 -5c-5 0-8 5-8 10 0 2 1 3 3 3 3 0 5-2 5-4zM2 -5c5 0 8 5 8 10 0 2-1 3-3 3-3 0-5-2-5-4z" fill="#fff"/>`,
+  access: `<g transform="rotate(-40)"><rect x="-7" y="-2.6" width="11" height="5.2" rx="1" fill="#fff"/><path d="M4 0h4M-7 -4v8M-10 0h3" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M8 0h3" stroke="#fff" stroke-width="0.9" stroke-linecap="round"/></g>`,
+  drugs: `<g transform="rotate(-35)"><rect x="-8" y="-3.6" width="16" height="7.2" rx="3.6" fill="#fff"/><path d="M0 -3.6v7.2" stroke="currentColor" stroke-width="1.4"/></g>`,
+  scribe: `<circle cx="0" cy="0" r="6.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M0 -3.6V0l2.6 1.8" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>`,
+};
+const person = (x, y, c = INK, k = 1, role = "") => `<g transform="translate(${x} ${y}) scale(${k})"><circle cx="0" cy="-26" r="9" fill="${SKIN}" stroke="${INK}" stroke-width="2"/><path d="M-15 12C-15 -6 -9 -14 0 -14S15 -6 15 12Z" fill="${c}"/>${role ? `<g transform="translate(0 0)" style="color:${c}">${ROLE[role]}</g>` : ""}</g>`;
 
 Object.assign(SCENES, {
   /* The approach: four rules */
@@ -301,11 +309,11 @@ Object.assign(SCENES, {
   "approach:r3": svg("Use the team: one leader, others take tasks and record times", `
     <rect x="30" y="136" width="260" height="10" rx="5" fill="#e6e8ec"/>
     ${T(160, 30, "One leader runs ABCDE · others take tasks", { a: "middle", size: 12 })}
-    ${person(160, 112, RED, 1.25)}${T(160, 166, "Leader", { a: "middle", size: 11, fill: RED, w: 500 })}
-    ${q(0, person(46, 120, BLUE) + T(46, 166, "Airway", { a: "middle", size: 11 }))}
-    ${q(1, person(102, 120, "#7b4bd1") + T(102, 166, "Access", { a: "middle", size: 11 }))}
-    ${q(2, person(218, 120, AMBER) + T(218, 166, "Drugs", { a: "middle", size: 11 }))}
-    ${q(3, person(274, 120, "#0e7c86") + `<rect x="284" y="98" width="16" height="22" rx="3" fill="#fff" stroke="${INK}" stroke-width="1.6"/>` + T(274, 166, "Scribe", { a: "middle", size: 11 }))}`),
+    ${person(160, 112, RED, 1.25, "leader")}${T(160, 166, "Leader", { a: "middle", size: 11, fill: RED, w: 500 })}
+    ${q(0, person(46, 120, BLUE, 1, "airway") + T(46, 166, "Airway", { a: "middle", size: 11 }))}
+    ${q(1, person(102, 120, "#7b4bd1", 1, "access") + T(102, 166, "Access", { a: "middle", size: 11 }))}
+    ${q(2, person(218, 120, AMBER, 1, "drugs") + T(218, 166, "Drugs", { a: "middle", size: 11 }))}
+    ${q(3, person(274, 120, "#0e7c86", 1, "scribe") + `<rect x="284" y="98" width="16" height="22" rx="3" fill="#fff" stroke="${INK}" stroke-width="1.6"/>` + T(274, 166, "Scribe", { a: "middle", size: 11 }))}`),
 
   /* Airway: look, listen, treat, call for help */
   "airway:r0": svg("Look: an eye scans the chest, abdomen and neck", `
@@ -430,19 +438,19 @@ Object.assign(SCENES, {
 });
 
 /* Evaluate, identify, intervene: one cycle, the current step lit */
-const eii = k => svg(["Evaluate", "Identify", "Intervene"][k] + ": one step of the evaluate, identify, intervene cycle", `
+const eii = k => svg(["Evaluate", "Identify", "Intervene", "Evaluate again"][k] + ": one step of the evaluate, identify, intervene cycle", `
   <circle cx="160" cy="92" r="58" fill="none" stroke="#e6e8ec" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
   ${[["Evaluate", 160, 34, "M135 40C116 46 104 58 100 76"], ["Identify", 228, 132, "M190 34C210 40 222 54 226 72"], ["Intervene", 92, 132, "M200 150C180 160 140 160 120 150"]].map(([t, x, y], j) => {
-    const on = j === k, col = on ? GREEN : "#9aa0a8";
+    const on = j === (k === 3 ? 0 : k), col = on ? GREEN : "#9aa0a8";
     return `<g class="${on ? "s-pulse" : ""}" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${on ? 30 : 24}" fill="${on ? "#e6f5ee" : "#f1f2f4"}" stroke="${col}" stroke-width="${on ? 3 : 2}"/>
       <text x="${x}" y="${y + 4}" text-anchor="middle" font-family="Jost,sans-serif" font-size="${on ? 12.5 : 11}" font-weight="${on ? 500 : 400}" fill="${on ? INK : "#5c6068"}">${t}</text></g>`; }).join("")}
   <g fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M188 46C204 60 214 78 218 100"/><path d="M211 94l7 8 4-10"/>
     <path d="M198 140C178 150 144 150 124 140"/><path d="M131 135l-8 5 8 5"/>
-    <path d="M78 104C76 82 100 52 130 44"/><path d="M122 40l9 4-5 8"/></g>
-  <text x="160" y="96" text-anchor="middle" font-family="Jost,sans-serif" font-size="11" fill="#5c6068">then again</text>
-  ${T(14, 172, ["Look · listen · feel · measure", "Could this kill soon?", "Act now, then recheck"][k], { size: 12, fill: GREEN, w: 500 })}`);
-Object.assign(SCENES, { "eii:0": eii(0), "eii:1": eii(1), "eii:2": eii(2) });
+    <g${k === 3 ? ` stroke="${GREEN}" stroke-width="3.4" class="s-pulse" style="transform-origin:100px 72px"` : ""}><path d="M78 104C76 82 100 52 130 44"/><path d="M122 40l9 4-5 8"/></g></g>
+  <text x="160" y="96" text-anchor="middle" font-family="Jost,sans-serif" font-size="11" font-weight="${k === 3 ? 500 : 400}" fill="${k === 3 ? GREEN : "#5c6068"}">then again</text>
+  ${T(14, 172, ["Look · listen · feel · measure", "Could this kill soon?", "Act now, then recheck", "Did it work? If not, round again"][k], { size: 12, fill: GREEN, w: 500 })}`);
+Object.assign(SCENES, { "eii:0": eii(0), "eii:1": eii(1), "eii:2": eii(2), "eii:3": eii(3) });
 
 /* Basic life support */
 const lying = `<rect x="14" y="140" width="292" height="8" rx="4" fill="#e6e8ec"/>

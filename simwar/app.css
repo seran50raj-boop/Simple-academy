@@ -717,3 +717,17 @@ html.dark .pin{color:#121317}
 html.dark .cpr-pad{background:#1d1f24;border-color:#e8e9ec}
 html.dark .cpr-g .cpr-rate,html.dark .cpr-g path[fill="#16171a"],html.dark .cpr-g circle{fill:#e8e9ec}
 @media (prefers-reduced-motion:reduce){.cpr-needle{transition:none}.cpr-pad.hit{animation:none}}
+/* quick guide */
+.home-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tour{position:fixed;inset:0;z-index:200}
+.tour-hole{position:fixed;border-radius:14px;box-shadow:0 0 0 200vmax rgba(14,16,20,.62);outline:2.5px solid #fff;transition:all .28s var(--ease,ease);pointer-events:none}
+.tour.centre .tour-hole{outline:none}
+.tour-tip{position:fixed;background:var(--bg,#fff);color:var(--ink);border-radius:16px;padding:16px 16px 12px;box-shadow:0 12px 40px rgba(0,0,0,.28);transition:top .28s var(--ease,ease),left .28s var(--ease,ease)}
+.tour-tip h2{margin:2px 0 6px;font-size:19px;font-weight:500}
+.tour-n{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft,#8a8f98)}
+.tour-d{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--muted)}
+.tour-btns{display:flex;align-items:center;gap:8px}.tour-btns .spacer{flex:1}
+.tour-btns .btn.sm{width:auto;padding:9px 16px;margin:0}
+html.dark .tour-tip{background:#1d1f24}
+@media (prefers-reduced-motion:reduce){.tour-hole,.tour-tip{transition:none}}
+.chain .link{pointer-events:none}

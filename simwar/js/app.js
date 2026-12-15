@@ -760,7 +760,7 @@ function home() {
     <div class="spacer"></div>
     ${syncLine()}
     <button class="center-link" data-out>Not ${esc(p?.name || "you")}? <u>Sign out</u></button>
-    <button class="theme-btn" data-theme>Appearance: ${THEMES[themePick()]}</button>
+    <div class="home-btns"><button class="theme-btn" data-tour>Quick guide</button><button class="theme-btn" data-theme>Appearance: ${THEMES[themePick()]}</button></div>
     <p class="footer-note credits">Sounds: real recordings from SPRSound (SJTU, CC BY 4.0) and ESC-50 / Freesound (CC0). <a href="audio/CREDITS.md" target="_blank" rel="noopener">Credits</a></p>
     ${guide(null)}`);
   $$("[data-lesson]").forEach(b => b.onclick = () => lesson(b.dataset.lesson));
@@ -776,7 +776,97 @@ function home() {
   const gm = $(".gmap"), here = $(".gstop.next") || $(".gstop.done:last-of-type");
   if (gm && here) gm.scrollLeft = Math.max(0, here.offsetLeft - gm.clientWidth / 2);
   $("[data-out]").onclick = async () => { await auth.signOut(); pendingEmail = ""; signIn(); };
+  $("[data-tour]").onclick = () => { tourReset(); tour("home", true); };
   wireSync();
+  tour("home");
+}
+
+/* ================= quick guide =================
+   A short tour that lights up each part of the screen in turn. It opens by itself once
+   (home on the first visit, then the first lesson card) and again from "Quick guide". */
+const TOUR_KEY = "sa-tour";
+const tourSeen = () => { try { return JSON.parse(localStorage.getItem(TOUR_KEY) || "{}"); } catch (_) { return {}; } };
+const tourMark = k => { try { localStorage.setItem(TOUR_KEY, JSON.stringify({ ...tourSeen(), [k]: 1 })); } catch (_) {} };
+const tourReset = () => { try { localStorage.removeItem(TOUR_KEY); } catch (_) {} };
+const TOURS = {
+  home: () => [
+    { t: `Welcome${auth.profile?.name ? ", " + auth.profile.name.split(" ")[0] : ""}`, d: "A one-minute tour of where everything is. You can open it again any time from “Quick guide” at the bottom of this page." },
+    { sel: ".cmap", t: "Your course map", d: "Six short lessons (the approach, then A to E), then one patient: Arjun. Tap a stop to open it. Swipe the map sideways. The ring shows how many cards you've done." },
+    { sel: ".bar .xp", t: "XP", d: "10 XP for a right first answer, 5 after a retry, and 20 for finishing a lesson or the case. Going over a lesson again is practice: no XP." },
+    { sel: ".guide", t: "Three kinds of card", d: "Teach cards explain. Practice cards let you try, with no marks. Assess is Arjun's case: it is scored and you have 3 hearts." },
+    { sel: "[data-sheet]", t: "My cheat sheet", d: "Tap the star on any teaching card to save it here, for quick revision before SimWar." },
+    { sel: "[data-daily]", t: "Daily refresher", d: "Unlocks after the six lessons: three questions a day. Come back daily to build a streak." },
+    { sel: "[data-league]", t: "Leaderboards", d: "Your own rank (only you see it), the top 10 students, and how your college is doing." },
+    { sel: ".more-pts", t: "Practice patients", d: "Two extra patients for more practice. Optional: they don't count towards the certificate." },
+    { sel: ".badges", t: "Badges", d: "Earned along the way. Tap one to see how to get it." },
+    { sel: "[data-theme]", t: "Appearance", d: "Light, dark, or follow your phone." },
+    { t: "Your certificate", d: "Finish all six lessons, go through Arjun's case once, and answer a short survey. Your score doesn't matter: finishing does. Start with the first stop on the map." },
+  ],
+  card: () => [
+    { t: "Inside a lesson", d: "Each lesson is a short run of cards. Here's how a card works." },
+    { sel: ".track", t: "Progress", d: "How far you are through this lesson. Your place is saved, so you can stop and come back." },
+    { sel: ".scene", t: "The picture", d: "It moves to show what each point means. It changes as you tap through the points." },
+    { sel: ".pt-list, .chain, .pt", t: "Numbered points", d: "Tap the next point to open it. Tap any earlier point to see it again." },
+    { sel: "[data-snd-wrap]", t: "Sound", d: "Some cards have real patient sounds: snoring, stridor, wheeze. Tap the speaker to turn sound on, and slide to set the volume. On an iPhone, also turn the ringer volume up." },
+    { sel: "[data-star]", t: "Save it", d: "Tap the star to keep this card in your cheat sheet." },
+    { sel: "[data-next]", t: "Continue", d: "Opens once you've seen every point. On a phone you can also swipe left." },
+    { sel: "[data-back]", t: "Back to the map", d: "Leave at any time. Your progress is kept." },
+  ],
+};
+let tourEl = null;
+function tourClose() {
+  if (!tourEl) return;
+  tourEl.remove(); tourEl = null;
+  window.removeEventListener("resize", tourPlace); document.removeEventListener("keydown", tourKey, true);
+}
+function tourKey(e) { if (e.key === "Escape") { e.preventDefault(); tourEl?.querySelector("[data-tskip]")?.click(); } }
+let tourPlace = () => {};
+function tour(which, force = false) {
+  if (!force && tourSeen()[which]) return;
+  if (tourEl) return;
+  const steps = TOURS[which]().filter(s => !s.sel || root.querySelector(s.sel));
+  if (!steps.length) return;
+  let k = 0;
+  tourEl = document.createElement("div");
+  tourEl.className = "tour"; tourEl.setAttribute("role", "dialog"); tourEl.setAttribute("aria-modal", "true"); tourEl.setAttribute("aria-label", "Quick guide");
+  tourEl.innerHTML = `<div class="tour-hole" aria-hidden="true"></div><div class="tour-tip"><p class="tour-n"></p><h2></h2><p class="tour-d"></p>
+    <div class="tour-btns"><button class="center-link" data-tskip><u>Skip</u></button><span class="spacer"></span><button class="btn sm ghost" data-tback>Back</button><button class="btn sm" data-tnext>Next</button></div></div>`;
+  document.body.appendChild(tourEl);
+  const hole = tourEl.querySelector(".tour-hole"), tip = tourEl.querySelector(".tour-tip");
+  tourPlace = () => {
+    const st = steps[k], el = st.sel && root.querySelector(st.sel);
+    const W = innerWidth, H = innerHeight, tw = Math.min(360, W - 24);
+    tip.style.width = tw + "px";
+    if (!el) { hole.style.cssText = `left:${W / 2}px;top:${H / 2}px;width:0;height:0`; tip.style.left = (W - tw) / 2 + "px"; tip.style.top = Math.max(12, (H - tip.offsetHeight) / 2) + "px"; return; }
+    const r = el.getBoundingClientRect(), pad = 6;
+    const top = Math.max(4, r.top - pad), bot = Math.min(H - 4, r.bottom + pad);
+    hole.style.cssText = `left:${r.left - pad}px;top:${top}px;width:${r.width + pad * 2}px;height:${Math.max(0, bot - top)}px`;
+    const th = tip.offsetHeight, below = H - bot, above = top;
+    let y = below >= th + 14 ? bot + 10 : above >= th + 14 ? top - th - 10 : H - th - 12;
+    tip.style.top = Math.max(12, y) + "px";
+    tip.style.left = Math.min(W - tw - 12, Math.max(12, r.left + r.width / 2 - tw / 2)) + "px";
+  };
+  const draw = () => {
+    const st = steps[k], el = st.sel && root.querySelector(st.sel);
+    tip.querySelector(".tour-n").textContent = `${k + 1} of ${steps.length}`;
+    tip.querySelector("h2").textContent = st.t; tip.querySelector(".tour-d").textContent = st.d;
+    tip.querySelector("[data-tback]").hidden = k === 0;
+    tip.querySelector("[data-tnext]").textContent = k === steps.length - 1 ? (which === "home" ? "Let's start" : "Got it") : "Next";
+    tourEl.classList.toggle("centre", !el);
+    if (el) {
+      const r = el.getBoundingClientRect();
+      if (r.top < 70 || r.bottom > innerHeight - 200) el.scrollIntoView({ block: r.height > innerHeight * .5 ? "start" : "center", behavior: "auto" });
+      const gm = el.closest(".gmap"); if (gm) gm.scrollLeft = 0;
+    }
+    tourPlace(); requestAnimationFrame(tourPlace);
+    tip.querySelector("[data-tnext]").focus({ preventScroll: true });
+  };
+  const end = () => { tourMark(which); tourClose(); scrollTo({ top: 0 }); };
+  tip.querySelector("[data-tnext]").onclick = () => { sound.tap(); if (k < steps.length - 1) { k++; draw(); } else end(); };
+  tip.querySelector("[data-tback]").onclick = () => { if (k) { k--; draw(); } };
+  tip.querySelector("[data-tskip]").onclick = end;
+  window.addEventListener("resize", tourPlace); document.addEventListener("keydown", tourKey, true);
+  setTimeout(draw, 60);
 }
 
 /* ================= lesson player ================= */
@@ -845,9 +935,10 @@ function card() {
   L.fresh = -1;
   L.stay = false;
   $("[data-back]").onclick = () => leaveLesson();
-  if (c.type === "idea") { const key = `${l.id}:${L.tab}`; sound.scene(key); wireSound(() => sound.scene(key)); } else { sound.stopScene(); wireSound(); }
+  if (c.type === "idea") { const key = `${c.scene || l.id}:${L.tab}`; sound.scene(key); wireSound(() => sound.scene(key)); } else { sound.stopScene(); wireSound(); }
   wireStar();
   if (c.type === "do") wireDo(c, i);
+  if (c.type === "idea" && !L.stay) tour("card");
   const next = $("[data-next]");
   if (next) next.onclick = () => {
     const rec = c.type === "check" && L.picked[i] ? { [i]: { ok: !!L.results[i], first: c.options[L.picked[i][0]].t } }

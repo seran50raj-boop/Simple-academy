@@ -36,11 +36,12 @@ export const LESSONS = [
         ] } },
       { type: "idea", scene: "eii",
         headline: "Evaluate, identify, intervene. Then evaluate again.",
-        lead: "At every letter, A to E, you go round the same three steps. Keep going round until that letter is safe, then move on.",
+        lead: "At every letter, A to E, you go round the same steps. Keep going round until that letter is safe, then move on.",
         tabs: { prompt: "The cycle at every letter", items: [
           { label: "Evaluate", title: "Look, listen, feel, measure.", body: "Gather what you need for this letter: what you see and hear, what you find on examination, and the numbers (SpO₂, heart rate, BP, glucose)." },
           { label: "Identify", title: "Name the problem.", body: "Put it into words: “stridor, upper airway narrowing” or “no problem in B”. Ask yourself: could this kill the patient in the next few minutes?" },
-          { label: "Intervene", title: "Act on it now.", body: "Oxygen, suction, a nebuliser, a fluid bolus, glucose, calling for help. Then go straight back to Evaluate: did it work?" },
+          { label: "Intervene", title: "Act on it now.", body: "Oxygen, suction, a nebuliser, a fluid bolus, glucose, calling for help." },
+          { label: "Evaluate again", title: "Check that it worked.", body: "Every intervention is a test. Recheck the same signs straight away: has SpO₂ risen, has the noise gone, has the BP come up? If not, identify why and intervene again, or call for help. Never assume a treatment has worked. And re-evaluate whenever the patient changes." },
         ] } },
       { type: "rules", headline: "Four rules that keep you safe",
         items: [
