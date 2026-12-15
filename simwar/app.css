@@ -740,3 +740,6 @@ html.dark .pt.open .pt-b .body{color:#cfd2d8}
 html.dark .pt.open .pt-b .t{color:#f1f2f4}
 html.dark .tour-tip .btn.ghost{background:#2a2d34;color:#eceef1;border-color:#41454e}
 html.dark .tour-tip .btn:not(.ghost){background:#f1f2f4;color:#0e0f12}
+html.dark .snd-vol{background:linear-gradient(90deg,#eceef2 var(--v,70%),#4a4e57 var(--v,70%))}
+html.dark .snd-vol::-webkit-slider-thumb{background:#eceef2;border-color:#1b1d22}
+html.dark .snd-vol::-moz-range-thumb{background:#eceef2;border-color:#1b1d22}
