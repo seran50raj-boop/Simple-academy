@@ -360,6 +360,21 @@ function applyTheme() {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0e0f12" : "#f6f6f7");
 }
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
+const isDark = () => document.documentElement.classList.contains("dark");
+/* light / dark switch: sun on the left, moon on the right */
+const themeSwitch = () => `<button class="th-sw" data-themesw role="switch" aria-checked="${isDark()}" aria-label="Dark mode">
+  <svg class="th-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  <svg class="th-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
+  <i class="th-knob"></i></button>`;
+function wireThemeSwitch() {
+  $$("[data-themesw]").forEach(b => b.onclick = () => {
+    const dark = !isDark();
+    try { localStorage.setItem("sa-theme", dark ? "dark" : "light"); } catch (_) {}
+    applyTheme(); sound.tap();
+    $$("[data-themesw]").forEach(x => x.setAttribute("aria-checked", String(dark)));
+    pop(dark ? "Dark mode on" : "Light mode on");
+  });
+}
 function cycleTheme() {
   const order = ["auto", "light", "dark"], next = order[(order.indexOf(themePick()) + 1) % 3];
   try { localStorage.setItem("sa-theme", next); } catch (_) {}
@@ -742,7 +757,7 @@ function home() {
       ${caseNext ? `<span class="here red">${caseFilled ? "Continue" : "Next up"}</span>` : `<span class="go">${ICON.go}</span>`}</button></li>`;
 
   show(`
-    <div class="bar"><span class="brand"><b>SIMple Academy</b> · ${esc(COURSE.event)}</span><span class="spacer"></span><span class="xp">${store.xp} XP</span></div>
+    <div class="bar"><span class="brand"><b>SIMple Academy</b> · ${esc(COURSE.event)}</span><span class="spacer"></span><span class="xp">${store.xp} XP</span>${themeSwitch()}</div>
     <div class="home-head">
       <p class="who">Hi ${esc(p?.name?.split(" ")[0] || "there")}${p?.institution ? ` · <span class="pill">${esc(p.institution)}</span>` : ""}</p>
       <p class="eyebrow red" style="margin:0">${esc(COURSE.kicker)}</p>
@@ -760,7 +775,7 @@ function home() {
     <div class="spacer"></div>
     ${syncLine()}
     <button class="center-link" data-out>Not ${esc(p?.name || "you")}? <u>Sign out</u></button>
-    <div class="home-btns"><button class="theme-btn" data-tour>Quick guide</button><button class="theme-btn" data-theme>Appearance: ${THEMES[themePick()]}</button></div>
+    <div class="home-btns"><button class="theme-btn" data-tour>Quick guide</button></div>
     <p class="footer-note credits">Sounds: real recordings from SPRSound (SJTU, CC BY 4.0) and ESC-50 / Freesound (CC0). <a href="audio/CREDITS.md" target="_blank" rel="noopener">Credits</a></p>
     ${guide(null)}`);
   $$("[data-lesson]").forEach(b => b.onclick = () => lesson(b.dataset.lesson));
@@ -770,7 +785,7 @@ function home() {
   $("[data-daily]").onclick = () => partOneDone() ? daily() : pop("Finish the six lessons first");
   $("[data-league]").onclick = () => league();
   showMyRank();
-  $("[data-theme]").onclick = e => { e.currentTarget.textContent = "Appearance: " + THEMES[cycleTheme()]; };
+  wireThemeSwitch();
   $$("[data-pcase]").forEach(b => b.onclick = () => partOneDone() ? caseIntro(PRACTICE.find(pc => pc.id === b.dataset.pcase)) : pop("Finish the six lessons first"));
   checkBadges();
   const gm = $(".gmap"), here = $(".gstop.next") || $(".gstop.done:last-of-type");
@@ -792,14 +807,14 @@ const TOURS = {
   home: () => [
     { t: `Welcome${auth.profile?.name ? ", " + auth.profile.name.split(" ")[0] : ""}`, d: "A one-minute tour of where everything is. You can open it again any time from “Quick guide” at the bottom of this page." },
     { sel: ".cmap", t: "Your course map", d: "Six short lessons (the approach, then A to E), then one patient: Arjun. Tap a stop to open it. Swipe the map sideways. The ring shows how many cards you've done." },
-    { sel: ".bar .xp", t: "XP", d: "10 XP for a right first answer, 5 after a retry, and 20 for finishing a lesson or the case. Going over a lesson again is practice: no XP." },
+    { sel: ".bar .xp", soft: true, t: "XP", d: "10 XP for a right first answer, 5 after a retry, and 20 for finishing a lesson or the case. Going over a lesson again is practice: no XP." },
     { sel: ".guide", t: "Three kinds of card", d: "Teach cards explain. Practice cards let you try, with no marks. Assess is Arjun's case: it is scored and you have 3 hearts." },
     { sel: "[data-sheet]", t: "My cheat sheet", d: "Tap the star on any teaching card to save it here, for quick revision before SimWar." },
     { sel: "[data-daily]", t: "Daily refresher", d: "Unlocks after the six lessons: three questions a day. Come back daily to build a streak." },
     { sel: "[data-league]", t: "Leaderboards", d: "Your own rank (only you see it), the top 10 students, and how your college is doing." },
     { sel: ".more-pts", t: "Practice patients", d: "Two extra patients for more practice. Optional: they don't count towards the certificate." },
     { sel: ".badges", t: "Badges", d: "Earned along the way. Tap one to see how to get it." },
-    { sel: "[data-theme]", t: "Appearance", d: "Light, dark, or follow your phone." },
+    { sel: "[data-themesw]", t: "Light or dark", d: "Tap this switch to change between light and dark mode. Dark is easier on the eyes at night. Try it now.", demo: "theme" },
     { t: "Your certificate", d: "Finish all six lessons, go through Arjun's case once, and answer a short survey. Your score doesn't matter: finishing does. Start with the first stop on the map." },
   ],
   card: () => [
@@ -824,12 +839,14 @@ let tourPlace = () => {};
 function tour(which, force = false) {
   if (!force && tourSeen()[which]) return;
   if (tourEl) return;
-  const steps = TOURS[which]().filter(s => !s.sel || root.querySelector(s.sel));
+  const visible = sel => { const e = root.querySelector(sel); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const steps = TOURS[which]().filter(s => !s.sel || visible(s.sel) || s.soft).map(s => s.sel && !visible(s.sel) ? { ...s, sel: null } : s);
   if (!steps.length) return;
   let k = 0;
   tourEl = document.createElement("div");
   tourEl.className = "tour"; tourEl.setAttribute("role", "dialog"); tourEl.setAttribute("aria-modal", "true"); tourEl.setAttribute("aria-label", "Quick guide");
   tourEl.innerHTML = `<div class="tour-hole" aria-hidden="true"></div><div class="tour-tip"><p class="tour-n"></p><h2></h2><p class="tour-d"></p>
+    <button class="btn sm ghost tour-demo" data-tdemo hidden>Show me: switch mode</button>
     <div class="tour-btns"><button class="center-link" data-tskip><u>Skip</u></button><span class="spacer"></span><button class="btn sm ghost" data-tback>Back</button><button class="btn sm" data-tnext>Next</button></div></div>`;
   document.body.appendChild(tourEl);
   const hole = tourEl.querySelector(".tour-hole"), tip = tourEl.querySelector(".tour-tip");
@@ -860,11 +877,14 @@ function tour(which, force = false) {
     }
     tourPlace(); requestAnimationFrame(tourPlace);
     tip.querySelector("[data-tnext]").focus({ preventScroll: true });
+    const demo = tip.querySelector("[data-tdemo]"); demo.hidden = st.demo !== "theme";
+    tourEl.classList.toggle("lets-tap", st.demo === "theme");
   };
   const end = () => { tourMark(which); tourClose(); scrollTo({ top: 0 }); };
   tip.querySelector("[data-tnext]").onclick = () => { sound.tap(); if (k < steps.length - 1) { k++; draw(); } else end(); };
   tip.querySelector("[data-tback]").onclick = () => { if (k) { k--; draw(); } };
   tip.querySelector("[data-tskip]").onclick = end;
+  tip.querySelector("[data-tdemo]").onclick = () => root.querySelector("[data-themesw]")?.click();
   window.addEventListener("resize", tourPlace); document.addEventListener("keydown", tourKey, true);
   setTimeout(draw, 60);
 }
