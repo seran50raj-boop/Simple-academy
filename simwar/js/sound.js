@@ -103,6 +103,7 @@ function loop(name, gain = 0.8) {
 }
 
 /* each lesson scene: a real recording on a loop, or a short repeating effect */
+let clipStop = null, clipTimer = 0;
 const SCENE_SOUNDS = {
   "approach:1": { loop: ["breathless", 0.7] },
   "approach:2": { every: 3000, play: () => { for (let i = 0; i < 2; i++) { tone(440, 0.4, { gain: .08, when: i * 0.6 }); tone(480, 0.4, { gain: .08, when: i * 0.6 }); } } },
@@ -197,6 +198,14 @@ export const sound = {
     else { knock(800, 0.035, 0.3); tone(135, 0.26, { gain: 0.48, slide: -14 }); tone(270, 0.16, { gain: 0.1 }); }
   },
   beep(accent = false) { tone(accent ? 1760 : 1320, 0.05, { type: "square", gain: accent ? 0.09 : 0.07 }); },
+  /* play one recording for a few seconds (the breath-sounds card); a new clip stops the last one */
+  clip(name, secs = 4.5) {
+    if (clipStop) { clipStop(); clipStop = null; clearTimeout(clipTimer); }
+    if (!on) return;
+    const stop = loop(name, 0.9); clipStop = stop;
+    clipTimer = setTimeout(() => { if (clipStop === stop) { stop(); clipStop = null; } }, secs * 1000);
+  },
+  stopClip() { if (clipStop) { clipStop(); clipStop = null; clearTimeout(clipTimer); } },
   ensureOn() { if (!on) this.toggle(); this.unlock(); },
   win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, { gain: 0.16, when: i * 0.12 })); },
   lose() { [392, 330, 262].forEach((f, i) => tone(f, 0.3, { type: "triangle", gain: 0.14, when: i * 0.2 })); },

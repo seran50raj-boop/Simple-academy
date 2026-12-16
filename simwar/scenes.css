@@ -286,3 +286,17 @@
 @keyframes f4late{0%,30%{opacity:0}45%,95%{opacity:1}100%{opacity:0}}
 .f4-ecg{stroke-dasharray:180;animation:f4ecg 1.2s linear infinite}
 @keyframes f4ecg{from{stroke-dashoffset:180}to{stroke-dashoffset:0}}
+
+/* V/Q mismatch: red cells flow under the air sacs, blue until they pass air */
+.vq-cell{fill:#2f5fa8;animation:vqflow 3s linear infinite}
+.vq-cell.stay{animation-name:vqflowblue}
+@keyframes vqflow{0%{transform:translateX(0);fill:#2f5fa8;opacity:0}8%{opacity:1}45%{fill:#2f5fa8}60%{fill:#c33a2c}92%{opacity:1}100%{transform:translateX(104px);fill:#c33a2c;opacity:0}}
+@keyframes vqflowblue{0%{transform:translateX(0);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateX(104px);opacity:0}}
+.vq-o2 circle{animation:vqo2 2.5s ease-in-out infinite}
+@keyframes vqo2{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(8px);opacity:1}}
+.vq-air circle{animation:vqair 2s ease-in infinite}
+@keyframes vqair{0%{transform:translateY(0);opacity:1}100%{transform:translateY(12px);opacity:0}}
+.vq-squeeze{animation:vqsq 1.6s ease-in-out infinite}
+@keyframes vqsq{0%,100%{opacity:.35}50%{opacity:1}}
+.vq-clot{animation:vqclot 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes vqclot{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}

@@ -975,6 +975,7 @@ function card() {
         return `<button class="opt ${cls}" data-opt="${k}" ${picked.includes(k) || solved ? "disabled" : ""}>${esc(o.t)}</button>`;
       }).join("")}</div>
       ${last ? `<div class="feedback ${last.ok ? "ok" : "no"}" role="status"><b>${last.ok && L.practice ? "Correct." : last.ok ? `Correct. +${triesXp(QXP, picked.length)} XP${picked.length > 1 ? ` <small>(try ${picked.length})</small>` : ""}` : `Not quite. Try again${picked.length < 2 && !L.practice ? " for +5 XP" : ""}.`}</b><p>${esc(last.why)}</p></div>` : ""}
+      ${solved ? whyOthers(c.options, picked, picked.length > 1) : ""}
       <div class="spacer"></div>
       <button class="btn" data-next ${solved ? "" : "disabled"}>Continue</button>`;
   }
@@ -1136,9 +1137,11 @@ function doCard(c, i, before) {
   } else if (c.kind === "cpr") {
     const phase = solved ? "done" : st.phase || "ready", sc = st.score;
     area = `<div class="do-cpr ${st.metro ? "metro" : ""}">${cprGauge(sc && phase !== "run" ? sc.avg : 0)}
+      <p class="cpr-what">This meter measures <b>speed only</b>: pushes a minute. It can't feel how hard you press, so a gentle tap counts the same as a firm one. <b>Green</b> is 100–120 a minute; <b>yellow</b> is too slow; <b>red</b> is too fast. On a real chest, push 5–6 cm deep and let it come all the way back up.</p>
       ${phase === "run" ? `<p class="cpr-live"><span><b id="cprT">${c.secs}</b> s left</span><span><b id="cprN">0</b> compressions</span></p>` : ""}
       ${phase === "ready" && st.metro ? `<p class="body"><b>Practice with the beat.</b> Push with every beep (110 a minute) for ${c.secs} seconds. Feel the rhythm: next you'll do it without the beat.</p>` : ""}
-      ${phase === "ready" && !st.metro ? `<p class="body">The timer starts with your first push. Find a steady rhythm and hold it for ${c.secs} seconds.${st.didMetro ? " This time without the beat: keep the rhythm you just practised." : " No metronome: that's the point."}</p>` : ""}
+      ${phase === "ready" && !st.metro && !st.didMetro && !sc ? `<p class="body"><b>First, hear the rhythm.</b> Practise with a beat at 110 a minute, then do it on your own.</p><button class="btn sm" data-cprmetro>Hear the beat and practise with it</button><p class="note" style="margin:0">Or tap the pad below to go straight in without the beat.</p>` : ""}
+      ${phase === "ready" && !st.metro && (st.didMetro || sc) ? `<p class="body">The timer starts with your first push. Find a steady rhythm and hold it for ${c.secs} seconds.${st.didMetro ? " This time without the beat: keep the rhythm you just practised." : ""}</p>` : ""}
       ${phase === "ready" || phase === "run" ? `<button class="cpr-pad" data-cpr aria-label="Push. Tap here for each compression">
           <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M30 72c0-26 12-40 30-40s30 14 30 40" fill="#f4ddd0" stroke="#16171a" stroke-width="2.4"/><path d="M38 30c10-12 34-12 44 0l-4 12H42z" fill="#cfe4ff" stroke="#16171a" stroke-width="2.2" stroke-linejoin="round"/><path d="M60 8v14M53 16l7 7 7-7" fill="none" stroke="#16171a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>${phase === "run" ? "Push" : "Tap to start"}</span></button>` : ""}
@@ -1154,9 +1157,11 @@ function doCard(c, i, before) {
     const keys = c.notes.map(n => n.k);
     st.mystery = st.mystery || keys[Math.floor(Math.random() * keys.length)];
     st.picked = st.picked || [];
-    area = `<div class="pc-notes">${c.notes.map(n => `<button class="pc-note" data-note="${n.k}"><span class="pc-ic" aria-hidden="true">♪</span><b>${esc(n.t)}</b><small>${esc(n.d)}</small></button>`).join("")}</div>
-      <div class="pc-quiz"><button class="btn sm pc-play" data-mystery>${st.heard ? "Play the mystery note again" : "Play the mystery note"}</button>
-      ${st.heard ? `<p class="body" style="margin:8px 0 6px">Which note was that?</p><div class="opts">${c.notes.map(n => { const p = st.picked.includes(n.k), ok = n.k === st.mystery;
+    const word = c.label || "note";
+    area = `<div class="pc-notes ${c.rec ? "rec" : ""}">${c.notes.map(n => `<button class="pc-note" data-note="${n.k}"><span class="pc-ic" aria-hidden="true">${c.rec ? "▶" : "♪"}</span><b>${esc(n.t)}</b><small>${esc(n.d)}</small></button>`).join("")}</div>
+      ${c.rec ? `<p class="note" style="margin:6px 0 0">Each sound plays for a few seconds. Use headphones if you can.</p>` : ""}
+      <div class="pc-quiz"><button class="btn sm pc-play" data-mystery>${st.heard ? `Play the mystery ${word} again` : `Play the mystery ${word}`}</button>
+      ${st.heard ? `<p class="body" style="margin:8px 0 6px">Which ${word} was that?</p><div class="opts">${c.notes.map(n => { const p = st.picked.includes(n.k), ok = n.k === st.mystery;
         return `<button class="opt ${p ? (ok ? "right" : "wrong") : solved && ok ? "right" : solved ? "dim" : ""}" data-pcpick="${n.k}" ${p || solved ? "disabled" : ""}>${esc(n.t)}</button>`; }).join("")}</div>` : ""}</div>`;
   } else if (c.kind === "match") {
     st.order = st.order || shuffled(c.lines.length); st.ans = st.ans || {}; st.bad = st.bad || [];
@@ -1212,13 +1217,14 @@ function wireDo(c, i) {
   }
   if (c.kind === "cpr") wireCpr(c, i, st);
   if (c.kind === "percuss") {
-    $$("[data-note]").forEach(b => b.onclick = () => { sound.ensureOn(); sound.percuss(b.dataset.note); b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit"); });
+    const play = k => c.rec ? sound.clip(k) : sound.percuss(k);
+    $$("[data-note]").forEach(b => b.onclick = () => { sound.ensureOn(); play(b.dataset.note); b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit"); });
     const m = $("[data-mystery]");
-    if (m) m.onclick = () => { sound.ensureOn(); sound.percuss(st.mystery); if (!st.heard) { st.heard = true; L.stay = true; card(); setTimeout(() => $("[data-pcpick]")?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 60); } };
+    if (m) m.onclick = () => { sound.ensureOn(); play(st.mystery); if (!st.heard) { st.heard = true; L.stay = true; card(); setTimeout(() => $("[data-pcpick]")?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 60); } };
     $$("[data-pcpick]").forEach(b => b.onclick = () => {
       const k = b.dataset.pcpick, ok = k === st.mystery; st.picked.push(k);
       const name = c.notes.find(n => n.k === k).t;
-      judgeDo(i, ok, ok ? c.why[st.mystery] : `Not ${name.toLowerCase()}. Tap the three notes above to compare, then play the mystery note again.`);
+      judgeDo(i, ok, ok ? c.why[st.mystery] : `Not ${name.toLowerCase()}. Tap the ${c.notes.length === 3 ? "three" : c.notes.length} ${c.label || "note"}s above to compare, then play the mystery ${c.label || "note"} again.`);
     });
   }
   if (c.kind === "match") {
@@ -1305,6 +1311,66 @@ function leaveLesson() {
   if (L.returnTo) return L.returnTo();
   home();
 }
+/* ================= debriefs ================= */
+/* after the right answer: why each other option is wrong */
+function whyOthers(options, picked = [], open = false) {
+  const wrong = options.map((o, k) => ({ o, k })).filter(x => !x.o.ok && x.o.why);
+  if (!wrong.length) return "";
+  return `<details class="why-others" ${open ? "open" : ""}><summary>Why the other answers are wrong</summary>
+    <ul>${wrong.map(({ o, k }) => `<li><b>${esc(o.t)}</b>${picked.includes(k) ? ` <span class="db-tag no">you picked this</span>` : ""}<p>${esc(o.why)}</p></li>`).join("")}</ul></details>`;
+}
+/* one row per question: what they chose first, the best answer, and why */
+function debriefItem(q, options, picks, group) {
+  const right = options.find(o => o.ok), first = picks.length ? options[picks[0]] : null, ok = !!(first && first.ok);
+  return { group, q, ok, reached: !!first, firstT: first?.t, firstWhy: first && !first.ok ? first.why : "", rightT: right?.t, rightWhy: right?.why,
+    others: options.filter(o => !o.ok && o !== first && o.why).map(o => ({ t: o.t, why: o.why })) };
+}
+function debrief(items, title) {
+  if (!items.length) return "";
+  const right = items.filter(x => x.ok).length, review = items.filter(x => !x.ok).length;
+  const row = x => `<li class="db-item ${x.ok ? "ok" : "no"}"><details ${x.ok ? "" : "open"}>
+      <summary><span class="db-ic" aria-label="${x.ok ? "Right first time" : "To review"}">${x.ok ? "✓" : "✕"}</span><span class="db-q">${esc(x.q)}</span></summary>
+      <div class="db-body">
+        ${!x.reached ? `<p class="muted">You didn't reach this step.</p>`
+          : x.ok ? `<p><b>You chose:</b> ${esc(x.rightT || "the right answer")} <span class="db-tag ok">right first time</span></p>`
+          : x.firstT ? `<p><b>You first chose:</b> ${esc(x.firstT)}</p>${x.firstWhy ? `<p class="db-why no">${esc(x.firstWhy)}</p>` : ""}`
+          : `<p><b>You needed another try.</b></p>`}
+        ${!x.ok && x.rightT ? `<p><b>Best answer:</b> ${esc(x.rightT)}</p>` : ""}
+        ${x.rightWhy ? `<p class="db-why ok">${esc(x.rightWhy)}</p>` : ""}
+        ${x.others && x.others.length ? `<details class="why-others"><summary>Why the other answers are wrong</summary><ul>${x.others.map(o => `<li><b>${esc(o.t)}</b><p>${esc(o.why)}</p></li>`).join("")}</ul></details>` : ""}
+      </div></details></li>`;
+  const groups = [...new Set(items.map(x => x.group || ""))];
+  const block = g => {
+    const its = items.filter(x => (x.group || "") === g), r = its.filter(x => x.ok).length;
+    return `${g ? `<h3 class="db-g"><span>${esc(g)}</span><span class="db-sc ${r === its.length ? "all" : r ? "" : "none"}">${r}/${its.length} right first time</span></h3>` : ""}<ol class="db-list">${its.map(row).join("")}</ol>`;
+  };
+  return `<section class="debrief" aria-label="${esc(title)}"><h2>${esc(title)}</h2>
+    <p class="body">${!review ? "Everything right first time. Open any question to see why." : `<b>${right} of ${items.length}</b> right first time. ${review === 1 ? "The one to review is" : `The ${review} to review are`} open below: what you chose, the best answer and why.`}</p>
+    ${groups.map(block).join("")}</section>`;
+}
+/* the lesson's questions, as debrief rows */
+function lessonDebrief(l) {
+  return l.cards.map((c, k) => {
+    if (!isQ(c)) return null;
+    const prior = L.prior?.[k];
+    if (c.type === "check") {
+      let picks = L.picked[k] || [];
+      if (!picks.length && prior?.first) { const j = c.options.findIndex(o => o.t === prior.first); if (j >= 0) picks = [j]; }
+      const it = debriefItem(c.q, c.options, picks);
+      if (!it.reached && prior) Object.assign(it, { reached: true, ok: !!prior.ok });
+      return it;
+    }
+    const st = L.doS?.[k] || {}, ok = !!L.results[k];
+    if (c.options && st.picked && st.picked.length) return debriefItem(c.q, c.options, st.picked);
+    if (c.kind === "percuss" && st.mystery) {
+      const nm = key => c.notes.find(n => n.k === key)?.t, first = (st.picked || [])[0];
+      return { q: c.q, ok, reached: true, firstT: first ? nm(first) : null, firstWhy: "", rightT: nm(st.mystery), rightWhy: c.why[st.mystery],
+        others: c.notes.filter(n => n.k !== st.mystery).map(n => ({ t: n.t, why: n.d })) };
+    }
+    return { q: c.q, ok, reached: !!(L.tries?.[k] || prior), firstT: null, rightT: null, rightWhy: typeof c.why === "string" ? c.why : L.doWhy?.[k] || "", others: [] };
+  }).filter(Boolean);
+}
+
 function lessonDone() {
   const { l } = L;
   const checks = l.cards.map((c, k) => isQ(c) ? k : -1).filter(k => k >= 0);
@@ -1324,6 +1390,7 @@ function lessonDone() {
     <div class="score"><b>${score}/${checks.length}</b><span>right first time</span></div>
     <div class="stat-grid"><div class="stat"><span>XP earned</span><b>+${xp}</b></div><div class="stat"><span>Total XP</span><b>${store.xp}</b></div></div>
     ${L.practice ? `<p class="note">Replays are for practice: XP comes from your first run (you earned ${prev} XP).</p>` : ""}
+    ${debrief(lessonDebrief(l), `${l.letter ? l.letter + " · " : ""}${l.title} debrief`)}
     <div class="spacer"></div>
     ${syncLine()}
     ${L.returnTo ? `<button class="btn" data-ret>Back to Arjun</button>`
@@ -1423,6 +1490,7 @@ function step() {
       return `<button class="opt ${cls}" data-opt="${k}" ${picked.includes(k) || solved ? "disabled" : ""}>${esc(o.t)}</button>`;
     }).join("")}</div>
     ${last ? `<div class="feedback ${last.ok ? "ok" : "no"}" role="status"><b>${last.ok ? "Good call." : `${CUR.pronoun || "He"} gets worse. You lose a heart.`}</b><p>${esc(last.why)}</p></div>` : ""}
+    ${solved ? whyOthers(s.options, picked, picked.length > 1) : ""}
     <div class="spacer"></div>
     ${solved ? `<button class="btn" data-next>${C.step + 1 < n ? "Next" : `See how ${(CUR.pronoun || "He").toLowerCase()} is doing`}</button>` : ""}
     ${lessonRef ? `<button class="center-link" data-review>Unsure? Review <u>Guidelines · ${esc(lessonRef.short)}</u></button>` : ""}
@@ -1476,8 +1544,7 @@ function caseEnd(survived) {
       <div class="stat"><span>Total XP</span><b>${store.xp}</b></div>
     </div>
     ${C.practice ? `<p class="note">Replays are for practice: XP comes from your first run (you earned ${prev} XP).</p>` : `<p class="note">Right first time +10 · right after a retry +5 · +20 for finishing${CUR.main ? "" : ` · +${PRACTICE_BONUS} bonus for an optional patient`}.</p>`}
-    <h2>Your decisions</h2>
-    <ul class="answers">${answers.map(a => `<li><span class="mk ${a.ok ? "y" : "n"}" aria-label="${a.ok ? "Right first time" : "Not first time"}">${a.ok ? "✓" : "✕"}</span><div>${esc(a.letter)}: ${esc(a.q)}<small>${a.first ? "You chose: " + esc(a.first) : "Not reached"}</small></div></li>`).join("")}</ul>
+    ${debrief(CUR.steps.map((st, k) => debriefItem(st.q, st.options, C.picked[k] || [], st.letter || "")), "Debrief, system by system")}
     ${syncLine()}
     ${CUR.main && partOneDone() ? `<div class="more-pts after-case"><p class="eyebrow" style="margin:0">Before your certificate · optional</p>
       <p class="body" style="margin:4px 0 8px">Two more patients, each worth <b>+${PRACTICE_BONUS} bonus XP</b>. They don't change your certificate.</p>

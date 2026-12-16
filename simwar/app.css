@@ -787,3 +787,47 @@ html.dark .consent.board-yes{background:#2a2414;border-color:#4a3d1c}
 /* required written answers in the feedback form */
 .field.missing textarea{border-color:#d64545;box-shadow:0 0 0 3px rgba(214,69,69,.15)}
 .field.missing label{color:#c0392b}
+
+/* ---------- debriefs and "why the other answers are wrong" ---------- */
+.why-others{border:1px solid var(--line2);border-radius:14px;padding:0;background:var(--bg)}
+.why-others>summary{cursor:pointer;list-style:none;padding:12px 16px;font-size:15px;font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.why-others>summary::-webkit-details-marker{display:none}
+.why-others>summary::after{content:"+";font-size:20px;line-height:1;color:var(--soft)}
+.why-others[open]>summary::after{content:"–"}
+.why-others ul{margin:0;padding:0 16px 14px;list-style:none;display:grid;gap:10px}
+.why-others li{border-left:3px solid #e8b4ac;padding:2px 0 2px 12px}
+.why-others li b{font-weight:500;font-size:15px}
+.why-others li p{margin:3px 0 0;font-size:15px;font-weight:300;line-height:1.45;color:var(--muted)}
+.db-tag{display:inline-block;font-size:12px;font-weight:500;border-radius:999px;padding:2px 8px;vertical-align:1px;white-space:nowrap}
+.db-tag.ok{background:var(--green-bg);color:var(--green)}
+.db-tag.no{background:var(--red-bg);color:var(--red)}
+.debrief{display:grid;gap:10px;margin-top:6px}
+.debrief h2{margin:0;font-size:20px;font-weight:500}
+.debrief>.body{margin:0}
+.db-g{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:10px 0 0;font-size:15px;font-weight:600}
+.db-sc{font-size:12px;font-weight:500;border-radius:999px;padding:3px 9px;background:#fff4d6;color:#8a5a00;white-space:nowrap}
+.db-sc.all{background:var(--green-bg);color:var(--green)}.db-sc.none{background:var(--red-bg);color:var(--red)}
+.db-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.db-item details{border:1px solid var(--line2);border-radius:14px;background:var(--bg)}
+.db-item.no details{border-color:#f0c4bd}
+.db-item summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:flex-start;padding:12px 14px}
+.db-item summary::-webkit-details-marker{display:none}
+.db-ic{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;margin-top:1px}
+.db-item.ok .db-ic{background:var(--green)}.db-item.no .db-ic{background:var(--red)}
+.db-q{font-size:15px;line-height:1.4;font-weight:500}
+.db-body{padding:0 14px 14px 48px;display:grid;gap:8px}
+.db-body p{margin:0;font-size:15px;line-height:1.45;font-weight:300}
+.db-body p b{font-weight:500}
+.db-why{border-radius:10px;padding:9px 12px}
+.db-why.ok{background:var(--green-bg)}.db-why.no{background:var(--red-bg)}
+.db-body .why-others{margin-top:2px}
+@media (max-width:380px){.db-body{padding-left:14px}}
+/* breath sounds to compare */
+.pc-notes.rec .pc-note small{font-size:12.5px}
+/* CPR: what the meter measures */
+.cpr-what{margin:0;font-size:13.5px;line-height:1.4;color:var(--muted);background:#f5f6f8;border-radius:10px;padding:8px 12px}
+.cpr-what b{font-weight:600;color:var(--ink)}
+html.dark .cpr-what{background:#22252b}
+html.dark .db-sc{background:#3a2f12;color:#f2c25a}
+html.dark .db-item.no details{border-color:#5a2a22}
+html.dark .why-others li{border-left-color:#6a3329}
