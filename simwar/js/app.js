@@ -648,7 +648,7 @@ function certificate() {
         ${c.institution ? `<p class="cert-small">${esc(c.institution)}</p>` : ""}
         <p class="cert-body">has successfully completed the pre-course<br><b>The Primary Survey · ABCDE</b><br>for <b>SimWar 2026</b> at <b>OSMECON 2026</b></p>
         <div class="cert-foot">
-          <div class="cert-sign"><span class="sig">R. Elanjeran</span><i></i><b>Dr Rajkumar Elanjeran</b><small>Course Director · SIMple Academy</small></div>
+          <div class="cert-sign"><img class="sig-img" src="assets/signature.png" alt="Signature of Dr Rajkumar Elanjeran"><i></i><b>Dr Rajkumar Elanjeran</b><small>Course Director · SIMple Academy</small></div>
           <div class="cert-seal" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="sr" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs>
             <circle cx="60" cy="60" r="56" fill="url(#cg)"/><circle cx="60" cy="60" r="38" fill="none" stroke="#fff" stroke-opacity=".7"/>
             <text font-size="8.4" letter-spacing="2.2" fill="#fff" font-family="Jost,sans-serif"><textPath href="#sr">AUTHENTIC · SIMPLE ACADEMY · SIMDIA ·</textPath></text>

@@ -782,3 +782,4 @@ html.dark .day-opt span{background:#1d1f24}html.dark .day-opt input:checked+span
 .consent.board-yes{background:#fff8e8;border:1px solid #f2dfb0;border-radius:14px;padding:12px}
 .consent.board-yes b{font-weight:500}
 html.dark .consent.board-yes{background:#2a2414;border-color:#4a3d1c}
+.cert-sign .sig-img{display:block;height:7cqw;width:auto;margin:0 0 -.8cqw .4cqw}
