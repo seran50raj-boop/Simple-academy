@@ -58,6 +58,9 @@ function merge(local, remote) {
   const pk = new Set([...Object.keys(local.practice || {}), ...Object.keys(remote.practice || {})]);
   pk.forEach(id => { out.practice[id] = better(local.practice?.[id], remote.practice?.[id]); });
   out.xp = Math.max(local.xp || 0, remote.xp || 0);
+  // first time the certificate was saved or printed (kept so faculty can see it)
+  const cs = [local.certSaved, remote.certSaved].filter(Boolean).sort();
+  if (cs.length) out.certSaved = cs[0];
   out.queue = local.queue || [];
   out.updated = Math.max(local.updated || 0, remote.updated || 0);
   return out;
@@ -248,4 +251,9 @@ export const store = {
     return c;
   },
   get cert() { return data.cert || null; },
+  /* the student pressed "Save as PDF or print" on the certificate */
+  markCertSaved() {
+    if (data.certSaved) return;
+    data.certSaved = new Date().toISOString(); data.updated = Date.now(); writeLocal(); push();
+  },
 };

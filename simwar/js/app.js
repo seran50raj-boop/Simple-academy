@@ -675,7 +675,7 @@ function certificate() {
     <div class="cert-actions no-print"><button class="btn" data-print>Save as PDF or print</button><button class="btn ghost" data-home>Back to the map</button></div>
     <p class="note no-print">Each certificate carries a unique number signed by the course. Faculty can check any number in the instructor dashboard; an altered or invented number will fail.</p>`);
   $("[data-back]").onclick = () => home(); $("[data-home]").onclick = () => home();
-  $("[data-print]").onclick = () => window.print();
+  $("[data-print]").onclick = () => { store.markCertSaved(); window.print(); };
   if (!store.seenBadge("cert")) confetti(240);
   checkBadges();
   drawQR($("#qr"), `SIMDIA CERTIFICATE ${c.code}`);

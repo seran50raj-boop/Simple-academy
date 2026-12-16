@@ -37,6 +37,17 @@ td.num{font-variant-numeric:tabular-nums}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 @media (max-width:900px){.grid2{grid-template-columns:1fr}}
 dialog{border:0;border-radius:20px;padding:0;max-width:640px;width:calc(100% - 32px);box-shadow:0 30px 80px rgba(0,0,0,.25)}
+/* delegate tracker */
+.stages{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.stage{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;display:flex;gap:7px;align-items:center}
+.stage b{font-variant-numeric:tabular-nums}
+.stage[aria-pressed=true]{border-color:#16171a;background:#16171a;color:#fff}
+.chip{display:inline-block;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:500;white-space:nowrap}
+.st-none{background:#f1f1f3;color:#6b6e76}.st-joined{background:#fff4d6;color:#8a5a00}.st-part1,.st-case{background:#e7f0ff;color:#1d4fb8}
+.st-survey,.st-cert,.st-issued{background:#fdeedd;color:#9a4a00}.st-done{background:#e3f6e8;color:#17703a}
+.pbar{display:inline-block;width:90px;height:8px;border-radius:9px;background:#ececef;vertical-align:middle;overflow:hidden;margin-right:6px}
+.pbar i{display:block;height:100%;background:#2f7d4f;border-radius:9px}
+tr.ghost td{color:var(--soft)}tr.ghost{cursor:default}
 dialog::backdrop{background:rgba(22,23,26,.35)}
 .dlg{padding:22px;display:grid;gap:12px;max-height:80vh;overflow:auto}
 .att{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
@@ -50,11 +61,18 @@ dialog::backdrop{background:rgba(22,23,26,.35)}
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <script type="module">
 import { sb } from "./js/store.js";
-import { LESSONS, CASE } from "./js/content.js";
+import { LESSONS, CASE, PRACTICE } from "./js/content.js";
 
 const root = document.getElementById("root");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let email = "", D = null, F = { cls: "", yr: "", day: "", q: "", sort: "name", dir: 1 };
+let email = "", D = null, F = { cls: "", yr: "", day: "", q: "", sort: "name", dir: 1, stage: "", tsort: "stage" };
+const normEmail = e => { e = String(e || "").trim().toLowerCase(); const [u, d] = e.split("@"); return d === "gmail.com" || d === "googlemail.com" ? u.split("+")[0].replace(/\./g, "") + "@gmail.com" : e; };
+/* where a delegate is in the course, in order */
+const STAGES = [
+  ["none", "Not signed in yet"], ["joined", "Signed up, not started"], ["part1", "Doing the lessons"], ["case", "On Arjun's case"],
+  ["survey", "Feedback form left"], ["cert", "Certificate not claimed"], ["issued", "Certificate not saved"], ["done", "Complete"],
+];
+const STAGE_NAME = Object.fromEntries(STAGES);
 const DAY = d => d === "2026-12-17" ? "17 Dec" : d === "2026-12-18" ? "18 Dec" : "–";
 
 function signIn(err = "", step = "email") {
@@ -114,7 +132,8 @@ async function start() {
       all("ps2_students", "*", "name"), all("ps2_progress", "user_id,data,updated_at"), all("ps2_attempts", "*", "created_at"),
       all("ps2_surveys", "*", "created_at"), all("ps2_certificates", "*", "serial"),
     ]);
-    D = { students, progress: Object.fromEntries(progress.map(p => [p.user_id, p])), attempts, surveys, certs, me: session.user.email };
+    const { data: allowed } = await sb.from("ps2_allowed").select("email,first_name,last_name");
+    D = { allowed: allowed || [], students, progress: Object.fromEntries(progress.map(p => [p.user_id, p])), attempts, surveys, certs, me: session.user.email };
     render();
   } catch (e) {
     root.innerHTML = `<div class="card"><h1 class="md">Couldn't load results</h1><p class="body">${esc(e.message)}</p><p class="note">If this says a table does not exist, the setup script has not been run in Supabase yet.</p></div>`;
@@ -183,6 +202,7 @@ function render() {
       <div class="field" style="flex:1"><label for="q">Search name, phone, email or institution</label><input id="q" value="${esc(F.q)}"></div>
       <button class="btn sm" id="csv">Download CSV</button>
     </div></div>
+    ${tracker()}
     <div class="kpis">
       <div class="kpi"><span>Students</span><b>${rows.length}</b></div>
       <div class="kpi"><span>Finished Part 1</span><b>${finished1}</b></div>
@@ -212,6 +232,10 @@ function render() {
   document.getElementById("cl").onchange = e => { F.cls = e.target.value; render(); };
   document.getElementById("yr").onchange = e => { F.yr = e.target.value; render(); };
   document.getElementById("dy").onchange = e => { F.day = e.target.value; render(); };
+  document.querySelectorAll("[data-stage]").forEach(b => b.onclick = () => { F.stage = F.stage === b.dataset.stage ? "" : b.dataset.stage; render(); });
+  document.querySelectorAll("[data-tsort]").forEach(t => t.onclick = () => { F.tsort = t.dataset.tsort; render(); });
+  document.querySelectorAll("tr[data-sid]").forEach(t => t.onclick = () => detail(t.dataset.sid));
+  const tc = document.getElementById("tcsv"); if (tc) tc.onclick = trackerCsv;
   const vc = document.getElementById("vc"), vr = document.getElementById("vr");
   const verify = async () => {
     const code = vc.value.trim().toUpperCase(); if (!code) return;
@@ -243,6 +267,75 @@ function feedback(rows) {
   return `<p class="note">${sv.length} responses · Net promoter score ${nps} · ${pace}</p>
     ${LIK.map(([k, t]) => { const a = avg(k); return `<div class="bar-row"><span>${t}</span><span class="b"><i class="${a < 3.5 ? "low" : ""}" style="width:${a / 5 * 100}%"></i></span><span class="v">${a.toFixed(1)}/5</span></div>`; }).join("")}
     ${comments.length ? `<div style="display:grid;gap:8px;max-height:220px;overflow:auto">${comments.map(([k, t]) => `<div class="att"><span class="muted">${k}</span>${esc(t)}</div>`).join("")}</div>` : ""}`;
+}
+
+/* one line per delegate: everyone on the SimWar access list, plus anyone else who signed up */
+function delegates() {
+  const nSteps = CASE.steps.length;
+  const byEmail = new Map(D.students.map(s => [normEmail(s.email), s]));
+  const out = [], used = new Set();
+  const make = (s, a) => {
+    if (!s) {
+      const name = [a.first_name, a.last_name].filter(Boolean).join(" ");
+      return { s: null, name: name || a.email, email: a.email, inst: "", yr: "", day: null, stage: "none", at: "Hasn't signed in", pct: 0, last: null, opt: "", listed: true };
+    }
+    const p = D.progress[s.id]?.data || {}, lessons = p.lessons || {};
+    const done = LESSONS.filter(l => lessons[l.id]);
+    const cert = D.certs.find(c => c.user_id === s.id && !c.revoked) || p.cert || null;
+    const survey = D.surveys.find(v => v.user_id === s.id) || (p.surveyDone ? {} : null);
+    const caseDone = !!p.caseBest;
+    let part = 0, stage, at;
+    LESSONS.forEach(l => { part += lessons[l.id] ? 1 : Math.min(1, (p.cards?.[l.id]?.n || 0) / l.cards.length); });
+    const caseFrac = caseDone ? 1 : Math.min(1, (p.caseSteps || 0) / nSteps);
+    const next = LESSONS.find(l => !lessons[l.id]);
+    const started = part > 0 || caseFrac > 0;
+    if (cert && p.certSaved) { stage = "done"; at = "Finished · saved " + fmtDate(p.certSaved); }
+    else if (cert) { stage = "issued"; at = "Has the certificate, hasn't saved or printed it"; }
+    else if (survey && caseDone && !next) { stage = "cert"; at = "Feedback done, certificate not opened"; }
+    else if (caseDone && !next) { stage = "survey"; at = "Feedback form"; }
+    else if (!next) { stage = "case"; at = `Arjun's case · step ${Math.min(nSteps, (p.caseSteps || 0) + 1)} of ${nSteps}`; }
+    else if (!started) { stage = "joined"; at = "Signed up, no lessons yet"; }
+    else { stage = "part1"; const n = p.cards?.[next.id]?.n || 0; at = `${next.letter ? next.letter + " · " : ""}${next.title} · card ${Math.min(next.cards.length, n + 1)} of ${next.cards.length} (${done.length}/${LESSONS.length} lessons done)`; }
+    const pct = Math.round((part + caseFrac + (survey ? 1 : 0) + (cert ? 1 : 0) + (p.certSaved ? 1 : 0)) / (LESSONS.length + 4) * 100);
+    const atts = D.attempts.filter(x => x.user_id === s.id);
+    const last = [atts.length ? atts[atts.length - 1].created_at : null, D.progress[s.id]?.updated_at, s.updated_at].filter(Boolean).sort().pop() || null;
+    const opt = PRACTICE.filter(c => p.practice?.[c.id]).map(c => c.title.split(",")[0]).join(", ");
+    return { s, name: s.name || s.email, email: s.email, phone: s.phone || "", inst: s.institution || "", yr: s.year_of_study || "", day: s.workshop_day || null, stage, at, pct, last, opt, listed: !!a };
+  };
+  D.allowed.forEach(a => { const k = normEmail(a.email); if (used.has(k)) return; used.add(k); out.push(make(byEmail.get(k), a)); });
+  D.students.forEach(s => { const k = normEmail(s.email); if (!used.has(k)) { used.add(k); out.push(make(s, null)); } });
+  return out;
+}
+function trackerRows() {
+  const q = F.q.toLowerCase();
+  return delegates().filter(r => (!F.cls || r.inst === F.cls) && (!F.yr || r.yr === F.yr) && (!F.day || (r.day || "none") === F.day) &&
+    (!q || [r.name, r.email, r.phone, r.inst].join(" ").toLowerCase().includes(q)));
+}
+function tracker() {
+  const all = trackerRows();
+  const order = Object.fromEntries(STAGES.map(([k], i) => [k, i]));
+  const rows = all.filter(r => !F.stage || r.stage === F.stage).sort((a, b) =>
+    F.tsort === "name" ? a.name.localeCompare(b.name) : F.tsort === "pct" ? b.pct - a.pct : F.tsort === "last" ? String(b.last || "").localeCompare(String(a.last || "")) :
+    F.tsort === "day" ? String(a.day || "9").localeCompare(String(b.day || "9")) : (order[a.stage] - order[b.stage]) || a.pct - b.pct || a.name.localeCompare(b.name));
+  const count = k => all.filter(r => r.stage === k).length;
+  const th = (k, t) => `<th data-tsort="${k}" aria-sort="${F.tsort === k ? "ascending" : "none"}">${t}</th>`;
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h2>Delegate tracker</h2><button class="btn ghost sm" id="tcsv">Download tracker CSV</button></div>
+    <p class="note">Everyone on the SimWar access list, and where each person is in the course. ${all.filter(r => r.stage === "done").length} of ${all.length} complete. Tap a status to show only those people; tap a signed-up delegate to see their answers. Certificate saving is recorded from 16 December, so certificates saved before then show as "not saved".</p>
+    <div class="stages">${STAGES.map(([k, t]) => `<button class="stage" data-stage="${k}" aria-pressed="${F.stage === k}"><span class="chip st-${k}">${t}</span><b>${count(k)}</b></button>`).join("")}</div>
+    ${rows.length ? `<div class="tbl"><table><thead><tr>${th("name", "Name")}${th("day", "Day")}${th("stage", "Status")}<th>Where they are</th>${th("pct", "Progress")}<th>Optional patients</th>${th("last", "Last active")}</tr></thead>
+    <tbody>${rows.map(r => `<tr ${r.s ? `data-sid="${r.s.id}"` : `class="ghost"`}><td><b>${esc(r.name)}</b><br><small class="muted">${esc(r.email)}${r.phone ? " · " + esc(r.phone) : ""}${r.inst ? " · " + esc(r.inst) : ""}${r.listed ? "" : " · not on access list"}</small></td>
+      <td>${DAY(r.day)}</td><td><span class="chip st-${r.stage}">${STAGE_NAME[r.stage]}</span></td><td style="white-space:normal;min-width:200px">${esc(r.at)}</td>
+      <td class="num"><span class="pbar"><i style="width:${r.pct}%"></i></span>${r.pct}%</td><td>${esc(r.opt || "–")}</td><td>${fmtDate(r.last)}</td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="empty">No one matches these filters.</p>`}</div>`;
+}
+function trackerCsv() {
+  const lines = [["Name", "Email", "Phone", "Institution", "Year of study", "SimWar day", "Status", "Where they are", "Progress %", "Optional patients", "Last active", "On access list"]];
+  trackerRows().forEach(r => lines.push([r.name, r.email, r.phone || "", r.inst, r.yr, DAY(r.day), STAGE_NAME[r.stage], r.at, r.pct, r.opt, r.last ? new Date(r.last).toISOString() : "", r.listed ? "yes" : "no"]));
+  const text = lines.map(l => l.map(v => { v = String(v ?? ""); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + text], { type: "text/csv" }));
+  a.download = "simwar-2026-delegate-tracker.csv"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 function csv(rows) {
