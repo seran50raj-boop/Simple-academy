@@ -51,6 +51,7 @@ function redrawSound() {
 sound.onChange(() => { const w = root.querySelector("[data-snd-wrap]"); if (w && w.classList.contains("quiet") !== (w.classList.contains("has") && !(sound.on && sound.live))) redrawSound(); });
 /* XP, one rule everywhere: right first time 10, right after a retry 5; +20 for finishing; replays earn none */
 const QXP = [10, 5], SXP = [10, 5];
+const PRACTICE_BONUS = 50;   /* extra XP for finishing an optional practice patient the first time */
 const triesXp = (table, tries) => tries ? table[Math.min(tries, table.length) - 1] : 0;
 /* tries it took to get a lesson question right (0 = not right yet) */
 const isQ = c => c.type === "check" || c.type === "do";
@@ -396,10 +397,10 @@ function homeExtras() {
         <small>${!partOneDone() ? "Unlocks after the six lessons" : d.last === today ? `Done today · ${d.streak}-day streak` : streakLive && d.streak ? `${d.streak}-day streak · keep it going` : "3 questions · 1 minute"}</small></button>
       <button class="ex-tile" data-league><span class="ex-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Leaderboards</b><small>Top 10 students and the college league</small></button>
     </div>
-    <div class="more-pts"><p class="eyebrow" style="margin:0">Practice patients · optional</p>
+    <div class="more-pts"><p class="eyebrow" style="margin:0">Practice patients · optional · +${PRACTICE_BONUS} bonus XP each</p>
       <div class="pt-row">${PRACTICE.map(pc => { const b = store.practiceBest(pc.id);
         return `<button class="pt-card ${partOneDone() ? "" : "locked"}" data-pcase="${pc.id}"><b>${esc(pc.title)}</b><small>${esc(pc.teaser)}</small>
-          <span class="pt-st">${!partOneDone() ? "Unlocks after the six lessons" : b ? (b.survived ? `✓ Done · ${b.score}/${b.max} right first time` : "Tried · go again") : `${pc.steps.length} decisions · ${Math.max(2, Math.round(pc.steps.length * 40 / 60))} min`}</span></button>`; }).join("")}</div></div>
+          <span class="pt-st">${!partOneDone() ? "Unlocks after the six lessons" : b ? (b.survived ? `✓ Done · ${b.score}/${b.max} right first time` : "Tried · go again") : `+${PRACTICE_BONUS} bonus XP · ${Math.max(2, Math.round(pc.steps.length * 40 / 60))} min`}</span></button>`; }).join("")}</div></div>
     <div class="badges"><p class="eyebrow" style="margin:0">Badges · ${earned} of ${BADGES.length}</p>
       <ul>${BADGES.map(b => { const on = b.ok(); return `<li class="${on ? "on" : ""}" title="${esc(b.d)}">${medal(b, on)}<b>${esc(b.t)}</b><small>${on ? "Earned" : esc(b.d)}</small></li>`; }).join("")}</ul></div>
   </section>`;
@@ -603,10 +604,24 @@ function survey() {
     catch (ex) { btn.disabled = false; btn.textContent = "Submit and get my certificate"; $("#err").textContent = /not completed/.test(ex.message || "") ? "Finish every lesson and Arjun's case first." : friendly(ex); }
   };
 }
-async function openCertificate() {
+/* before the survey: remind them of the bonus XP still waiting in the optional patients */
+function bonusReminder() {
+  const left = PRACTICE.filter(pc => !store.earned("case:" + pc.id));
+  show(`<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">Before your feedback</span></div>
+    <p class="eyebrow red" style="margin:0">Bonus XP waiting</p>
+    <h1 class="md">${left.length === 2 ? "Two patients" : "One patient"} with bonus XP before you finish?</h1>
+    <p class="body">Each optional patient earns <b>+${PRACTICE_BONUS} bonus XP</b> on top of the usual XP, up to <b>${7 * 10 + 20 + PRACTICE_BONUS} XP</b> each. That can move you up the leaderboard and your college up the league. They don't change your certificate.</p>
+    <div class="pt-row">${left.map(pc => `<button class="pt-card" data-pcase="${pc.id}"><b>${esc(pc.title)}</b><small>${esc(pc.teaser)}</small><span class="pt-st">+${PRACTICE_BONUS} bonus XP · ${pc.steps.length} decisions</span></button>`).join("")}</div>
+    <div class="spacer"></div>
+    <button class="btn ghost" data-skip>No thanks, go to the feedback</button>`);
+  $("[data-back]").onclick = () => home();
+  $$("[data-pcase]").forEach(b => b.onclick = () => caseIntro(PRACTICE.find(pc => pc.id === b.dataset.pcase)));
+  $("[data-skip]").onclick = () => survey();
+}
+async function openCertificate(skipBonus = false) {
   if (!courseComplete()) return home();
   if (store.cert) return certificate();
-  if (!store.surveyDone) return survey();
+  if (!store.surveyDone) return !skipBonus && PRACTICE.some(pc => !store.earned("case:" + pc.id)) ? bonusReminder() : survey();
   try { await store.certificate(); certificate(); } catch (_) { survey(); }
 }
 /* guilloche: interlaced sine rosettes, the fine-line pattern used on banknotes */
@@ -816,7 +831,7 @@ const TOURS = {
   home: () => [
     { t: `Welcome${auth.profile?.name ? ", " + auth.profile.name.split(" ")[0] : ""}`, d: "A one-minute tour of where everything is. You can open it again any time from “Quick guide” at the bottom of this page." },
     { sel: ".cmap", t: "Your course map", d: "Six short lessons (the approach, then A to E), then one patient: Arjun. Tap a stop to open it. Swipe the map sideways. The ring shows how many cards you've done." },
-    { sel: ".bar .xp", soft: true, t: "XP", d: "10 XP for a right first answer, 5 after a retry, and 20 for finishing a lesson or the case. Going over a lesson again is practice: no XP." },
+    { sel: ".bar .xp", soft: true, t: "XP", d: "10 XP for a right first answer, 5 after a retry, and 20 for finishing a lesson or the case. The two optional patients add a 50 XP bonus each. Going over a lesson again is practice: no XP." },
     { sel: ".guide", t: "Three kinds of card", d: "Teach cards explain. Practice cards let you try, with no marks. Assess is Arjun's case: it is scored and you have 3 hearts." },
     { sel: "[data-sheet]", t: "My cheat sheet", d: "Tap the star on any teaching card to save it here, for quick revision before SimWar." },
     { sel: "[data-daily]", t: "Daily refresher", d: "Unlocks after the six lessons: three questions a day. Come back daily to build a streak." },
@@ -1435,7 +1450,7 @@ function caseEnd(survived) {
   const hearts = Math.max(0, C.hearts);
   const seconds = Math.round((Date.now() - C.start) / 1000);
   const stepXp = CUR.steps.reduce((t, s, k) => { const p = C.picked[k]; if (!p) return t; const at = p.findIndex(o => s.options[o].ok); return t + (at < 0 ? 0 : triesXp(SXP, at + 1)); }, 0);
-  const total = stepXp + 20;
+  const total = stepXp + 20 + (CUR.main ? 0 : PRACTICE_BONUS);   // optional patients carry a bonus
   const { gain: xp, prev } = store.award(caseKey(), total);
   const answers = CUR.steps.map((s, k) => {
     const p = C.picked[k];
@@ -1456,13 +1471,13 @@ function caseEnd(survived) {
       <div class="stat"><span>XP earned</span><b>+${xp}</b></div>
       <div class="stat"><span>Total XP</span><b>${store.xp}</b></div>
     </div>
-    ${C.practice ? `<p class="note">Replays are for practice: XP comes from your first run (you earned ${prev} XP).</p>` : `<p class="note">Right first time +10 · right after a retry +5 · +20 for finishing.</p>`}
+    ${C.practice ? `<p class="note">Replays are for practice: XP comes from your first run (you earned ${prev} XP).</p>` : `<p class="note">Right first time +10 · right after a retry +5 · +20 for finishing${CUR.main ? "" : ` · +${PRACTICE_BONUS} bonus for an optional patient`}.</p>`}
     <h2>Your decisions</h2>
     <ul class="answers">${answers.map(a => `<li><span class="mk ${a.ok ? "y" : "n"}" aria-label="${a.ok ? "Right first time" : "Not first time"}">${a.ok ? "✓" : "✕"}</span><div>${esc(a.letter)}: ${esc(a.q)}<small>${a.first ? "You chose: " + esc(a.first) : "Not reached"}</small></div></li>`).join("")}</ul>
     ${syncLine()}
     ${CUR.main && partOneDone() ? `<div class="more-pts after-case"><p class="eyebrow" style="margin:0">Before your certificate · optional</p>
-      <p class="body" style="margin:4px 0 8px">Two more patients to practise on. They don't change your certificate.</p>
-      <div class="pt-row">${PRACTICE.map(pc => { const b = store.practiceBest(pc.id); return `<button class="pt-card" data-pcase="${pc.id}"><b>${esc(pc.title)}</b><small>${esc(pc.teaser)}</small><span class="pt-st">${b ? (b.survived ? "✓ Done · go again" : "Tried · go again") : `${pc.steps.length} decisions`}</span></button>`; }).join("")}</div></div>` : ""}
+      <p class="body" style="margin:4px 0 8px">Two more patients, each worth <b>+${PRACTICE_BONUS} bonus XP</b>. They don't change your certificate.</p>
+      <div class="pt-row">${PRACTICE.map(pc => { const b = store.practiceBest(pc.id); return `<button class="pt-card" data-pcase="${pc.id}"><b>${esc(pc.title)}</b><small>${esc(pc.teaser)}</small><span class="pt-st">${b ? (b.survived ? "✓ Done · go again" : "Tried · go again") : `+${PRACTICE_BONUS} bonus XP · ${pc.steps.length} decisions`}</span></button>`; }).join("")}</div></div>` : ""}
     ${courseComplete() ? `<button class="btn red" data-cert>${store.cert ? "Open my certificate" : "Get my certificate"}</button>` : ""}
     <button class="btn ${courseComplete() ? "ghost" : "red"}" data-again>Try ${CUR.main ? "the case" : "this patient"} again</button>
     <button class="btn ghost" data-home>Back to the course</button></div></div>
