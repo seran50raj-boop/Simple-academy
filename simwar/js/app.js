@@ -337,7 +337,7 @@ async function league() {
     <ol class="league top10">${top.map(t => `<li class="${t.me ? "me" : ""}"><span class="lg-n">${t.pos <= 3 ? `<span class="medal-n m${t.pos}">${t.pos}</span>` : t.pos}</span>
       <span class="lg-b"><b>${t.me ? "You" : t.name ? esc(t.name) : "A student"}</b><small>${esc(t.institution || "")}</small></span>
       <span class="lg-x">${Number(t.xp).toLocaleString("en-IN")}<small>XP</small></span></li>`).join("") || `<li class="empty">No XP yet. Be the first.</li>`}</ol>
-    <label class="consent board-opt"><input type="checkbox" id="boardOpt" ${auth.profile?.show_on_board ? "checked" : ""}> <span>Show my first name on the top-10 board</span></label>
+    <label class="consent board-opt"><input type="checkbox" id="boardOpt" ${auth.profile?.show_on_board ? "checked" : ""}> <span>Show me on the leaderboard (untick to appear as “A student”)</span></label>
     <h2 class="lb-h">College league</h2>
     <p class="body">${me >= 0 ? `${esc(rows[me].institution)} is <b>#${me + 1}</b> of ${rows.length}.` : "Your college will appear once you earn XP."} Every student's XP counts towards their college.</p>
     <ol class="league">${rows.map((r, k) => `<li class="${k === me ? "me" : ""}"><span class="lg-n">${k + 1}</span>
@@ -485,6 +485,7 @@ function codeScreen(err = "") {
 }
 function profileScreen(err = "") {
   const p = auth.profile || {};
+  const WORKSHOP_DAYS = [["2026-12-17", "Thu 17 December", "Day 1"], ["2026-12-18", "Fri 18 December", "Day 2"]];
   const YEARS = ["1st year MBBS", "2nd year MBBS", "3rd year MBBS (Part 1)", "Final year MBBS (Part 2)", "Intern", "Postgraduate", "Nursing / allied health", "Other"];
   show(`
     <div class="bar"><span class="bar-title">Your details</span></div>
@@ -498,8 +499,10 @@ function profileScreen(err = "") {
       <div class="field"><label for="col">Medical college</label><select id="col" required disabled><option value="">Choose a state first</option></select></div>
       <div class="field" id="otherWrap" hidden><label for="inst">Name of your college or hospital</label><input id="inst" autocomplete="organization" value="${esc(p.institution)}" placeholder="Type the full name"></div>
       <div class="field"><label for="year">Year of study</label><select id="year" required><option value="">Choose…</option>${YEARS.map(y => `<option ${p.year_of_study === y ? "selected" : ""}>${esc(y)}</option>`).join("")}</select></div>
-      <label class="consent"><input type="checkbox" id="board" ${p.show_on_board ? "checked" : ""}> <span>Show my first name and college on the top-10 board. <small>Optional: if you leave this off, you appear as "A student".</small></span></label>
-      <label class="consent"><input type="checkbox" id="ok" ${p.consent_at ? "checked" : ""}> <span>I agree that SIMple Academy may store these details to track my progress and issue my certificate. Only the course faculty can see them.</span></label>
+      <fieldset class="field day-pick"><legend>Which day are you coming to SimWar?</legend>
+        <div class="day-opts">${WORKSHOP_DAYS.map(([v, d, w]) => `<label class="day-opt"><input type="radio" name="wday" value="${v}" ${p.workshop_day === v ? "checked" : ""}><span><b>${d}</b><small>${w}</small></span></label>`).join("")}</div></fieldset>
+      <label class="consent board-yes"><input type="checkbox" id="board" ${p.show_on_board !== false || !p.workshop_day ? "checked" : ""}> <span><b>Put me on the leaderboard 🏆</b> <small>If you make the top 10, everyone sees your first name and college cheering you on. Rather stay private? Just untick this and you'll show as “A student”. You can change it any time.</small></span></label>
+      <label class="consent"><input type="checkbox" id="ok" ${p.consent_at ? "checked" : ""}> <span>I agree that SIMple Academy may store these details to track my progress and issue my certificate. Only the course faculty see your details; the leaderboard shows just your first name and college, and only if the box above is ticked.</span></label>
       <p class="err" id="err" role="alert">${esc(err)}</p>
       <button class="btn" type="submit">Save and start</button>
     </form>
@@ -522,6 +525,7 @@ function profileScreen(err = "") {
     };
     st.onchange = () => { $("#err").textContent = ""; fill(st.value, ""); };
     inst.oninput = () => { $("#err").textContent = ""; };
+    root.querySelectorAll('input[name="wday"]').forEach(r => r.onchange = () => { $("#err").textContent = ""; });
     col.onchange = () => { $("#err").textContent = ""; const other = col.value === OTHER; wrap.hidden = !other; inst.required = other; if (other) inst.focus(); };
     // returning students: show what they gave before
     const ps = p.institution_state, pi = p.institution || "";
@@ -541,12 +545,14 @@ function profileScreen(err = "") {
     if (!institution_state) { $("#err").textContent = "Please choose the state of your college."; return; }
     if (!institution) { $("#err").textContent = colPick === OTHER ? "Please type the name of your college." : "Please choose your college."; return; }
     if (!name || !phone || !dob || !year_of_study) { $("#err").textContent = "Please fill in every field."; return; }
+    const workshop_day = root.querySelector('input[name="wday"]:checked')?.value || "";
+    if (!workshop_day) { $("#err").textContent = "Please choose which day you're coming to SimWar: 17 or 18 December."; return; }
     if (!/^(\+?91)?[6-9]\d{9}$/.test(phone) && !/^\+\d{8,15}$/.test(phone)) { $("#err").textContent = "Please enter a valid mobile number."; return; }
     const age = (Date.now() - new Date(dob)) / 3.156e10;
     if (!(age > 15 && age < 90)) { $("#err").textContent = "Please check your date of birth."; return; }
     if (!$("#ok").checked) { $("#err").textContent = "Please tick the consent box to continue."; return; }
     const btn = $("#f .btn"); btn.disabled = true; btn.textContent = "Saving…";
-    try { await auth.saveProfile({ name, phone, dob, institution, institution_state, year_of_study, show_on_board: $("#board").checked }); home(); }
+    try { await auth.saveProfile({ name, phone, dob, institution, institution_state, year_of_study, workshop_day, show_on_board: $("#board").checked }); home(); }
     catch (ex) { btn.disabled = false; btn.textContent = "Save and start"; $("#err").textContent = friendly(ex); }
   };
 }
@@ -1490,7 +1496,7 @@ function notListed() {
 async function route() {
   if (!auth.user) { accessOk = null; return signIn(); }
   if (!(await hasAccess())) return notListed();
-  if (!auth.profile || !auth.profile.institution || !auth.profile.institution_state || !auth.profile.consent_at) return profileScreen();
+  if (!auth.profile || !auth.profile.institution || !auth.profile.institution_state || !auth.profile.workshop_day || !auth.profile.consent_at) return profileScreen();
   home();
 }
 store.on(() => {

@@ -86,8 +86,8 @@ export const auth = {
     if (error) throw error;
     profile = { ...(profile || {}), show_on_board: !!on }; emit();
   },
-  async saveProfile({ name, phone, dob, institution, institution_state, year_of_study, show_on_board = false }) {
-    const row = { id: user.id, email: user.email, name, phone, dob, institution, institution_state, year_of_study, show_on_board,
+  async saveProfile({ name, phone, dob, institution, institution_state, year_of_study, workshop_day, show_on_board = true }) {
+    const row = { id: user.id, email: user.email, name, phone, dob, institution, institution_state, year_of_study, workshop_day, show_on_board,
       consent_at: new Date().toISOString(), updated_at: new Date().toISOString() };
     const { error } = await sb.from("ps2_students").upsert(row);
     if (error) throw error;

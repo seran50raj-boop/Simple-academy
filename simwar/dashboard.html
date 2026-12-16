@@ -54,7 +54,8 @@ import { LESSONS, CASE } from "./js/content.js";
 
 const root = document.getElementById("root");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let email = "", D = null, F = { cls: "", yr: "", q: "", sort: "name", dir: 1 };
+let email = "", D = null, F = { cls: "", yr: "", day: "", q: "", sort: "name", dir: 1 };
+const DAY = d => d === "2026-12-17" ? "17 Dec" : d === "2026-12-18" ? "18 Dec" : "–";
 
 function signIn(err = "", step = "email") {
   root.innerHTML = `<div class="card signin">
@@ -123,7 +124,7 @@ async function start() {
 function rowsFor() {
   const nLessons = LESSONS.length, nSteps = CASE.steps.length;
   const maxChecks = LESSONS.reduce((s, l) => s + l.cards.filter(c => c.type === "check").length, 0);
-  return D.students.filter(s => (!F.cls || (s.institution || "—") === F.cls) && (!F.yr || s.year_of_study === F.yr) &&
+  return D.students.filter(s => (!F.cls || (s.institution || "—") === F.cls) && (!F.yr || s.year_of_study === F.yr) && (!F.day || (s.workshop_day || "none") === F.day) &&
       (!F.q || [s.name, s.phone, s.email, s.institution].join(" ").toLowerCase().includes(F.q.toLowerCase())))
     .map(s => {
       const p = D.progress[s.id]?.data || {};
@@ -140,7 +141,7 @@ function rowsFor() {
     });
 }
 const SORTS = {
-  name: r => r.s.name.toLowerCase(), roll: r => (r.s.institution || "").toLowerCase(), cls: r => r.s.year_of_study || "", cert: r => r.cert ? r.cert.serial : 1e9, done: r => r.done, checks: r => r.checks,
+  name: r => r.s.name.toLowerCase(), day: r => r.s.workshop_day || "9", roll: r => (r.s.institution || "").toLowerCase(), cls: r => r.s.year_of_study || "", cert: r => r.cert ? r.cert.serial : 1e9, done: r => r.done, checks: r => r.checks,
   best: r => r.best ?? -1, first: r => r.first ?? -1, runs: r => r.runs, xp: r => r.xp, last: r => r.last || "",
 };
 const fmtDate = d => d ? new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "–";
@@ -177,6 +178,7 @@ function render() {
     <div class="top"><h1>SimWar 2026 · Pre-course results</h1><span class="muted">${esc(D.me)}</span><button class="btn ghost sm" id="rf">Refresh</button><button class="btn ghost sm" id="so">Sign out</button></div>
     <div class="card"><div class="filters">
       <div class="field"><label for="cl">Institution</label><select id="cl"><option value="">All institutions</option>${classes.map(c => `<option ${c === F.cls ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
+      <div class="field"><label for="dy">SimWar day</label><select id="dy"><option value="">Both days</option>${[["2026-12-17", "17 December"], ["2026-12-18", "18 December"], ["none", "Not chosen yet"]].map(([v, t]) => `<option value="${v}" ${v === F.day ? "selected" : ""}>${t} (${D.students.filter(s => (s.workshop_day || "none") === v).length})</option>`).join("")}</select></div>
       <div class="field"><label for="yr">Year of study</label><select id="yr"><option value="">All years</option>${years.map(c => `<option ${c === F.yr ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
       <div class="field" style="flex:1"><label for="q">Search name, phone, email or institution</label><input id="q" value="${esc(F.q)}"></div>
       <button class="btn sm" id="csv">Download CSV</button>
@@ -199,8 +201,8 @@ function render() {
         <div id="vr"></div></div>
     </div>
     <div class="card"><h2>Students</h2><p class="note">Select a student to see every attempt and answer.</p>
-      ${rows.length ? `<div class="tbl"><table><thead><tr>${th("name", "Name")}${th("roll", "Institution")}${th("cls", "Year")}${th("done", "Part 1")}${th("checks", "Checks")}${th("first", "Case 1st try")}${th("best", "Case best")}${th("runs", "Case runs")}${th("xp", "XP")}${th("cert", "Certificate")}${th("last", "Last active")}</tr></thead>
-      <tbody>${rows.map(r => `<tr data-id="${r.s.id}"><td>${esc(r.s.name)}</td><td>${esc(r.s.institution || "–")}</td><td>${esc(r.s.year_of_study || "–")}</td>
+      ${rows.length ? `<div class="tbl"><table><thead><tr>${th("name", "Name")}${th("roll", "Institution")}${th("cls", "Year")}${th("day", "Day")}${th("done", "Part 1")}${th("checks", "Checks")}${th("first", "Case 1st try")}${th("best", "Case best")}${th("runs", "Case runs")}${th("xp", "XP")}${th("cert", "Certificate")}${th("last", "Last active")}</tr></thead>
+      <tbody>${rows.map(r => `<tr data-id="${r.s.id}"><td>${esc(r.s.name)}</td><td>${esc(r.s.institution || "–")}</td><td>${esc(r.s.year_of_study || "–")}</td><td>${DAY(r.s.workshop_day)}</td>
         <td class="num">${r.done}/${r.nLessons}</td><td class="num">${r.checks}/${r.maxChecks}</td>
         <td class="num">${r.first ?? "–"}${r.first !== null ? "/" + r.nSteps : ""}</td>
         <td class="num">${r.best ?? "–"}${r.best !== null ? `/${r.nSteps} · ${r.hearts}♥` : ""}</td>
@@ -209,6 +211,7 @@ function render() {
     </div>`;
   document.getElementById("cl").onchange = e => { F.cls = e.target.value; render(); };
   document.getElementById("yr").onchange = e => { F.yr = e.target.value; render(); };
+  document.getElementById("dy").onchange = e => { F.day = e.target.value; render(); };
   const vc = document.getElementById("vc"), vr = document.getElementById("vr");
   const verify = async () => {
     const code = vc.value.trim().toUpperCase(); if (!code) return;
@@ -243,12 +246,12 @@ function feedback(rows) {
 }
 
 function csv(rows) {
-  const head = ["Name", "Institution", "Year of study", "Phone", "Date of birth", "Email", "Part 1 lessons done", "Check questions right first time", "Case first attempt score", "Case best score", "Hearts left (best)", "Case attempts", "XP", "Last active", "Certificate", ...LIK.map(x => "Feedback: " + x[1]), "Feedback: difficulty", "Feedback: recommend 0-10", "Feedback: liked", "Feedback: improve",
+  const head = ["Name", "Institution", "Year of study", "SimWar day", "Phone", "Date of birth", "Email", "Part 1 lessons done", "Check questions right first time", "Case first attempt score", "Case best score", "Hearts left (best)", "Case attempts", "XP", "Last active", "Certificate", ...LIK.map(x => "Feedback: " + x[1]), "Feedback: difficulty", "Feedback: recommend 0-10", "Feedback: liked", "Feedback: improve",
     ...CASE.steps.map((s, k) => `Case step ${k + 1} first try (${s.letter})`)];
   const lines = [head];
   rows.forEach(r => {
     const first = D.attempts.find(a => a.user_id === r.s.id && a.kind === "case");
-    lines.push([r.s.name, r.s.institution || "", r.s.year_of_study || "", r.s.phone || "", r.s.dob || "", r.s.email, `${r.done}/${r.nLessons}`, `${r.checks}/${r.maxChecks}`, r.first ?? "", r.best ?? "", r.hearts ?? "", r.runs, r.xp, r.last ? new Date(r.last).toISOString() : "", r.cert ? r.cert.code : "",
+    lines.push([r.s.name, r.s.institution || "", r.s.year_of_study || "", DAY(r.s.workshop_day), r.s.phone || "", r.s.dob || "", r.s.email, `${r.done}/${r.nLessons}`, `${r.checks}/${r.maxChecks}`, r.first ?? "", r.best ?? "", r.hearts ?? "", r.runs, r.xp, r.last ? new Date(r.last).toISOString() : "", r.cert ? r.cert.code : "",
       ...LIK.map(x => r.survey?.answers?.[x[0]] ?? ""), r.survey?.answers?.pace ?? "", r.survey?.answers?.recommend ?? "", r.survey?.answers?.liked ?? "", r.survey?.answers?.improve ?? "",
       ...CASE.steps.map((_, k) => first?.answers?.[k] ? (first.answers[k].ok ? "right" : "wrong") : "")]);
   });
@@ -264,7 +267,7 @@ function detail(id) {
   const atts = D.attempts.filter(a => a.user_id === id).slice().reverse();
   const name = a => a.kind === "case" ? CASE.title : (LESSONS.find(l => l.id === a.item_id)?.title || a.item_id);
   document.getElementById("dlgBody").innerHTML = `
-    <div style="display:flex;justify-content:space-between;gap:10px"><div><h2>${esc(s.name)}</h2><p class="muted">${esc(s.institution || "")} · ${esc(s.year_of_study || "")}<br>${esc(s.phone || "")} · born ${esc(s.dob || "–")} · ${esc(s.email)}</p></div><button class="btn ghost sm" id="cx">Close</button></div>
+    <div style="display:flex;justify-content:space-between;gap:10px"><div><h2>${esc(s.name)}</h2><p class="muted">${esc(s.institution || "")} · ${esc(s.year_of_study || "")} · SimWar day: ${DAY(s.workshop_day)}<br>${esc(s.phone || "")} · born ${esc(s.dob || "–")} · ${esc(s.email)}</p></div><button class="btn ghost sm" id="cx">Close</button></div>
     ${atts.length ? atts.map(a => `<div class="att"><h3>${a.kind === "case" ? "Case" : "Lesson"} · ${esc(name(a))} · ${a.score}/${a.max_score}${a.kind === "case" ? ` · ${a.hearts}♥ · ${a.survived ? "completed" : "out of hearts"}` : ""}</h3>
       <p class="muted">${fmtDate(a.created_at)} · ${a.seconds ? Math.round(a.seconds / 60) + " min" : ""}</p>
       <ul class="answers">${(a.answers || []).map(x => `<li><span class="mk ${x.ok ? "y" : "n"}">${x.ok ? "✓" : "✕"}</span><div>${esc(x.letter ? x.letter + ": " : "")}${esc(x.q)}<small>${x.first ? "Chose: " + esc(x.first) : "Not reached"}</small></div></li>`).join("")}</ul></div>`).join("")
