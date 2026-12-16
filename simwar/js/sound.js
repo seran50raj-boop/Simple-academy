@@ -59,6 +59,17 @@ function tone(freq, dur, { type = "sine", gain = 0.25, when = 0, slide = 0 } = {
   o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
 }
 function thud(freq = 70, dur = 0.18, gain = 0.4, when = 0) { tone(freq, dur, { type: "sine", gain, when, slide: -freq * 0.4 }); }
+/* a short burst of filtered noise: the finger striking the chest */
+function knock(freq = 900, dur = 0.04, gain = 0.25, when = 0) {
+  if (!on) return;
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + when, n = Math.ceil(a.sampleRate * dur);
+  const b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+  for (let k = 0; k < n; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / n, 3);
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = b; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 1.2; g.gain.value = gain;
+  src.connect(f); f.connect(g); g.connect(master); src.start(t);
+}
 
 /* ---------- real clinical recordings (see audio/CREDITS.md) ---------- */
 const AUDIO = new URL("../audio/", import.meta.url);
@@ -179,6 +190,14 @@ export const sound = {
   wrong() { tone(220, 0.28, { type: "sawtooth", gain: 0.08, slide: -60 }); },
   heartLost() { tone(392, 0.16, { type: "triangle", gain: 0.16 }); tone(262, 0.32, { type: "triangle", gain: 0.16, when: 0.14 }); },
   tap() { tone(1200, 0.03, { type: "triangle", gain: 0.05 }); },
+  /* percussion notes: resonant (normal lung), dull (fluid), hyper-resonant (air) */
+  percuss(kind) {
+    if (kind === "dull") { knock(1400, 0.03, 0.35); tone(240, 0.07, { gain: 0.32, slide: -40 }); tone(480, 0.05, { gain: 0.08 }); }
+    else if (kind === "hyper") { knock(500, 0.04, 0.3); tone(92, 0.62, { gain: 0.6, slide: -8 }); tone(184, 0.4, { gain: 0.16 }); tone(276, 0.25, { gain: 0.06 }); }
+    else { knock(800, 0.035, 0.3); tone(135, 0.26, { gain: 0.48, slide: -14 }); tone(270, 0.16, { gain: 0.1 }); }
+  },
+  beep(accent = false) { tone(accent ? 1760 : 1320, 0.05, { type: "square", gain: accent ? 0.09 : 0.07 }); },
+  ensureOn() { if (!on) this.toggle(); this.unlock(); },
   win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, { gain: 0.16, when: i * 0.12 })); },
   lose() { [392, 330, 262].forEach((f, i) => tone(f, 0.3, { type: "triangle", gain: 0.14, when: i * 0.2 })); },
 };

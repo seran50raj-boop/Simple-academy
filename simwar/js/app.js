@@ -144,12 +144,12 @@ function runCounters() {
   const tick = now => {
     const t = (now - t0) / 1000;
     if (crt) { const p = (t % 5) / 5; crt.textContent = p < 0.26 ? "0.0 s" : Math.min(4, (p - 0.26) / 0.74 * 5.4).toFixed(1) + " s"; }
-    if (glu) { const p = Math.min(1, (t % 4) / 2.6); const v = 6.2 - 3 * p; glu.textContent = v.toFixed(1); glu.setAttribute("fill", v < 4 ? "#ff5a46" : "#7ee0a8"); }
+    if (glu) { const p = Math.min(1, (t % 4) / 2.6); const v = 112 - 54 * p; glu.textContent = Math.round(v); glu.setAttribute("fill", v < 70 ? "#ff5a46" : "#7ee0a8"); }
     if (temp) { const p = Math.min(1, (t % 4) / 2.4); temp.textContent = (36.8 + 1.8 * p).toFixed(1) + "°C"; }
-    if (gup) { const p = Math.min(1, (t % 5) / 3.4); const v = 2.6 + 3.6 * p; gup.textContent = v.toFixed(1); gup.setAttribute("fill", v < 4 ? "#ff5a46" : "#7ee0a8"); }
+    if (gup) { const p = Math.min(1, (t % 5) / 3.4); const v = 47 + 65 * p; gup.textContent = Math.round(v); gup.setAttribute("fill", v < 70 ? "#ff5a46" : "#7ee0a8"); }
     counterRaf = requestAnimationFrame(tick);
   };
-  if (calm()) { if (crt) crt.textContent = "4.0 s"; if (glu) glu.textContent = "3.2"; if (temp) temp.textContent = "38.6°C"; if (gup) gup.textContent = "6.2"; return; }
+  if (calm()) { if (crt) crt.textContent = "4.0 s"; if (glu) glu.textContent = "58"; if (temp) temp.textContent = "38.6°C"; if (gup) gup.textContent = "112"; return; }
   counterRaf = requestAnimationFrame(tick);
 }
 /* swipe left to continue, like a feed */
@@ -992,21 +992,24 @@ function card() {
 }
 /* ---------- hands-on cards: order, dial, count, tap ---------- */
 const DO_ART = {
-  triangle: `<svg class="do-svg" viewBox="0 0 320 250" role="img" aria-label="A patient's chest from the front with his right arm raised">
-    <path d="M70 52C58 30 50 14 44 2h-20c8 18 18 40 30 60z" fill="#f4ddd0" stroke="#16171a" stroke-width="2.2" stroke-linejoin="round"/>
-    <path d="M70 52C90 40 120 36 160 36s70 4 90 16c12 8 16 24 16 40v18c0 40-6 80-14 128H86C78 190 72 150 72 110V92c0-14-2-28-2-40z" fill="#f4ddd0" stroke="#16171a" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M250 52c14 10 20 30 22 60l4 70" fill="none" stroke="#16171a" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M100 58c20 6 40 8 56 4M220 58c-20 6-40 8-56 4" fill="none" stroke="#c9a493" stroke-width="2" stroke-linecap="round"/>
-    <path d="M160 64v84" stroke="#c9a493" stroke-width="2.4" stroke-linecap="round"/>
-    <g fill="none" stroke="#e3c3b2" stroke-width="1.6" stroke-linecap="round"><path d="M92 84c24 8 46 10 64 8M228 84c-24 8-46 10-64 8M86 104c28 10 50 12 70 10M234 104c-28 10-50 12-70 10M84 126c30 10 52 12 72 10M236 126c-30 10-52 12-72 10M86 148c30 10 52 12 70 10M234 148c-30 10-52 12-70 10"/></g>
-    <path d="M78 80c10 10 30 14 46 14" fill="none" stroke="#c9a493" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 4"/>
-    <circle cx="124" cy="118" r="4" fill="#b98270"/><circle cx="196" cy="118" r="4" fill="#b98270"/>
-    <text x="40" y="244" font-family="Jost,sans-serif" font-size="11" fill="#8a8f99">His right side</text>
-    <path class="do-reveal" d="M80 78L118 100L120 118H82z" fill="rgba(31,122,77,.22)" stroke="#1f7a4d" stroke-width="2" stroke-dasharray="4 3"/>
-    <path data-zone="ok" d="M78 74L122 98L124 124H78z" fill="transparent"/>
-    <circle data-zone="2nd" cx="122" cy="76" r="14" fill="transparent"/>
-    <circle data-zone="low" cx="104" cy="182" r="22" fill="transparent"/>
-    <circle data-zone="mid" cx="160" cy="112" r="20" fill="transparent"/></svg>`,
+  triangle: `<svg class="do-svg" viewBox="0 0 320 260" role="img" aria-label="The right side of a patient's chest, lying flat with the right arm raised above the head. Ribs can be felt; count the spaces from the sternal angle">
+    <defs><clipPath id="trunk"><path d="M70 252V96C70 74 96 62 136 58L150 58L232 56C256 60 270 82 272 112L274 252Z"/></clipPath></defs>
+    <path d="M70 252V96C70 74 96 62 136 58L150 58L232 56C256 60 270 82 272 112L274 252Z" fill="#f4ddd0" stroke="#16171a" stroke-width="2.4" stroke-linejoin="round"/>
+    <g clip-path="url(#trunk)" fill="none" stroke="#d9b29f" stroke-width="2.6" stroke-linecap="round"><path d="M74 71.8Q170.0 65.0 266 48.2"/><path d="M74 90.8Q170.0 84.0 266 67.2"/><path d="M74 109.8Q170.0 103.0 266 86.2"/><path d="M74 128.8Q170.0 122.0 266 105.2"/><path d="M74 147.8Q170.0 141.0 266 124.2"/><path d="M74 166.8Q170.0 160.0 266 143.2"/><path d="M74 185.8Q170.0 179.0 266 162.2"/><path d="M74 204.8Q170.0 198.0 266 181.2"/><path d="M74 223.8Q170.0 217.0 266 200.2"/></g>
+    <path d="M136 58C126 40 124 18 128 -4H222C224 18 228 40 232 56C214 70 168 72 136 58Z" fill="#f4ddd0" stroke="#16171a" stroke-width="2.4" stroke-linejoin="round"/><path d="M150 50C160 40 170 30 176 -4" fill="none" stroke="#c99a86" stroke-width="1.8"/>
+    <path d="M140 60C150 70 168 74 186 72C204 74 222 66 232 58" fill="none" stroke="#c99a86" stroke-width="2"/>
+    <path d="M136 60C128 78 118 96 104 112" fill="none" stroke="#c99a86" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M232 58C238 80 240 110 236 140" fill="none" stroke="#c99a86" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="90" cy="117" r="5" fill="#b98270"/>
+    <path d="M70 72h10" stroke="#16171a" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="64" y="68" text-anchor="end" font-family="Jost,sans-serif" font-size="10" fill="#5c6068">Sternal</text>
+    <text x="64" y="80" text-anchor="end" font-family="Jost,sans-serif" font-size="10" fill="#5c6068">angle</text>
+    <text x="64" y="92" text-anchor="end" font-family="Jost,sans-serif" font-size="10" fill="#5c6068">(2nd rib)</text>
+    <text x="64" y="121" text-anchor="end" font-family="Jost,sans-serif" font-size="10" fill="#5c6068">nipple</text>
+    <text x="40" y="250" font-family="Jost,sans-serif" font-size="11" fill="#8a8f99">Front of chest</text><text x="300" y="250" text-anchor="end" font-family="Jost,sans-serif" font-size="11" fill="#8a8f99">Back</text>
+    <text x="10" y="16" font-family="Jost,sans-serif" font-size="11" fill="#8a8f99">His right side.</text><text x="10" y="30" font-family="Jost,sans-serif" font-size="11" fill="#8a8f99">Arm raised ↑</text>
+    <path class="do-reveal" d="M182 72L118 125L234 111Z" fill="rgba(31,122,77,.22)" stroke="#1f7a4d" stroke-width="2"/>
+    <rect data-zone="chest" x="70" y="56" width="204" height="196" fill="transparent"/></svg>`,
   pupils: `<svg class="do-svg" viewBox="0 0 320 170" role="img" aria-label="Two eyes, one pupil larger than the other">
     <path d="M44 38c16-12 34-16 50-14M184 38c16-12 34-16 50-14" fill="none" stroke="#3a2c26" stroke-width="4" stroke-linecap="round"/>
     <path d="M30 86c18-28 38-40 60-40s42 12 60 40c-18 28-38 40-60 40S48 114 30 86z" fill="#fff" stroke="#16171a" stroke-width="2.4"/>
@@ -1020,13 +1023,23 @@ const DO_ART = {
     <circle data-zone="ok" cx="90" cy="86" r="34" fill="transparent"/>
     <circle data-zone="normal" cx="230" cy="86" r="34" fill="transparent"/></svg>`,
 };
+/* the safe triangle: which space was tapped (rib k runs y = 34 + 19k - 24(x-72)/196), and is it between the borders? */
+function triangleJudge(x, y) {
+  const space = Math.floor((y - 34 + 24 * (x - 72) / 196) / 19);
+  if (y < 64 && x > 130) return [false, "That's the armpit itself. Come down onto the chest wall and count the spaces."];
+  if (space <= 3) return [false, `That's the ${space <= 2 ? "2nd" : "3rd"} space: too high. Count down from the sternal angle (the 2nd rib): the drain goes in the 4th or 5th space.`];
+  if (space >= 6) return [false, `That's the ${space}th space: too low. Below the 5th space you risk the liver on the right or the spleen on the left.`];
+  if (x < 116) return [false, "Right space, but too far forward: that's through the chest muscle (pectoralis major). Move back to the side of the chest."];
+  if (x > 234) return [false, "Right space, but too far back: behind the edge of the back muscle (latissimus dorsi) the drain kinks when he lies down. Come forward a little."];
+  return [true, ""];
+}
 const ZONE_WHY = {
   "2nd": "That's the 2nd space at the mid-clavicular line: too high and too far forward for a drain. Go to the side, level with the nipple.",
   low: "Too low. Below the 5th space you risk the liver on the right or the spleen on the left.",
   mid: "That's over the breastbone and the heart. Chest drains go in the side of the chest.",
   normal: "That pupil is small and normal. Look for the one that is larger than the other.",
 };
-const DO_LABEL = { order: "Put in order", dial: "Set the dial", count: "Count it", tap: "Tap the spot", cpr: "CPR rate" };
+const DO_LABEL = { order: "Put in order", dial: "Set the dial", count: "Count it", tap: "Tap the spot", cpr: "CPR rate", percuss: "Listen", match: "Match them" };
 /* CPR rate meter: 0–160 a minute on a half dial; green band 100–120 */
 const CPR_MIN = 60, CPR_MAX = 160, cprAng = r => -90 + 180 * (Math.min(CPR_MAX, Math.max(CPR_MIN, r)) - CPR_MIN) / (CPR_MAX - CPR_MIN);
 const cprArc = (a, b, col) => { const P = r => { const t = (cprAng(r) - 90) * Math.PI / 180; return `${(160 + 110 * Math.cos(t)).toFixed(1)} ${(150 + 110 * Math.sin(t)).toFixed(1)}`; };
@@ -1058,15 +1071,25 @@ function doCard(c, i, before) {
   } else if (c.kind === "dial") {
     const v = st.v ?? c.start, f = Math.min(1, v / 15);
     area = `<div class="do-dial"><svg class="do-svg" viewBox="0 0 320 210" role="img" aria-label="Oxygen flowmeter and reservoir mask">
-        <rect x="40" y="16" width="46" height="170" rx="14" fill="#eef3f7" stroke="#16171a" stroke-width="2.2"/>
-        ${Array.from({ length: 16 }, (_, k) => `<path d="M48 ${176 - k * 10}h${k % 5 ? 8 : 14}" stroke="#16171a" stroke-width="1.3"/>${k % 5 ? "" : `<text x="96" y="${180 - k * 10}" font-family="Jost,sans-serif" font-size="11" fill="#5c6068">${k}</text>`}`).join("")}
-        <circle class="do-ball" cx="72" cy="${176 - v * 10}" r="8" fill="#1f7a4d" stroke="#16171a" stroke-width="1.6"/>
-        <path d="M86 150C130 150 160 132 200 120" fill="none" stroke="#7fbce8" stroke-width="4" stroke-linecap="round"/>
-        <path d="M212 44c6-16 42-16 48 0l12 48c-10 22-62 22-72 0z" fill="#e9f6ff" fill-opacity=".9" stroke="#16171a" stroke-width="2.2" stroke-linejoin="round"/>
-        <path d="M222 70h28M224 82h24" stroke="#9cc6e4" stroke-width="2" stroke-linecap="round"/>
-        <path d="M236 108v14" stroke="#16171a" stroke-width="2.2"/>
-        <ellipse class="do-bag" cx="236" cy="${150 + 10 * (1 - f)}" rx="${14 + 22 * f}" ry="${8 + 26 * f}" fill="#bfe1f7" stroke="#16171a" stroke-width="2"/>
-        <text x="236" y="28" text-anchor="middle" font-family="Jost,sans-serif" font-size="11" fill="#5c6068">reservoir mask</text></svg>
+        <rect x="22" y="8" width="76" height="196" rx="10" fill="#f1f3f6" stroke="#16171a" stroke-width="2"/>
+        <rect x="36" y="14" width="48" height="14" rx="4" fill="#1f7a4d"/><text x="60" y="25" text-anchor="middle" font-family="Jost,sans-serif" font-size="10" font-weight="500" fill="#fff">OXYGEN</text>
+        <rect x="46" y="32" width="28" height="152" rx="12" fill="#fff" stroke="#16171a" stroke-width="2"/>
+        ${Array.from({ length: 16 }, (_, k) => `<path d="M52 ${176 - k * 9.4}h${k % 5 ? 6 : 12}" stroke="#16171a" stroke-width="1.2"/>${k % 5 ? "" : `<text x="80" y="${180 - k * 9.4}" font-family="Jost,sans-serif" font-size="10" fill="#5c6068">${k}</text>`}`).join("")}
+        <circle class="do-ball" cx="60" cy="${176 - v * 9.4}" r="7" fill="#1f7a4d" stroke="#16171a" stroke-width="1.5"/>
+        <circle cx="60" cy="194" r="9" fill="#2f3237" stroke="#16171a" stroke-width="1.5"/><path d="M54 194h12M60 188v12" stroke="#5c6068" stroke-width="1.4"/>
+        <path d="M98 182h10" stroke="#16171a" stroke-width="6" stroke-linecap="round"/>
+        <path d="M108 182C150 196 190 186 214 150" fill="none" stroke="#9cb4c4" stroke-width="7" stroke-linecap="round"/>
+        <path d="M108 182C150 196 190 186 214 150" fill="none" stroke="#eef6fb" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse cx="248" cy="74" rx="46" ry="58" fill="#f6e3d6" stroke="#16171a" stroke-width="2.2"/>
+        <path d="M226 58c6-3 12-3 16 0M256 58c6-3 12-3 16 0" fill="none" stroke="#16171a" stroke-width="2" stroke-linecap="round"/>
+        <path d="M204 84l-4 0M292 84l4 0" stroke="#16171a" stroke-width="2"/>
+        <path d="M202 88C210 92 220 92 224 94M294 88C286 92 276 92 272 94" fill="none" stroke="#7a8592" stroke-width="2"/>
+        <path d="M248 64c-10 0-26 24-28 40 4 14 52 14 56 0-2-16-18-40-28-40z" fill="#e9f6ff" fill-opacity=".88" stroke="#16171a" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="228" cy="100" r="4" fill="#fff" stroke="#16171a" stroke-width="1.4"/><circle cx="268" cy="100" r="4" fill="#fff" stroke="#16171a" stroke-width="1.4"/>
+        <rect x="241" y="116" width="14" height="14" rx="3" fill="#fff" stroke="#16171a" stroke-width="1.8"/>
+        <path d="M214 150C224 140 236 134 242 128" fill="none" stroke="#9cb4c4" stroke-width="7" stroke-linecap="round"/><path d="M214 150C224 140 236 134 242 128" fill="none" stroke="#eef6fb" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse class="do-bag" cx="248" cy="${158 + 6 * (1 - f)}" rx="${12 + 20 * f}" ry="${8 + 22 * f}" fill="#bfe1f7" stroke="#16171a" stroke-width="2"/>
+        <text x="300" y="200" text-anchor="end" font-family="Jost,sans-serif" font-size="11" fill="#5c6068">reservoir bag</text></svg>
       <div class="dial-ctl"><output class="dial-v">${v} <small>${esc(c.unit)}</small></output>
         <input type="range" min="${c.min}" max="${c.max}" step="1" value="${v}" aria-label="Oxygen flow" ${solved ? "disabled" : ""}>
         <button class="btn sm" data-set ${solved ? "disabled" : ""}>Set the flow</button></div></div>`;
@@ -1085,9 +1108,10 @@ function doCard(c, i, before) {
     area = `<div class="do-tap ${solved ? "solved" : ""}">${DO_ART[c.art]}</div>`;
   } else if (c.kind === "cpr") {
     const phase = solved ? "done" : st.phase || "ready", sc = st.score;
-    area = `<div class="do-cpr">${cprGauge(sc && phase !== "run" ? sc.avg : 0)}
+    area = `<div class="do-cpr ${st.metro ? "metro" : ""}">${cprGauge(sc && phase !== "run" ? sc.avg : 0)}
       ${phase === "run" ? `<p class="cpr-live"><span><b id="cprT">${c.secs}</b> s left</span><span><b id="cprN">0</b> compressions</span></p>` : ""}
-      ${phase === "ready" ? `<p class="body">The timer starts with your first push. Find a steady rhythm and hold it for ${c.secs} seconds. No metronome: that's the point.</p>` : ""}
+      ${phase === "ready" && st.metro ? `<p class="body"><b>Practice with the beat.</b> Push with every beep (110 a minute) for ${c.secs} seconds. Feel the rhythm: next you'll do it without the beat.</p>` : ""}
+      ${phase === "ready" && !st.metro ? `<p class="body">The timer starts with your first push. Find a steady rhythm and hold it for ${c.secs} seconds.${st.didMetro ? " This time without the beat: keep the rhythm you just practised." : " No metronome: that's the point."}</p>` : ""}
       ${phase === "ready" || phase === "run" ? `<button class="cpr-pad" data-cpr aria-label="Push. Tap here for each compression">
           <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M30 72c0-26 12-40 30-40s30 14 30 40" fill="#f4ddd0" stroke="#16171a" stroke-width="2.4"/><path d="M38 30c10-12 34-12 44 0l-4 12H42z" fill="#cfe4ff" stroke="#16171a" stroke-width="2.2" stroke-linejoin="round"/><path d="M60 8v14M53 16l7 7 7-7" fill="none" stroke="#16171a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>${phase === "run" ? "Push" : "Tap to start"}</span></button>` : ""}
@@ -1096,15 +1120,33 @@ function doCard(c, i, before) {
           <div><b>${sc.good}%</b><small>at 100–120 a minute</small></div>
           <div><b>${sc.n}</b><small>compressions</small></div></div>
           <div class="cpr-bar" aria-hidden="true"><i style="width:${sc.slow / Math.max(1, sc.n - 1) * 100}%" class="s"></i><i style="width:${sc.good}%" class="g"></i><i style="width:${sc.fast / Math.max(1, sc.n - 1) * 100}%" class="f"></i></div>
-          ${solved ? "" : `<button class="btn sm ghost" data-cpragain>Try again</button>`}` : ""}</div>`;
+          ${st.metroDone ? `<p class="body cpr-note">That was with the beat. Now keep the same rhythm on your own.</p><button class="btn sm" data-cprsolo>Try without the beat</button>` :
+            solved ? "" : t.length ? `<div class="cpr-next"><button class="btn sm" data-cprmetro>Practise with a beat (110 a minute)</button><button class="btn sm ghost" data-cpragain>Try again without</button></div>` : ""}` : ""}</div>`;
   }
+  if (c.kind === "percuss") {
+    const keys = c.notes.map(n => n.k);
+    st.mystery = st.mystery || keys[Math.floor(Math.random() * keys.length)];
+    st.picked = st.picked || [];
+    area = `<div class="pc-notes">${c.notes.map(n => `<button class="pc-note" data-note="${n.k}"><span class="pc-ic" aria-hidden="true">♪</span><b>${esc(n.t)}</b><small>${esc(n.d)}</small></button>`).join("")}</div>
+      <div class="pc-quiz"><button class="btn sm pc-play" data-mystery>${st.heard ? "Play the mystery note again" : "Play the mystery note"}</button>
+      ${st.heard ? `<p class="body" style="margin:8px 0 6px">Which note was that?</p><div class="opts">${c.notes.map(n => { const p = st.picked.includes(n.k), ok = n.k === st.mystery;
+        return `<button class="opt ${p ? (ok ? "right" : "wrong") : solved && ok ? "right" : solved ? "dim" : ""}" data-pcpick="${n.k}" ${p || solved ? "disabled" : ""}>${esc(n.t)}</button>`; }).join("")}</div>` : ""}</div>`;
+  } else if (c.kind === "match") {
+    st.order = st.order || shuffled(c.lines.length); st.ans = st.ans || {}; st.bad = st.bad || [];
+    const full = c.lines.every((_, k) => st.ans[k]);
+    area = `<div class="mt-key">${c.keys.map(([k, t]) => `<span><b>${k}</b> ${esc(t)}</span>`).join("")}</div>
+      <ol class="mt-lines">${st.order.map(k => { const ln = c.lines[k], a = solved ? ln.k : st.ans[k];
+        return `<li class="${solved ? "ok" : st.bad.includes(k) ? "bad" : ""}"><p>${esc(ln.t)}</p><div class="mt-pick" role="group" aria-label="Which part of SBAR?">${c.keys.map(([kk]) => `<button class="mt-b ${a === kk ? "on" : ""}" data-mt="${k}:${kk}" aria-pressed="${a === kk}" ${solved ? "disabled" : ""}>${kk}</button>`).join("")}</div></li>`; }).join("")}</ol>
+      ${solved ? "" : `<button class="btn sm" data-mtcheck ${full ? "" : "disabled"}>Check my answers</button>`}`;
+  }
+  const cprOpen = c.kind === "cpr" && st.cleared;
   const lastOk = t.length && t[t.length - 1];
   return `<p class="eyebrow" style="display:flex;align-items:center;gap:8px">Question ${before + 1} <span class="mode learn">Hands-on · ${DO_LABEL[c.kind]}</span></p>
     <h1 class="md">${esc(c.q)}</h1>
     ${area}
     ${t.length ? `<div class="feedback ${lastOk ? "ok" : "no"}" role="status"><b>${lastOk && L.practice ? "Correct." : lastOk ? `Correct. +${triesXp(QXP, t.length)} XP${t.length > 1 ? ` <small>(try ${t.length})</small>` : ""}` : `Not quite. Try again${t.length < 2 && !L.practice ? " for +5 XP" : ""}.`}</b><p>${esc(last || "")}</p></div>` : ""}
     <div class="spacer"></div>
-    <button class="btn" data-next ${solved ? "" : "disabled"}>Continue</button>`;
+    <button class="btn" data-next ${solved || cprOpen ? "" : "disabled"}>Continue</button>`;
 }
 function judgeDo(i, ok, why) {
   L.tries[i] = L.tries[i] || [];
@@ -1126,7 +1168,7 @@ function wireDo(c, i) {
   });
   if (c.kind === "dial") {
     const r = root.querySelector(".do-dial input"), out = root.querySelector(".dial-v"), ball = root.querySelector(".do-ball"), bag = root.querySelector(".do-bag");
-    if (r) r.oninput = () => { const v = +r.value, f = Math.min(1, v / 15); st.v = v; out.innerHTML = `${v} <small>${esc(c.unit)}</small>`; ball.setAttribute("cy", 176 - v * 10); bag.setAttribute("rx", 14 + 22 * f); bag.setAttribute("ry", 8 + 26 * f); bag.setAttribute("cy", 150 + 10 * (1 - f)); };
+    if (r) r.oninput = () => { const v = +r.value, f = Math.min(1, v / 15); st.v = v; out.innerHTML = `${v} <small>${esc(c.unit)}</small>`; ball.setAttribute("cy", 176 - v * 9.4); bag.setAttribute("rx", 12 + 20 * f); bag.setAttribute("ry", 8 + 22 * f); bag.setAttribute("cy", 158 + 6 * (1 - f)); };
     const set = $("[data-set]");
     if (set) set.onclick = () => { const v = st.v ?? c.start; v >= c.okMin && v <= c.okMax ? judgeDo(i, true, c.why) : judgeDo(i, false, c.low); };
   }
@@ -1142,18 +1184,53 @@ function wireDo(c, i) {
     $$("[data-copt]").forEach(b => b.onclick = () => { const k = +b.dataset.copt, o = c.options[k]; (st.picked = st.picked || []).push(k); judgeDo(i, o.ok, o.why); });
   }
   if (c.kind === "cpr") wireCpr(c, i, st);
+  if (c.kind === "percuss") {
+    $$("[data-note]").forEach(b => b.onclick = () => { sound.ensureOn(); sound.percuss(b.dataset.note); b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit"); });
+    const m = $("[data-mystery]");
+    if (m) m.onclick = () => { sound.ensureOn(); sound.percuss(st.mystery); if (!st.heard) { st.heard = true; L.stay = true; card(); setTimeout(() => $("[data-pcpick]")?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 60); } };
+    $$("[data-pcpick]").forEach(b => b.onclick = () => {
+      const k = b.dataset.pcpick, ok = k === st.mystery; st.picked.push(k);
+      const name = c.notes.find(n => n.k === k).t;
+      judgeDo(i, ok, ok ? c.why[st.mystery] : `Not ${name.toLowerCase()}. Tap the three notes above to compare, then play the mystery note again.`);
+    });
+  }
+  if (c.kind === "match") {
+    $$("[data-mt]").forEach(b => b.onclick = () => { const [k, kk] = b.dataset.mt.split(":"); st.ans[+k] = kk; st.bad = st.bad.filter(x => x !== +k); sound.tap(); L.stay = true; card(); });
+    const chk = $("[data-mtcheck]");
+    if (chk) chk.onclick = () => {
+      const wrong = c.lines.map((ln, k) => st.ans[k] === ln.k ? -1 : k).filter(k => k >= 0);
+      if (!wrong.length) return judgeDo(i, true, c.why);
+      st.bad = wrong; wrong.forEach(k => delete st.ans[k]);
+      judgeDo(i, false, `${c.lines.length - wrong.length} of ${c.lines.length} right. The lines marked in red need another look: ${c.why}`);
+    };
+  }
   if (c.kind === "tap") {
     const svg = root.querySelector(".do-tap svg"); if (!svg || (L.tries[i] || []).includes(true)) return;
     svg.onclick = e => {
       const z = e.target.closest("[data-zone]")?.dataset.zone;
-      if (z === "ok") judgeDo(i, true, c.why);
+      if (z === "chest") {
+        const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+        const m = svg.getScreenCTM(); if (!m) return;
+        const { x, y } = p.matrixTransform(m.inverse());
+        const [ok, why] = triangleJudge(x, y);
+        judgeDo(i, ok, ok ? c.why : why);
+      } else if (z === "ok") judgeDo(i, true, c.why);
       else judgeDo(i, false, ZONE_WHY[z] || c.miss);
     };
   }
 }
 
+let metroTimer = null;
 function wireCpr(c, i, st) {
-  const again = $("[data-cpragain]"); again && (again.onclick = () => { st.phase = "ready"; st.score = null; L.stay = true; card(); });
+  clearInterval(metroTimer);
+  const again = $("[data-cpragain]"); again && (again.onclick = () => { st.phase = "ready"; st.score = null; st.metro = false; L.stay = true; card(); });
+  const mbtn = $("[data-cprmetro]"); mbtn && (mbtn.onclick = () => { sound.ensureOn(); st.phase = "ready"; st.score = null; st.metro = true; st.metroDone = false; L.stay = true; card(); });
+  if (st.metro && (st.phase || "ready") !== "ask") {      /* the beat starts at once, so they can hear it before the first push */
+    const per = 60000 / (c.bpm || 110); let n = 0;
+    const beat = () => { const w = root.querySelector(".do-cpr.metro"); if (!w) { clearInterval(metroTimer); return; } sound.beep(n++ % 4 === 0); w.classList.remove("tick"); void w.offsetWidth; w.classList.add("tick"); };
+    metroTimer = setInterval(beat, per); beat();
+  }
+  const solo = $("[data-cprsolo]"); solo && (solo.onclick = () => { st.phase = "ready"; st.score = null; st.metro = false; st.metroDone = false; st.didMetro = true; L.stay = true; card(); });
   const pad = $("[data-cpr]"); if (!pad) return;
   let ts = [], timer = null, raf = 0;
   const needle = root.querySelector(".cpr-needle"), rateEl = root.querySelector(".cpr-rate");
@@ -1166,8 +1243,10 @@ function wireCpr(c, i, st) {
   };
   const tick = () => { show(live()); raf = requestAnimationFrame(tick); };
   const finish = () => {
-    clearInterval(timer); cancelAnimationFrame(raf); document.onkeydown = null;
+    clearInterval(timer); cancelAnimationFrame(raf); clearInterval(metroTimer); document.onkeydown = null;
     const sc = st.score = cprScore(ts, c.secs); st.phase = "ask";
+    if (st.metro) { st.metro = false; st.metroDone = true; L.stay = true; card(); sound.right(); return; }
+    if (st.didMetro) st.cleared = true;
     const okRate = sc.avg >= 100 && sc.avg <= 120, okSteady = sc.good >= 70;
     let why;
     if (okRate && okSteady) why = `Average ${Math.round(sc.avg)} a minute, ${sc.good}% of pushes in the green band. ${c.why}`;
@@ -1181,6 +1260,7 @@ function wireCpr(c, i, st) {
     pad.classList.remove("hit"); void pad.offsetWidth; pad.classList.add("hit");
     if (ts.length === 1) {
       st.phase = "run"; pad.querySelector("span").textContent = "Push";
+
       pad.insertAdjacentHTML("beforebegin", `<p class="cpr-live"><span><b id="cprT">${c.secs}</b> s left</span><span><b id="cprN">0</b> compressions</span></p>`);
       root.querySelector(".do-cpr .body")?.remove();
       const end = now + c.secs * 1000;
@@ -1372,13 +1452,17 @@ function caseEnd(survived) {
     <h2>Your decisions</h2>
     <ul class="answers">${answers.map(a => `<li><span class="mk ${a.ok ? "y" : "n"}" aria-label="${a.ok ? "Right first time" : "Not first time"}">${a.ok ? "✓" : "✕"}</span><div>${esc(a.letter)}: ${esc(a.q)}<small>${a.first ? "You chose: " + esc(a.first) : "Not reached"}</small></div></li>`).join("")}</ul>
     ${syncLine()}
-    ${CUR.main && courseComplete() ? `<button class="btn red" data-cert>${store.cert ? "Open my certificate" : "Get my certificate"}</button>` : ""}
-    <button class="btn ${CUR.main && courseComplete() ? "ghost" : "red"}" data-again>Try ${CUR.main ? "the case" : "this patient"} again</button>
+    ${CUR.main && partOneDone() ? `<div class="more-pts after-case"><p class="eyebrow" style="margin:0">Before your certificate · optional</p>
+      <p class="body" style="margin:4px 0 8px">Two more patients to practise on. They don't change your certificate.</p>
+      <div class="pt-row">${PRACTICE.map(pc => { const b = store.practiceBest(pc.id); return `<button class="pt-card" data-pcase="${pc.id}"><b>${esc(pc.title)}</b><small>${esc(pc.teaser)}</small><span class="pt-st">${b ? (b.survived ? "✓ Done · go again" : "Tried · go again") : `${pc.steps.length} decisions`}</span></button>`; }).join("")}</div></div>` : ""}
+    ${courseComplete() ? `<button class="btn red" data-cert>${store.cert ? "Open my certificate" : "Get my certificate"}</button>` : ""}
+    <button class="btn ${courseComplete() ? "ghost" : "red"}" data-again>Try ${CUR.main ? "the case" : "this patient"} again</button>
     <button class="btn ghost" data-home>Back to the course</button></div></div>
     ${guide("assess", caseTrack(-1, k => !!(C.picked[k] && C.picked[k].some(j => CUR.steps[k].options[j].ok))))}`);
   setTimeout(checkBadges, 400);
   if (survived) { confetti(200); sound.win(); setTimeout(() => sound.startMonitor(CUR.outro.vitals.HR[0], CUR.outro.vitals.SpO2[0], false), 900); }
   $("[data-again]").onclick = () => caseIntro(CUR);
+  $$("[data-pcase]").forEach(b => b.onclick = () => caseIntro(PRACTICE.find(pc => pc.id === b.dataset.pcase)));
   $("[data-cert]") && ($("[data-cert]").onclick = () => openCertificate());
   $("[data-home]").onclick = () => home();
   wireSync();

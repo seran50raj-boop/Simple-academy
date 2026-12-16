@@ -149,12 +149,12 @@ export const SCENES = {
     <path d="M40 90c26-38 60-54 100-54s74 16 100 54c-26 38-60 54-100 54S66 128 40 90z" fill="#fff" stroke="${INK}" stroke-width="2.4"/>
     <circle cx="140" cy="90" r="34" fill="#7aa6c9" stroke="${INK}" stroke-width="2.4"/><circle class="s-pupil" cx="140" cy="90" r="18" fill="${INK}"/>
     <g class="s-torch"><rect x="250" y="120" width="56" height="16" rx="6" fill="${INK}" transform="rotate(-25 278 128)"/><path d="M250 118 176 96 186 120z" fill="#fff3b0" opacity=".85"/></g>`),
-  "disability:2": svg("Glucose: the meter counts down below four", `
+  "disability:2": svg("Glucose: the meter counts down below 70 milligrams per decilitre", `
     <rect x="98" y="34" width="124" height="120" rx="22" fill="${INK}"/><rect x="114" y="50" width="92" height="56" rx="8" fill="#20252c"/>
     <text class="s-glu" x="160" y="90" text-anchor="middle" font-family="Jost,sans-serif" font-size="30" fill="#ff7a66"></text>
-    <text x="160" y="132" text-anchor="middle" font-family="Jost,sans-serif" font-size="12" fill="#b8bcc6">mmol/L</text>
+    <text x="160" y="132" text-anchor="middle" font-family="Jost,sans-serif" font-size="12" fill="#b8bcc6">mg/dL</text>
     <g class="s-drop"><path d="M60 70c-8 12-10 18-10 22a10 10 0 0 0 20 0c0-4-2-10-10-22z" fill="${RED}"/></g>
-    <text x="236" y="96" font-family="Jost,sans-serif" font-size="15" fill="${RED}">Below 4?</text><text x="236" y="114" font-family="Jost,sans-serif" font-size="15" fill="${RED}">Treat it.</text>`),
+    <text x="236" y="96" font-family="Jost,sans-serif" font-size="15" fill="${RED}">Below 70?</text><text x="236" y="114" font-family="Jost,sans-serif" font-size="15" fill="${RED}">Treat it.</text>`),
   "disability:3": svg("Drugs: the drug chart, then pinpoint pupils from opioids", `
     <rect x="40" y="30" width="120" height="130" rx="10" fill="#fff" stroke="${INK}" stroke-width="2.4"/>
     <path d="M56 56h88M56 76h70M56 96h80M56 116h60" stroke="#cfd3da" stroke-width="4" stroke-linecap="round"/>
@@ -407,7 +407,7 @@ Object.assign(SCENES, {
     ${T(160, 150, "Low O₂ or low BP can drop the GCS", { a: "middle", size: 12 })}`),
   "disability:r1": svg("Hypoglycaemia: give glucose and watch the number climb", `
     <rect x="40" y="34" width="110" height="112" rx="22" fill="${INK}"/><rect x="54" y="48" width="82" height="52" rx="8" fill="#20252c"/>
-    <text class="s-glu-up" x="95" y="84" text-anchor="middle" font-family="Jost,sans-serif" font-size="28" fill="#ff7a66"></text>${T(95, 124, "mmol/L", { a: "middle", size: 12, fill: "#b8bcc6" })}
+    <text class="s-glu-up" x="95" y="84" text-anchor="middle" font-family="Jost,sans-serif" font-size="28" fill="#ff7a66"></text>${T(95, 124, "mg/dL", { a: "middle", size: 12, fill: "#b8bcc6" })}
     <path class="s-flow2" d="M160 90H196" stroke="${GREEN}" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round"/>
     <rect x="206" y="52" width="40" height="76" rx="8" fill="#fff" stroke="${INK}" stroke-width="2.2"/><rect x="210" y="70" width="32" height="54" rx="5" fill="#fff3b0"/>${T(226, 98, "10%", { a: "middle", size: 12 })}
     ${T(226, 146, "Oral if safe", { a: "middle", size: 12 })}${T(160, 170, "otherwise IV glucose or IM glucagon", { a: "middle", size: 12 })}`),
@@ -468,9 +468,182 @@ Object.assign(SCENES, {
     ${T(88, 78, "CODE", { a: "middle", size: 12, fill: RED, w: 500 })}${T(88, 94, "BLUE", { a: "middle", size: 12, fill: RED, w: 500 })}
     <g class="s-ring"><path d="M40 62c-8 10-8 30 0 40M136 62c8 10 8 30 0 40" fill="none" stroke="${RED}" stroke-width="3" stroke-linecap="round"/></g>
     <g class="s-team"><rect x="176" y="54" width="96" height="78" rx="12" fill="${GREEN}" stroke="${INK}" stroke-width="2.4"/><path d="M224 70l-12 22h12l-6 22 18-28h-12l6-16z" fill="#fff"/>${T(224, 150, "Defibrillator (AED)", { a: "middle", size: 12 })}</g>`),
-  "bls:2": svg("Compress: heel of the hand on the lower half of the sternum, 5 to 6 centimetres deep, 100 to 120 a minute", `${lying}
-    <g class="s-cpr"><path d="M136 44h48v12c0 18-10 34-24 40c-14-6-24-22-24-40z" fill="#cfe4ff" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M150 18v28M170 18v28" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M150 18v28M170 18v28" stroke="#cfe4ff" stroke-width="6" stroke-linecap="round"/></g>
-    <path d="M214 92v38M208 98l6-6 6 6M208 124l6 6 6-6" fill="none" stroke="${RED}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-    ${T(226, 116, "5–6 cm", { size: 12, fill: RED, w: 500 })}
-    ${T(20, 46, "100–120 a minute", { size: 13, w: 500 })}${T(20, 64, "Full recoil · 30:2", { size: 12 })}${T(20, 82, "Pauses under 10 s", { size: 12 })}`),
+
+});
+
+/* ---------- signs of life: two kinds of patient ---------- */
+const sol = k => svg(k ? "Signs of life: assess with ABCDE" : "No signs of life: start CPR", `
+  <g transform="translate(10 66)"><circle cx="18" cy="28" r="10" fill="${SKIN}" stroke="${INK}" stroke-width="2"/><path d="M28 30h52c6 0 8 4 8 8v4H28z" fill="#a9c0dd" stroke="${INK}" stroke-width="2"/><rect x="0" y="42" width="96" height="5" rx="2.5" fill="#e6e8ec"/></g>
+  <path d="M112 84l26-22 26 22-26 22z" fill="#fff" stroke="${INK}" stroke-width="2.2"/>${T(138, 88, "?", { a: "middle", size: 16, w: 500 })}
+  ${T(138, 124, "Signs of life?", { a: "middle", size: 11.5, w: 500 })}
+  <path d="M164 84C180 84 182 50 200 50" fill="none" stroke="${k ? "#c4c8cf" : RED}" stroke-width="${k ? 2 : 3.2}"/>
+  <path d="M164 84C180 84 182 128 200 128" fill="none" stroke="${k ? GREEN : "#c4c8cf"}" stroke-width="${k ? 3.2 : 2}"/>
+  <g class="${k ? "" : "s-pulse"}" style="transform-origin:252px 50px"><rect x="200" y="30" width="108" height="40" rx="12" fill="${k ? "#f4f5f7" : "#fdecea"}" stroke="${k ? "#c4c8cf" : RED}" stroke-width="2"/>
+    ${T(254, 47, "No", { a: "middle", size: 10.5, fill: k ? "#8a8f99" : RED, w: 500 })}${T(254, 62, "CPR · BLS", { a: "middle", size: 13, fill: k ? "#8a8f99" : INK, w: 500 })}</g>
+  <g class="${k ? "s-pulse" : ""}" style="transform-origin:252px 128px"><rect x="200" y="108" width="108" height="40" rx="12" fill="${k ? "#e6f5ee" : "#f4f5f7"}" stroke="${k ? GREEN : "#c4c8cf"}" stroke-width="2"/>
+    ${T(254, 125, "Yes", { a: "middle", size: 10.5, fill: k ? GREEN : "#8a8f99", w: 500 })}${T(254, 140, "A B C D E", { a: "middle", size: 13, fill: k ? INK : "#8a8f99", w: 500 })}</g>
+  ${T(14, 172, k ? "Responds · breathes · moves · has a pulse" : "No response · no normal breathing · no pulse", { size: 11.5, fill: k ? GREEN : RED, w: 500 })}`);
+Object.assign(SCENES, { "sol:0": sol(0), "sol:1": sol(1) });
+
+/* ---------- <C>: catastrophic haemorrhage first ---------- */
+const LEG = `<path d="M20 118C60 108 130 106 190 110C220 112 250 114 270 112L300 108L304 132L270 136C240 140 200 142 150 142C100 142 50 140 20 138Z" fill="${SKIN}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`;
+Object.assign(SCENES, {
+  "xh:0": svg("Catastrophic haemorrhage: bright red blood spurting from a thigh wound and pooling fast", `
+    <rect x="10" y="150" width="300" height="6" rx="3" fill="#e6e8ec"/>${LEG}
+    <path d="M134 112c4-2 10-2 14 0" stroke="${RED}" stroke-width="5" stroke-linecap="round"/>
+    <g class="s-spurt"><path d="M140 110C136 80 150 60 168 58" fill="none" stroke="${RED}" stroke-width="4" stroke-linecap="round"/><path d="M142 110C146 86 166 74 186 78" fill="none" stroke="${RED}" stroke-width="3" stroke-linecap="round"/></g>
+    <ellipse class="s-pool" cx="160" cy="152" rx="70" ry="5" fill="${RED}" opacity=".75"/>
+    ${T(14, 30, "Spurting or pouring blood", { size: 13, fill: RED, w: 500 })}${T(14, 48, "Can kill in 2–3 minutes", { size: 12 })}`),
+  "xh:1": svg("Where catastrophic bleeding happens: limbs, the junctions (neck, armpit, groin) and the scalp", `
+    <g transform="translate(110 14)"><circle cx="50" cy="16" r="13" fill="${SKIN}" stroke="${INK}" stroke-width="2"/>
+      <path d="M36 34h28l14 10-8 46-6-30v84H52V104h-4v40H36V60l-6 30-8-46z" fill="${SKIN}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+      ${[[50, 4, 0], [50, 32, 1], [32, 44, 2], [68, 44, 2], [42, 96, 3], [58, 96, 3], [22, 80, 4], [78, 80, 4], [43, 124, 4], [57, 124, 4]].map(([x, y, i]) => `<g class="q" style="--i:${i}"><circle cx="${x}" cy="${y}" r="5" fill="${RED}"/><circle class="s-pulse" style="transform-origin:${x}px ${y}px" cx="${x}" cy="${y}" r="8" fill="none" stroke="${RED}" stroke-width="1.5" opacity=".6"/></g>`).join("")}</g>
+    ${T(14, 36, "Scalp", { size: 12 })}${T(14, 54, "Neck", { size: 12 })}${T(14, 72, "Armpits", { size: 12 })}${T(14, 112, "Groin", { size: 12 })}
+    ${T(306, 96, "Limbs", { a: "end", size: 12 })}${T(306, 114, "(arms, thighs)", { a: "end", size: 11, fill: "#8a8f99" })}
+    ${T(306, 160, "Not internal: that is C", { a: "end", size: 11, fill: "#8a8f99" })}`),
+  "xh:2": svg("Stop it: firm direct pressure, then a tourniquet high and tight on the limb with the time written, or pack a junctional wound", `
+    <rect x="10" y="150" width="300" height="6" rx="3" fill="#e6e8ec"/>${LEG}
+    <path d="M134 112c4-2 10-2 14 0" stroke="${RED}" stroke-width="5" stroke-linecap="round"/>
+    <g class="q" style="--i:0"><path d="M118 92c10 6 28 6 38 0l-2 22h-34z" fill="#cfe4ff" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>${T(137, 84, "Press", { a: "middle", size: 11 })}</g>
+    <g class="q" style="--i:1"><rect x="64" y="104" width="16" height="42" rx="4" fill="#20252c"/><rect x="58" y="96" width="28" height="7" rx="3" fill="#20252c"/>
+      <rect x="44" y="60" width="54" height="22" rx="6" fill="#fff" stroke="${INK}" stroke-width="1.8"/>${T(71, 75, "T 14:05", { a: "middle", size: 11, w: 500 })}
+      ${T(14, 48, "Tourniquet: high and tight", { size: 12 })}</g>
+    <g class="q" style="--i:2">${T(306, 30, "Then A B C D E", { a: "end", size: 13, fill: GREEN, w: 500 })}</g>
+    ${T(14, 30, "Bleeding stopped?", { size: 13, fill: RED, w: 500 })}`),
+});
+
+/* ---------- BLS compressions: straight arms, the chest goes down 5–6 cm and all the way back up, blood reaches the brain ---------- */
+SCENES["bls:2"] = svg("Chest compressions seen from the side: straight arms, interlocked hands on the lower half of the breastbone, the chest goes down 5 to 6 centimetres and comes all the way back up, and each push sends blood from the heart to the brain", `
+  <g class="s-push">
+    <path d="M132 40C128 52 130 60 134 66H166C170 60 172 52 168 40C162 36 138 36 132 40Z" fill="#c9d6e8" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="150" cy="22" r="13" fill="${SKIN}" stroke="${INK}" stroke-width="2"/>
+    <path d="M136 44L146 102M164 44L154 102" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>
+    <path d="M136 44L141 72M164 44L159 72" stroke="#5c7fae" stroke-width="8.5" stroke-linecap="round"/>
+    <path d="M141 72L146 102M159 72L154 102" stroke="${SKIN}" stroke-width="8.5" stroke-linecap="round"/>
+    <ellipse cx="150" cy="110" rx="17" ry="7" fill="${SKIN}" stroke="${INK}" stroke-width="2"/>
+    <path d="M136 108c4-6 24-6 28 0" fill="none" stroke="${INK}" stroke-width="1.6"/>
+    <path d="M140 106v4M146 105v5M152 105v5M158 106v4" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/></g>
+  <circle cx="44" cy="128" r="17" fill="${SKIN}" stroke="${INK}" stroke-width="2"/>
+  <ellipse class="s-brain" cx="40" cy="123" rx="10" ry="7" fill="#f6a6b8"/>
+  <path d="M60 158V132C72 126 88 122 102 120V134H198V120C232 120 270 124 306 128V158Z" fill="#a9c0dd" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+  <g class="s-chest"><path d="M100 120C120 116 180 116 200 120V138H100Z" fill="#a9c0dd"/><path d="M100 120C120 116 180 116 200 120" fill="none" stroke="${INK}" stroke-width="2"/></g>
+  <path class="s-heartsq" d="M150 154c-10-4-16-10-16-16a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 6-6 12-6 16z" fill="${RED}" style="transform-origin:150px 154px"/>
+  <path d="M140 144C118 144 80 142 56 130" fill="none" stroke="${SOFT}" stroke-width="4" stroke-linecap="round"/>
+  <path class="s-bflow" d="M140 144C118 144 80 142 56 130" fill="none" stroke="${RED}" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 22"/>
+  <rect x="10" y="158" width="300" height="6" rx="3" fill="#e6e8ec"/>
+  <path d="M212 88v16M207 93l5-5 5 5M207 99l5 5 5-5" fill="none" stroke="${RED}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  ${T(222, 94, "5–6 cm down", { size: 11.5, fill: RED, w: 500 })}${T(222, 108, "all the way up", { size: 11.5, fill: GREEN, w: 500 })}
+  ${T(14, 26, "100–120 a minute", { size: 13, w: 500 })}${T(14, 44, "Straight arms", { size: 12 })}${T(14, 60, "30:2 · pauses < 10 s", { size: 12 })}
+  ${T(14, 100, "Blood to the brain", { size: 11.5, fill: RED, w: 500 })}`);
+
+/* ---------- recovery position, seen from above ---------- */
+SCENES["disability:r2"] = svg("Recovery position seen from above: on the side, hand under the cheek, near arm at a right angle, top knee bent to stop the roll, head tilted back", `
+  <rect x="6" y="6" width="308" height="168" rx="14" fill="#f4f5f7"/>
+  <path d="M86 64C110 56 170 56 196 62C206 64 210 72 208 82C206 92 200 98 190 100C160 104 110 104 88 98C80 94 76 72 86 64Z" fill="#a9c0dd" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M196 70L300 72L300 86L198 90Z" fill="#5c6f8a" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M192 80L222 132L268 134L268 148L214 146L178 92Z" fill="#5c6f8a" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="60" cy="78" r="17" fill="${SKIN}" stroke="${INK}" stroke-width="2"/><path d="M46 88c4 4 8 6 12 6" stroke="${INK}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <path d="M92 62L92 30L62 24" fill="none" stroke="#a9c0dd" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 62L92 30L62 24" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".15"/>
+  <ellipse cx="56" cy="22" rx="8" ry="5" fill="${SKIN}" stroke="${INK}" stroke-width="1.6"/>
+  <path d="M100 96L112 126L64 104" fill="none" stroke="#a9c0dd" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 96L112 126L64 104" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".15"/>
+  <ellipse cx="60" cy="99" rx="9" ry="5" fill="${SKIN}" stroke="${INK}" stroke-width="1.6"/>
+  ${q(0, `<circle cx="38" cy="104" r="9" fill="${GREEN}"/>${T(38, 108, "1", { a: "middle", size: 11, fill: "#fff", w: 500 })}${T(20, 150, "1 Hand under the cheek", { size: 11 })}`)}
+  ${q(1, `<circle cx="76" cy="20" r="9" fill="${GREEN}"/>${T(76, 24, "2", { a: "middle", size: 11, fill: "#fff", w: 500 })}${T(120, 26, "2 Near arm at a right angle, palm up", { size: 11 })}`)}
+  ${q(2, `<circle cx="226" cy="122" r="9" fill="${GREEN}"/>${T(226, 126, "3", { a: "middle", size: 11, fill: "#fff", w: 500 })}${T(238, 104, "3 Top knee bent:", { size: 11 })}${T(238, 118, "stops the roll", { size: 11 })}`)}
+  ${q(3, `<circle cx="38" cy="58" r="9" fill="${GREEN}"/>${T(38, 62, "4", { a: "middle", size: 11, fill: "#fff", w: 500 })}${T(20, 166, "4 Head tilted back, mouth down: fluid drains", { size: 11 })}`)}`);
+
+/* ---------- log roll, seen from above: one leader at the head, three at the side, one to examine the back ---------- */
+const person2 = (x, y, c, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})"><circle cx="0" cy="0" r="9" fill="${SKIN}" stroke="${INK}" stroke-width="1.8"/><path d="M-13 6c0-6 6-9 13-9s13 3 13 9v4h-26z" fill="${c}" stroke="${INK}" stroke-width="1.6"/></g>`;
+const logroll = k => svg(["A team of five: the leader holds the head and neck, three at the side, one examines the back", "On the leader's count the patient rolls as one unit, head, neck and spine in line", "With the patient on the side, examine the whole back and spine", "On the count, roll back flat as one unit"][k], `
+  <rect x="58" y="70" width="226" height="56" rx="10" fill="#e6e8ec"/>
+  <g class="${k === 1 || k === 2 ? "s-roll2" : k === 3 ? "s-rollback" : ""}" style="transform-origin:170px 126px">
+    <circle cx="80" cy="98" r="14" fill="${SKIN}" stroke="${INK}" stroke-width="2"/>
+    <path d="M96 80h96c10 0 14 6 14 18s-4 18-14 18H96c-4-6-4-30 0-36z" fill="#a9c0dd" stroke="${INK}" stroke-width="2"/>
+    <path d="M206 84h68v8h-68zM206 104h68v8h-68z" fill="#5c6f8a" stroke="${INK}" stroke-width="1.6"/>
+    <path class="s-spine" d="M100 98H270" stroke="${RED}" stroke-width="2.4" stroke-dasharray="3 4" opacity="0"/></g>
+  ${person2(40, 98, RED, 90)}<path d="M52 88l14 2M52 108l14-2" stroke="${SKIN}" stroke-width="5" stroke-linecap="round"/>
+  ${person2(116, 150, BLUE)}${person2(170, 150, BLUE)}${person2(240, 150, BLUE)}${person2(170, 44, "#0e7c86", 180)}
+  <path d="M116 138v-14M170 138v-14M240 138v-14" stroke="${SKIN}" stroke-width="5" stroke-linecap="round"/>
+  ${T(14, 22, ["Leader holds the head", "“Ready, brace, roll”", "Look at the whole back", "Roll back as one"][k], { size: 13, fill: k ? GREEN : RED, w: 500 })}
+  ${k === 0 ? T(306, 22, "3 at the side · 1 looks", { a: "end", size: 11.5 }) : ""}
+  ${k === 2 ? `<g class="q" style="--i:0">${T(306, 22, "Spine · wounds · burns", { a: "end", size: 11.5, fill: RED })}</g>` : ""}`);
+Object.assign(SCENES, { "logroll:0": logroll(0), "logroll:1": logroll(1), "logroll:2": logroll(2), "logroll:3": logroll(3) });
+
+/* ---------- C: the heart as a pump. Shock from a problem before, at, after or around the pump ---------- */
+const pump = k => {
+  const lowTank = k === 1, weak = k === 2, wide = k === 3, squeeze = k === 4;
+  const speed = k === 0 ? 1.2 : 3.2, pw = wide ? 14 : 8;
+  const flow = (d, w = 8) => `<path d="${d}" fill="none" stroke="#f3c2bb" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path class="s-pflow" style="animation-duration:${speed}s" d="${d}" fill="none" stroke="${RED}" stroke-width="${Math.max(3, w - 4)}" stroke-linecap="round" stroke-dasharray="6 14"/>`;
+  const on = j => j === k ? RED : INK;
+  return svg(["The circulation as a pump: a tank of blood, the pump, the pipes and the tissues", "Before the pump: not enough blood coming in, from bleeding or dehydration", "At the pump: the pump itself fails, from a heart attack or an arrhythmia", "After the pump: the pipes are too wide and leaky, from sepsis or anaphylaxis", "Around the pump: something squeezes or blocks the pump, from tamponade, tension pneumothorax or a big clot in the lung"][k], `
+    ${flow("M84 120H126", 8)}${flow(`M194 96H${wide ? 246 : 240}V64H284`, pw)}${flow("M300 92V150H52V138", 8)}
+    <rect x="20" y="58" width="64" height="80" rx="10" fill="#fff" stroke="${on(1)}" stroke-width="${k === 1 ? 3 : 2}"/>
+    <rect class="${lowTank ? "s-drain2" : ""}" x="24" y="${lowTank ? 112 : 72}" width="56" height="${lowTank ? 22 : 62}" rx="6" fill="${RED}" opacity=".8"/>
+    ${lowTank ? `<path class="s-drip2" d="M52 144c-3 5-4 7-4 9a4 4 0 0 0 8 0c0-2-1-4-4-9z" fill="${RED}"/>` : ""}
+    ${T(52, 50, "Tank · veins", { a: "middle", size: 11, fill: on(1) })}
+    ${squeeze ? `<circle class="s-squeeze2" cx="160" cy="104" r="46" fill="#f8d9b8" stroke="${AMBER}" stroke-width="3" opacity=".9" style="transform-origin:160px 104px"/>` : ""}
+    <g class="${weak ? "s-pumpweak" : squeeze ? "s-pumpsq" : "s-pumpok"}" style="transform-origin:160px 104px">
+      <path d="M160 140c-26-12-38-28-38-44a19 19 0 0 1 38-6 19 19 0 0 1 38 6c0 16-12 32-38 44z" fill="${weak ? "#e9a39a" : RED}" stroke="${on(2)}" stroke-width="${k === 2 ? 3 : 2}"/>
+      ${weak ? `<path d="M150 92l8 10-6 8 10 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` : ""}</g>
+    ${T(160, 172, squeeze ? "Pump · squeezed" : "Pump", { a: "middle", size: 11, fill: k === 2 || k === 4 ? RED : INK })}
+    <rect x="276" y="48" width="38" height="44" rx="8" fill="#fff" stroke="${on(3)}" stroke-width="${k === 3 ? 3 : 2}"/>${T(295, 74, "tissue", { a: "middle", size: 10 })}
+    ${wide ? `<g class="s-leak">${[200, 222, 246].map(x => `<path d="M${x} ${x > 240 ? 76 : 106}c-2 4-3 6-3 7a3 3 0 0 0 6 0c0-1-1-3-3-7z" fill="${RED}"/>`).join("")}</g>` : ""}
+    ${T(250, 46, "Pipes · arteries", { a: "middle", size: 10.5, fill: on(3) })}
+    ${T(14, 18, ["Tank → pump → pipes → tissue → back", "Before the pump: hypovolaemic", "At the pump: cardiogenic", "After the pump: distributive", "Around the pump: obstructive"][k], { size: 12.5, fill: k ? RED : INK, w: 500 })}`);
+};
+Object.assign(SCENES, { "pump:0": pump(0), "pump:1": pump(1), "pump:2": pump(2), "pump:3": pump(3), "pump:4": pump(4) });
+
+/* ---------- B: why too much oxygen raises CO2 in COPD ---------- */
+const alv = (x, open, cls = "") => `<g class="${cls}"><circle cx="${x}" cy="62" r="${open ? 30 : 22}" fill="${open ? "#e3f1fb" : "#f1e6e6"}" stroke="${INK}" stroke-width="2"/></g>`;
+Object.assign(SCENES, {
+  "copd:0": svg("Ventilation and perfusion: oxygen opens up blood vessels next to poorly ventilated air sacs, so blood bypasses the good air sacs and carbon dioxide is not cleared", `
+    ${alv(90, true)}${alv(230, false)}${T(90, 66, "good air", { a: "middle", size: 11 })}${T(230, 66, "poor air", { a: "middle", size: 11 })}
+    <path d="M20 128H300" stroke="#f3c2bb" stroke-width="10" stroke-linecap="round"/>
+    <path d="M90 92V122" stroke="${RED}" stroke-width="7" stroke-linecap="round"/>
+    <path class="s-vopen" d="M230 86V122" stroke="${RED}" stroke-width="3" stroke-linecap="round" style="transform-origin:230px 104px"/>
+    <g class="s-co2up">${[200, 214, 228, 242, 256].map((x, i) => `<circle cx="${x}" cy="${142 + (i % 2) * 8}" r="4" fill="#7a7f8a"/>`).join("")}${T(266, 152, "CO₂", { size: 11, fill: "#5c6068" })}</g>
+    ${T(14, 18, "High O₂ opens vessels by the poor air sacs", { size: 12.5, fill: RED, w: 500 })}${T(14, 172, "Blood passes air sacs that can't clear CO₂", { size: 11.5 })}`),
+  "copd:1": svg("Haldane effect: as oxygen binds haemoglobin, carbon dioxide is pushed off into the blood", `
+    <circle cx="160" cy="92" r="44" fill="${SOFT}" stroke="${RED}" stroke-width="2.4"/>${T(160, 97, "Hb", { a: "middle", size: 18, w: 500, fill: RED })}
+    <g class="s-o2in">${[[100, 46], [220, 46], [96, 130], [224, 130]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${O2}"/>${T(x, y + 4, "O₂", { a: "middle", size: 8.5, fill: "#fff", w: 500 })}`).join("")}</g>
+    <g class="s-co2out">${[[160, 48], [204, 92], [116, 92]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#7a7f8a"/>${T(x, y + 4, "CO₂", { a: "middle", size: 7.5, fill: "#fff", w: 500 })}`).join("")}</g>
+    ${T(14, 18, "O₂ pushes CO₂ off haemoglobin", { size: 12.5, fill: RED, w: 500 })}${T(14, 172, "More CO₂ dissolved in the blood", { size: 11.5 })}`),
+  "copd:2": svg("Rising carbon dioxide: drowsiness, a flapping tremor, a warm bounding pulse, then respiratory acidosis and arrest", `
+    <rect x="200" y="40" width="96" height="78" rx="12" fill="#20252c"/>${T(248, 62, "PaCO₂", { a: "middle", size: 11, fill: "#b8bcc6" })}
+    <text class="s-co2n" x="248" y="94" text-anchor="middle" font-family="Jost,sans-serif" font-size="24" fill="#ff7a66">↑</text>${T(248, 110, "pH ↓", { a: "middle", size: 11, fill: "#ff7a66" })}
+    <circle cx="96" cy="86" r="34" fill="${SKIN}" stroke="${INK}" stroke-width="2.2"/>
+    <path class="s-droop" d="M80 82c4 3 8 3 12 0M102 82c4 3 8 3 12 0" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M86 102c6 2 14 2 20 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+    <g class="s-z">${T(132, 56, "z", { size: 16 })}${T(144, 44, "z", { size: 12 })}</g>
+    ${T(14, 18, "CO₂ narcosis", { size: 12.5, fill: RED, w: 500 })}${T(14, 150, "Drowsy · flapping tremor · bounding pulse", { size: 11.5 })}${T(14, 168, "Then acidosis and respiratory arrest", { size: 11.5 })}`),
+  "copd:3": svg("Target saturation 88 to 92 percent with a controlled Venturi mask, then check a blood gas", `
+    <path d="M70 60c20-14 50-14 70 0l-6 50c-16 10-42 10-58 0z" fill="#e3f1fb" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+    <rect x="92" y="110" width="26" height="22" rx="5" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="92" y="132" width="26" height="12" rx="3" fill="#2563c9"/>${T(105, 162, "28%", { a: "middle", size: 12, w: 500, fill: BLUE })}
+    <rect x="186" y="54" width="110" height="70" rx="12" fill="#20252c"/>${T(241, 76, "SpO₂ target", { a: "middle", size: 11, fill: "#b8bcc6" })}${T(241, 106, "88–92%", { a: "middle", size: 22, fill: "#7ee0a8", w: 500 })}
+    ${T(14, 18, "Controlled oxygen, not none", { size: 12.5, fill: GREEN, w: 500 })}${T(186, 146, "Check a blood gas", { size: 11.5 })}`),
+});
+
+/* ---------- D: the brain needs pressure and oxygen ---------- */
+Object.assign(SCENES, {
+  "brain:0": svg("Cerebral perfusion pressure equals mean arterial pressure minus intracranial pressure: as pressure inside the skull rises, blood flow to the brain falls", `
+    <ellipse cx="96" cy="92" rx="66" ry="58" fill="#fff" stroke="${INK}" stroke-width="3"/>
+    <path class="s-icp" d="M96 92m-50 0a50 44 0 1 0 100 0a50 44 0 1 0-100 0" fill="#f9d9e6" stroke="#c2367a" stroke-width="2" style="transform-origin:96px 92px"/>
+    <path d="M96 170V146" stroke="${RED}" stroke-width="7" stroke-linecap="round"/><path class="s-bin" d="M96 172V140" stroke="#fff" stroke-width="3" stroke-dasharray="4 8" stroke-linecap="round"/>
+    ${T(196, 66, "CPP = MAP − ICP", { size: 15, w: 500 })}
+    ${T(196, 92, "Low BP → less flow", { size: 12, fill: RED })}${T(196, 110, "Swelling → less flow", { size: 12, fill: RED })}
+    ${T(196, 140, "Keep BP up, O₂ up", { size: 12.5, fill: GREEN, w: 500 })}
+    ${T(14, 18, "The brain needs pressure", { size: 12.5, w: 500 })}`),
+  "brain:1": svg("Secondary brain injury: hypoxia, low blood pressure, low or high glucose, high carbon dioxide and fever all damage the injured brain further", `
+    ${[["Low O₂", 0], ["Low BP", 1], ["Glucose < 70 or > 180", 2], ["High CO₂", 3], ["Fever", 4]].map(([t, i]) => q(i, `<rect x="${i % 2 ? 166 : 14}" y="${34 + Math.floor(i / 2) * 44}" width="140" height="34" rx="10" fill="#fdecea" stroke="${RED}" stroke-width="1.6"/>${T((i % 2 ? 166 : 14) + 70, 56 + Math.floor(i / 2) * 44, t, { a: "middle", size: 12, w: 500 })}`)).join("")}
+    ${T(14, 20, "Second hits you can prevent", { size: 12.5, fill: RED, w: 500 })}`),
+  "brain:2": svg("A blown pupil after head injury: a growing clot pushes the brain down onto the third cranial nerve, and the pupil on the same side becomes large and unreactive", `
+    <path d="M30 96C30 52 64 26 110 26S190 52 190 96c0 26-12 42-26 52H56C42 138 30 122 30 96z" fill="#fff" stroke="${INK}" stroke-width="3"/>
+    <path d="M44 96C44 62 72 40 110 40S176 62 176 96c0 20-8 34-20 42H64C52 130 44 116 44 96z" fill="#f9d9e6" stroke="#c2367a" stroke-width="1.6"/>
+    <path class="s-clot" d="M46 80C50 58 66 44 84 40C72 56 64 74 62 96z" fill="${RED}" style="transform-origin:50px 70px"/>
+    <path class="s-shift" d="M110 40V134" stroke="#c2367a" stroke-width="2" stroke-dasharray="4 4" style="transform-origin:110px 134px"/>
+    <path d="M80 140l6 12" stroke="#d6a400" stroke-width="3" stroke-linecap="round"/>${T(60, 172, "3rd nerve squeezed", { size: 10.5 })}
+    <path d="M214 92c14-20 30-28 46-28s32 8 46 28c-14 20-30 28-46 28s-32-8-46-28z" fill="#fff" stroke="${INK}" stroke-width="2.2"/>
+    <circle cx="260" cy="92" r="18" fill="#7aa6c9"/><circle class="s-blow" cx="260" cy="92" r="7" fill="${INK}" style="transform-origin:260px 92px"/>
+    ${T(260, 140, "Same side: big, fixed", { a: "middle", size: 11, fill: RED, w: 500 })}
+    ${T(14, 18, "Clot on the left → left pupil blows", { size: 12.5, fill: RED, w: 500 })}`),
 });
