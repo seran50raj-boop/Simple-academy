@@ -54,6 +54,9 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const fmt = d => d ? new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "–";
 const $ = s => root.querySelector(s);
 let S = null;
+/* same matching as the database: lower case; for Gmail ignore dots and anything after a + */
+const normEmail = e => { e = String(e || "").trim().toLowerCase(); const [u, d] = e.split("@"); return d === "gmail.com" || d === "googlemail.com" ? u.split("+")[0].replace(/\./g, "") + "@gmail.com" : e; };
+let swByEmail = new Map();
 
 function signIn(err = "") {
   root.innerHTML = `<div class="card signin"><img class="logo" src="./simwar/assets/simdia-logo.svg" alt="Simdia"><h2>Instructor sign-in</h2>
@@ -83,17 +86,20 @@ async function start() {
     root.innerHTML = `<div class="card signin"><h2>Not on the faculty list</h2><p>${esc(session.user.email)} isn't an instructor.</p><button class="ghost" id="so">Sign out</button></div>`;
     $("#so").onclick = async () => { await sb.auth.signOut(); signIn(); }; return;
   }
-  const [l, c, a, f] = await Promise.all([
+  const [l, c, a, f, al, st] = await Promise.all([
     sb.from("academy_learners").select("*").order("added_at", { ascending: false }),
     sb.from("academy_codes").select("*").order("created_at", { ascending: false }),
     sb.from("academy_activity").select("*").order("at", { ascending: false }).limit(150),
     sb.storage.from("academy").list(COURSE, { limit: 100 }),
+    sb.from("ps2_allowed").select("*").order("added_at", { ascending: false }),
+    sb.from("ps2_students").select("id,email,name,institution,updated_at"),
   ]);
-  S = { me: session.user.email, learners: l.data || [], codes: c.data || [], activity: a.data || [], files: f.data || [] };
+  S = { me: session.user.email, learners: l.data || [], codes: c.data || [], activity: a.data || [], files: f.data || [], allowed: al.data || [], sw: st.data || [] };
   render();
 }
 
 function render() {
+  swByEmail = new Map(S.sw.map(x => [normEmail(x.email), x]));
   const stored = new Map(S.files.map(x => [x.name, x]));
   const missing = FILES.filter(n => !stored.has(n));
   const last7 = S.activity.filter(x => Date.now() - new Date(x.at) < 7 * 864e5);
@@ -101,18 +107,19 @@ function render() {
     <div class="top"><img class="logo" src="./simwar/assets/simdia-logo.svg" alt="Simdia"><h1>Instructor dashboard</h1><span class="muted">${esc(S.me)}</span><button class="ghost" id="so">Sign out</button></div>
     <div class="tiles">
       <a class="tile" href="./simwar/dashboard.html"><b>SimWar 2026 results →</b><span class="muted">Students, scores, feedback, certificates</span></a>
+      <a class="tile" href="#sw-access"><b>${S.allowed.length} on the SimWar list</b><span class="muted">${S.allowed.filter(x => swByEmail.has(normEmail(x.email))).length} signed up so far</span></a>
       <div class="tile"><b>${S.learners.filter(x => x.active).length} approved learner${S.learners.filter(x => x.active).length === 1 ? "" : "s"}</b><span class="muted">for CS One</span></div>
       <div class="tile"><b>${new Set(last7.map(x => x.email)).size} active this week</b><span class="muted">${last7.length} module opens</span></div>
       <div class="tile"><b class="${missing.length ? "bad" : "ok"}">${missing.length ? `${missing.length} files not uploaded` : "Course content locked away"}</b><span class="muted">${FILES.length - missing.length} of ${FILES.length} files in the private store</span></div>
     </div>
     <div class="grid2">
-      <div class="card"><h2>Approve learners</h2>
+      <div class="card"><h2>CS One: approve learners</h2>
         <p class="muted">One per line. Add a name after a comma if you like: <code>priya@college.in, Priya Nair</code></p>
         <textarea id="bulk" placeholder="email, name"></textarea>
         <div class="row"><div class="field"><label for="nt">Note (optional, e.g. batch)</label><input id="nt" placeholder="CS One · Jan 2027 batch"></div><button id="add">Approve</button></div>
         <p class="muted" id="addmsg"></p>
       </div>
-      <div class="card"><h2>Class codes</h2>
+      <div class="card"><h2>CS One: class codes</h2>
         <p class="muted">Share a code with a whole batch. Anyone who signs in and enters it is approved automatically.</p>
         <div class="row"><div class="field"><label for="mx">Uses allowed</label><input id="mx" type="number" min="1" value="40"></div><div class="field"><label for="cn">Note</label><input id="cn" placeholder="Batch or college"></div><button id="mk">Create code</button></div>
         <div class="tbl"><table><thead><tr><th>Code</th><th>Used</th><th>Note</th><th></th></tr></thead><tbody>
@@ -121,7 +128,25 @@ function render() {
         </tbody></table></div>
       </div>
     </div>
-    <div class="card"><h2>Approved learners</h2>
+    <div class="card" id="sw-access"><h2>SimWar 2026 access list</h2>
+      <p class="muted">Only these emails can sign in to the SimWar pre-course, save progress and get a certificate. Faculty always have access. Gmail addresses match even if a student types capitals or dots differently.</p>
+      <div class="grid2">
+        <div style="display:grid;gap:10px">
+          <label for="swbulk">Add emails: one per line, optionally with a name after a comma (<code>priya@gmail.com, Priya Nair</code>). You can paste straight from a spreadsheet.</label>
+          <textarea id="swbulk" placeholder="email, name"></textarea>
+          <div class="row"><div class="field"><label for="swsrc">Note (optional)</label><input id="swsrc" placeholder="e.g. OSMECON late registrations"></div><button id="swadd">Add to the list</button></div>
+          <label class="muted" style="display:flex;align-items:center;gap:8px">or upload a CSV with an email column <input id="swcsv" type="file" accept=".csv,text/csv,text/plain" style="width:auto;border:0;padding:0"></label>
+          <p class="muted" id="swmsg"></p>
+        </div>
+        <div style="display:grid;gap:8px;align-content:start">
+          <b style="font-weight:500">Signed in but not on the list</b>
+          <div class="tbl" style="max-height:200px"><table><tbody id="swout"></tbody></table></div>
+        </div>
+      </div>
+      <div class="row"><div class="field"><label for="swq">Search the list</label><input id="swq" placeholder="Name or email"></div><button class="ghost" id="swexp">Download list (CSV)</button></div>
+      <div class="tbl"><table><thead><tr><th>Email</th><th>Name</th><th>Signed up</th><th>Added</th><th>Note</th><th></th></tr></thead><tbody id="swt"></tbody></table></div>
+    </div>
+    <div class="card"><h2>CS One: approved learners</h2>
       <div class="row"><div class="field"><label for="q">Search</label><input id="q" placeholder="Name or email"></div></div>
       <div class="tbl"><table><thead><tr><th>Email</th><th>Name</th><th>Status</th><th>Added</th><th>Last opened</th><th></th></tr></thead><tbody id="lt"></tbody></table></div>
     </div>
@@ -148,6 +173,61 @@ function render() {
     root.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!confirm(`Remove ${b.dataset.del}? They will lose access to CS One.`)) return; await sb.from("academy_learners").delete().eq("email", b.dataset.del); start(); });
   };
   drawLearners(); $("#q").oninput = drawLearners;
+
+  /* ---- SimWar access list ---- */
+  const listed = new Set(S.allowed.map(x => normEmail(x.email)));
+  const drawSw = () => {
+    const q = ($("#swq").value || "").toLowerCase();
+    const rows = S.allowed.filter(x => (x.email + " " + (x.first_name || "") + " " + (x.last_name || "")).toLowerCase().includes(q));
+    $("#swt").innerHTML = rows.map(x => { const st = swByEmail.get(normEmail(x.email)); const nm = [x.first_name, x.last_name].filter(Boolean).join(" ");
+      return `<tr><td>${esc(x.email)}</td><td>${esc(st?.name || nm)}</td><td>${st ? `<span class="pill">Yes</span>` : `<span class="pill off">Not yet</span>`}</td><td>${fmt(x.added_at)}</td><td class="muted">${esc(x.source || "")}</td>
+        <td><button class="sm ghost" data-swdel="${esc(x.email)}">Remove</button></td></tr>`; }).join("") || `<tr><td colspan="6" class="muted">${q ? "No match." : "Nobody on the list yet."}</td></tr>`;
+    root.querySelectorAll("[data-swdel]").forEach(b => b.onclick = async () => {
+      if (!confirm(`Remove ${b.dataset.swdel} from the SimWar list? They won't be able to sign in or save progress. Their past progress is kept.`)) return;
+      const { error } = await sb.from("ps2_allowed").delete().eq("email", b.dataset.swdel);
+      if (error) return alert(error.message); start();
+    });
+  };
+  drawSw(); $("#swq").oninput = drawSw;
+  const outside = S.sw.filter(x => !listed.has(normEmail(x.email)));
+  $("#swout").innerHTML = outside.map(x => `<tr><td>${esc(x.email)}<br><span class="muted">${esc(x.name || "")}</span></td><td style="text-align:right"><button class="sm" data-swin="${esc(x.email)}" data-nm="${esc(x.name || "")}">Give access</button></td></tr>`).join("") || `<tr><td class="muted">Nobody.</td></tr>`;
+  root.querySelectorAll("[data-swin]").forEach(b => b.onclick = async () => {
+    const { error } = await sb.from("ps2_allowed").insert({ email: b.dataset.swin.toLowerCase(), first_name: b.dataset.nm || null, source: "Added from the dashboard" });
+    if (error) return alert(error.message); start();
+  });
+  /* read pasted lines or a CSV: find the email in each line; other columns become the name */
+  const parse = text => {
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const head = lines[0] && !/@/.test(lines[0]) ? lines[0].split(",").map(h => h.trim().toLowerCase()) : null;
+    return lines.map(l => {
+      const cells = l.split(/[,\t]/).map(c => c.trim().replace(/^"|"$/g, ""));
+      const ei = cells.findIndex(c => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c));
+      if (ei < 0) return /@/.test(l) ? { bad: l } : null;
+      const rest = cells.filter((_, k) => k !== ei && cells[k]);
+      let first = null, last = null;
+      if (head) { const fi = head.findIndex(h => /first/.test(h)), li = head.findIndex(h => /last|surname/.test(h)); first = fi >= 0 ? cells[fi] || null : rest[0] || null; last = li >= 0 ? cells[li] || null : null; }
+      else { first = rest.join(" ") || null; }
+      return { email: cells[ei].toLowerCase(), first_name: first, last_name: last };
+    }).filter(Boolean);
+  };
+  const addRows = async text => {
+    const rows = parse(text), bad = rows.filter(r => r.bad), good = rows.filter(r => !r.bad);
+    if (bad.length) { $("#swmsg").innerHTML = `<span class="bad">These lines don't have a valid email: ${bad.map(b => esc(b.bad)).join("; ")}</span>`; return; }
+    const seen = new Set(listed), fresh = [];
+    for (const r of good) { const k = normEmail(r.email); if (!seen.has(k)) { seen.add(k); fresh.push(r); } }
+    if (!fresh.length) { $("#swmsg").textContent = good.length ? "Everyone there is already on the list." : "No emails found."; return; }
+    const source = $("#swsrc").value.trim() || "Added from the dashboard";
+    const { error } = await sb.from("ps2_allowed").insert(fresh.map(r => ({ ...r, source })));
+    if (error) { $("#swmsg").innerHTML = `<span class="bad">${esc(error.message)}</span>`; return; }
+    alert(`Added ${fresh.length} email${fresh.length === 1 ? "" : "s"}${good.length > fresh.length ? ` (${good.length - fresh.length} already on the list)` : ""}.`);
+    start();
+  };
+  $("#swadd").onclick = () => addRows($("#swbulk").value);
+  $("#swcsv").onchange = async e => { const f = e.target.files[0]; if (f) addRows(await f.text()); };
+  $("#swexp").onclick = () => {
+    const csv = "Email,First name,Last name,Signed up,Added,Note\n" + S.allowed.map(x => [x.email, x.first_name, x.last_name, swByEmail.has(normEmail(x.email)) ? "yes" : "no", x.added_at, x.source].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "simwar-access-list.csv"; a.click();
+  };
   $("#add").onclick = async () => {
     const rows = $("#bulk").value.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => { const [e, ...n] = l.split(","); return { email: e.trim().toLowerCase(), name: n.join(",").trim() || null }; });
     const bad = rows.filter(r => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email));
