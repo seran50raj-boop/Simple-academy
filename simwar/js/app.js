@@ -443,6 +443,8 @@ function signIn(err = "") {
     const email = $("#email").value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("#err").textContent = "Please enter a valid email address."; return; }
     const btn = $("#f .btn"); btn.disabled = true; btn.textContent = "Sending…";
+    /* only registered delegates: check the list before a code is sent (the database checks again on every save) */
+    try { const { data, error } = await sb.rpc("ps2_email_allowed", { p_email: email }); if (!error && data === false) { btn.disabled = false; btn.textContent = "Email me a sign-in code"; $("#err").textContent = NOT_LISTED; return; } } catch (_) {}
     try { await auth.sendCode(email); pendingEmail = email; codeScreen(); }
     catch (ex) { btn.disabled = false; btn.textContent = "Email me a sign-in code"; $("#err").textContent = friendly(ex); }
   };
@@ -791,7 +793,7 @@ function home() {
   checkBadges();
   const gm = $(".gmap"), here = $(".gstop.next") || $(".gstop.done:last-of-type");
   if (gm && here) gm.scrollLeft = Math.max(0, here.offsetLeft - gm.clientWidth / 2);
-  $("[data-out]").onclick = async () => { await auth.signOut(); pendingEmail = ""; signIn(); };
+  $("[data-out]").onclick = async () => { await auth.signOut(); accessOk = null; pendingEmail = ""; signIn(); };
   $("[data-tour]").onclick = () => { tourReset(); tour("home", true); };
   wireSync();
   tour("home");
@@ -1469,8 +1471,25 @@ function caseEnd(survived) {
 }
 
 /* ================= routing ================= */
-function route() {
-  if (!auth.user) return signIn();
+const NOT_LISTED = "This email isn't on the SimWar 2026 list. Use the email you registered for OSMECON 2026 with, or ask the organisers to add you.";
+let accessOk = null;
+async function hasAccess() {
+  if (accessOk !== null) return accessOk;
+  try { const { data, error } = await sb.rpc("ps2_has_access"); accessOk = error ? true : data !== false; } catch (_) { accessOk = true; }
+  return accessOk;
+}
+function notListed() {
+  show(`<div class="bar"><span class="brand"><b>SIMple Academy</b> · ${esc(COURSE.event)}</span></div>
+    <p class="eyebrow red" style="margin:0">Registered delegates only</p>
+    <h1 class="md">This email isn't on the SimWar 2026 list.</h1>
+    <p class="body">You're signed in as <b>${esc(auth.user?.email)}</b>. The pre-course is open to registered OSMECON 2026 delegates. If you registered with a different email, sign out and use that one. Otherwise, ask the organisers to add you.</p>
+    <div class="spacer"></div>
+    <button class="btn" data-out>Sign out and use another email</button>`);
+  $("[data-out]").onclick = async () => { await auth.signOut(); accessOk = null; pendingEmail = ""; signIn(); };
+}
+async function route() {
+  if (!auth.user) { accessOk = null; return signIn(); }
+  if (!(await hasAccess())) return notListed();
   if (!auth.profile || !auth.profile.institution || !auth.profile.institution_state || !auth.profile.consent_at) return profileScreen();
   home();
 }
