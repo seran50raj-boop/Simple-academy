@@ -695,3 +695,20 @@ Object.assign(SCENES, {
     ${T(260, 140, "Same side: big, fixed", { a: "middle", size: 11, fill: RED, w: 500 })}
     ${T(14, 18, "Clot on the left → left pupil blows", { size: 12.5, fill: RED, w: 500 })}`),
 });
+
+/* ---------- C: in trauma, blood on the floor and four more ---------- */
+const floor4 = k => {
+  const names = ["On the floor", "Chest", "Abdomen", "Pelvis", "Long bones"];
+  const zone = (j, body) => `<g class="${j === k ? "s-pulse" : ""}" style="transform-origin:110px 92px;opacity:${j === k ? 1 : .16}">${body}</g>`;
+  return svg(`Blood in trauma: ${names[k]}. The five places are the floor, the chest, the abdomen, the pelvis and the long bones`, `
+    ${zone(0, `<ellipse cx="110" cy="164" rx="92" ry="10" fill="${RED}" opacity=".7"/><ellipse cx="58" cy="100" rx="14" ry="8" fill="${RED}" opacity=".7"/>`)}
+    <g transform="translate(64 6)"><circle cx="46" cy="16" r="13" fill="${SKIN}" stroke="${INK}" stroke-width="2"/>
+      <path d="M30 34h32l14 10-6 50-8-34v40l6 56H52l-6-46-6 46H28l6-56V60l-8 34-6-50z" fill="${SKIN}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/></g>
+    ${zone(1, `<ellipse cx="100" cy="56" rx="9" ry="13" fill="${RED}"/><ellipse cx="120" cy="56" rx="9" ry="13" fill="${RED}"/>`)}
+    ${zone(2, `<ellipse cx="110" cy="84" rx="16" ry="11" fill="${RED}"/>`)}
+    ${zone(3, `<path d="M94 102c8-6 24-6 32 0l-4 12c-8 4-16 4-24 0z" fill="${RED}"/>`)}
+    ${zone(4, `<ellipse cx="102" cy="134" rx="6" ry="16" fill="${RED}"/><ellipse cx="118" cy="134" rx="6" ry="16" fill="${RED}"/>`)}
+    ${names.map((n, j) => T(214, 58 + j * 22, `${j + 1}  ${n}`, { size: j === k ? 14 : 12.5, fill: j === k ? RED : "#8a8f99", w: j === k ? 500 : 400 })).join("")}
+    ${T(214, 24, "On the floor", { size: 12.5, w: 500 })}${T(214, 40, "and four more", { size: 12.5, w: 500 })}`);
+};
+Object.assign(SCENES, { "floor4:0": floor4(0), "floor4:1": floor4(1), "floor4:2": floor4(2), "floor4:3": floor4(3), "floor4:4": floor4(4) });

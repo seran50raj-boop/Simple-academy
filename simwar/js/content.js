@@ -163,7 +163,7 @@ export const LESSONS = [
         items: [
           { t: "Oxygen to a target", d: "Aim for SpO₂ 94–98%. If at risk of CO₂ retention (for example COPD), aim for 88–92%." },
           { t: "Wheeze", d: "Give a nebulised bronchodilator." },
-          { t: "Tension pneumothorax", d: "Absent breath sounds, hyper-resonance, deviated trachea and falling BP: decompress immediately." },
+          { t: "Tension pneumothorax", d: "Absent breath sounds, hyper-resonance, deviated trachea and falling BP: decompress immediately. Watch out: positive pressure ventilation (bag-valve-mask, intubation, a ventilator) pushes air into the pleural space with every breath and can turn a simple pneumothorax into a tension one. Put in a chest drain before, or straight after, starting it." },
           { t: "Not breathing enough", d: "Support breathing with a bag-valve-mask and call for help." },
         ] },
       { type: "idea", scene: "copd",
@@ -187,6 +187,12 @@ export const LESSONS = [
           { t: "Left lower lobe pneumonia", ok: false, why: "Pneumonia is dull to percussion and does not push the trachea away." },
           { t: "Pleural effusion", ok: false, why: "An effusion is stony dull to percussion, not hyper-resonant." },
         ] },
+      { type: "check", q: "A trauma patient has a small pneumothorax on X-ray and is stable. He now needs intubation and a ventilator. What is the risk?",
+        options: [
+          { t: "Positive pressure can turn it into a tension pneumothorax: drain it first or straight after", ok: true, why: "Every ventilator breath pushes air in under pressure. Air leaking through the lung tear builds up with nowhere to go. Watch for rising airway pressures, falling SpO₂ and BP." },
+          { t: "None: the ventilator will re-expand the lung", ok: false, why: "Positive pressure forces more air through the leak, so a simple pneumothorax can become a tension pneumothorax within minutes." },
+          { t: "It will become a haemothorax", ok: false, why: "Ventilation doesn't cause bleeding. The danger is air building up under pressure: tension." },
+        ] },
       { type: "do", kind: "tap", art: "triangle", q: "A chest drain goes in the ‘safe triangle’. Count the spaces from the sternal angle, then tap where the drain goes.",
         miss: "Not quite. Count the spaces down from the sternal angle (2nd rib), then aim for the side of the chest.",
         why: "The safe triangle: the edge of the chest muscle in front, the edge of the back muscle behind, and the 5th space (about nipple level) below, with the armpit at the top. 4th or 5th space, mid-axillary line, just over the top of the rib below." },
@@ -208,7 +214,7 @@ export const LESSONS = [
         lead: "Blood flows from a tank (the veins), through a pump (the heart), into pipes (the arteries) and on to the tissues. Shock means the tissues aren't getting enough. Ask: where is the problem?",
         tabs: { prompt: "Where is the problem?", items: [
           { label: "The pump", title: "Tank, pump, pipes.", body: "To push blood to the tissues you need enough fluid in the tank, a pump that squeezes well, pipes with the right tone, and nothing pressing on the pump from outside." },
-          { label: "Before the pump", title: "The tank is empty: hypovolaemic.", body: "Not enough blood coming back to the heart: bleeding, vomiting and diarrhoea, burns, dehydration. Flat neck veins. Fill the tank: fluid, or blood if they are bleeding, and stop the loss." },
+          { label: "Before the pump", title: "The tank is empty: hypovolaemic.", body: "Not enough blood coming back to the heart: bleeding, vomiting and diarrhoea, burns, dehydration. In trauma, find the bleeding: on the floor and four more (chest, abdomen, pelvis, long bones). Flat neck veins. Fill the tank: fluid, or blood if they are bleeding, and stop the loss." },
           { label: "At the pump", title: "The pump fails: cardiogenic.", body: "The heart can't squeeze or keep a useful rhythm: heart attack, arrhythmia, heart failure. Raised neck veins, crackles in the lungs. Careful with fluid; treat the heart (ECG, rhythm, cardiology)." },
           { label: "After the pump", title: "The pipes are too wide: distributive.", body: "The vessels open wide and leak: sepsis, anaphylaxis, spinal injury. Often warm hands early on. Fluid, then drugs that tighten the vessels, and treat the cause (antibiotics, adrenaline)." },
           { label: "Around the pump", title: "Something squeezes it: obstructive.", body: "The pump can't fill or empty because something presses on it or blocks the way out: cardiac tamponade, tension pneumothorax, a large pulmonary embolism. Raised neck veins. Relieve the obstruction: decompress, drain, or treat the clot." },
@@ -217,7 +223,7 @@ export const LESSONS = [
         items: [
           { t: "Access and bloods", d: "Two wide-bore cannulas. Bloods including lactate, and cultures if infection is possible." },
           { t: "Fluid bolus", d: "500 mL warmed crystalloid over less than 15 minutes (consider 250 mL if heart failure is possible). Reassess after each bolus." },
-          { t: "Stop the bleeding", d: "Direct pressure, and call for help early." },
+          { t: "Stop the bleeding", d: "Look for blood on the floor and four more: chest, abdomen, pelvis and long bones (the femur). Direct pressure, pelvic binder or splint, and call for help early." },
           { t: "Find the cause", d: "Sepsis, bleeding, the heart, anaphylaxis: treat the cause as well as the numbers." },
         ] },
       { type: "check", q: "After a stab wound to the chest: BP 80/50, heart rate 130, neck veins full, heart sounds muffled, both lungs clear. Where is the problem?",
@@ -226,6 +232,16 @@ export const LESSONS = [
           { t: "Before the pump: he has lost blood", ok: false, why: "Blood loss gives flat neck veins. His are full: blood is backing up in front of a squeezed pump." },
           { t: "After the pump: his vessels have dilated", ok: false, why: "Distributive shock (sepsis, anaphylaxis) doesn't fill the neck veins. Think of what can press on the heart." },
         ] },
+      { type: "idea", scene: "floor4",
+        headline: "Bleeding in trauma: on the floor and four more.",
+        lead: "A shocked trauma patient is bleeding until proven otherwise. Blood can only be in five places. Check every one.",
+        tabs: { prompt: "Where is the blood?", items: [
+          { label: "On the floor", title: "External bleeding.", body: "Look at the trolley, the floor, the dressings and the back (log roll). Scalp wounds bleed more than you expect. Press, pack, tourniquet." },
+          { label: "Chest", title: "Haemothorax.", body: "Each side of the chest can hold about 1.5 to 2 litres. Dull to percussion, reduced breath sounds; ultrasound or chest X-ray. Chest drain." },
+          { label: "Abdomen", title: "Liver, spleen, mesentery.", body: "Tender or distending abdomen, a positive FAST scan. Needs the surgeons." },
+          { label: "Pelvis", title: "Pelvic fracture.", body: "A broken pelvis can hide litres of blood. Don't spring the pelvis; put on a pelvic binder at the level of the greater trochanters." },
+          { label: "Long bones", title: "Femur fractures.", body: "Each femoral fracture can lose 1 to 1.5 litres into the thigh. Splint it (traction splint) to reduce bleeding and pain." },
+        ] } },
       { type: "check", q: "Cool hands, capillary refill 4 seconds, heart rate 115, BP 108/70. Is this patient shocked?",
         options: [
           { t: "Yes: compensated shock", ok: true, why: "The BP has not fallen yet, but the cool hands, slow refill and fast heart rate show poor perfusion." },
