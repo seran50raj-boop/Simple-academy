@@ -44,10 +44,41 @@ dialog{border:0;border-radius:20px;padding:0;max-width:640px;width:calc(100% - 3
 .stage[aria-pressed=true]{border-color:#16171a;background:#16171a;color:#fff}
 .chip{display:inline-block;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:500;white-space:nowrap}
 .st-none{background:#f1f1f3;color:#6b6e76}.st-joined{background:#fff4d6;color:#8a5a00}.st-part1,.st-case{background:#e7f0ff;color:#1d4fb8}
+.st-low{background:#fde3e3;color:#b42323}
 .st-survey,.st-cert,.st-issued{background:#fdeedd;color:#9a4a00}.st-done{background:#e3f6e8;color:#17703a}
 .pbar{display:inline-block;width:90px;height:8px;border-radius:9px;background:#ececef;vertical-align:middle;overflow:hidden;margin-right:6px}
 .pbar i{display:block;height:100%;background:#2f7d4f;border-radius:9px}
 tr.ghost td{color:var(--soft)}tr.ghost{cursor:default}
+/* feedback charts */
+.fb-top{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:8px 0 18px}
+@media (max-width:900px){.fb-top{grid-template-columns:1fr}}
+.fb-box{border:1px solid var(--line);border-radius:16px;padding:14px}
+.fb-box h3{margin:0 0 8px;font-size:13px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--soft)}
+.big{font-size:34px;font-weight:600;line-height:1}
+.stack{display:flex;height:26px;border-radius:8px;overflow:hidden;background:#ececef;flex:1}
+.stack button{border:0;padding:0;margin:0;cursor:pointer;color:#fff;font:600 12px/26px inherit;min-width:0;overflow:hidden}
+.stack button:hover,.stack button[aria-pressed=true]{filter:brightness(.85);outline:2px solid #16171a;outline-offset:-2px}
+.lk-row{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.lk-row .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+@media (max-width:600px){.lk-row{grid-template-columns:1fr 44px}.lk-row>span:first-child{grid-column:1/-1}}
+.c1{background:#d64545}.c2{background:#ef8a4a}.c3{background:#d9b53c}.c4{background:#7fbf68}.c5{background:#2f9e5b}
+.cD{background:#d64545}.cP{background:#d9b53c}.cR{background:#2f9e5b}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin:4px 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.hist{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:6px}
+.hist button{flex:1;border:0;border-radius:5px 5px 0 0;cursor:pointer;min-height:3px;padding:0}
+.hist button[aria-pressed=true]{outline:2px solid #16171a}
+.hist-x{display:flex;gap:4px;font-size:11px;color:var(--soft)}.hist-x span{flex:1;text-align:center}
+.who{border:1px dashed #16171a;border-radius:14px;padding:12px 14px;margin:12px 0;background:#fafafb}
+.who h3{margin:0 0 8px;font-size:14px}
+.who .names{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.pill:hover{border-color:#16171a}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}.dots i{width:16px;height:16px;border-radius:5px;display:inline-block;color:#fff;font:600 10px/16px inherit;text-align:center;font-style:normal}
+.cmt{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+.cmt .who-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.cmt .q{font-size:14px;white-space:pre-wrap}
+.cmts{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));max-height:520px;overflow:auto}
 dialog::backdrop{background:rgba(22,23,26,.35)}
 .dlg{padding:22px;display:grid;gap:12px;max-height:80vh;overflow:auto}
 .att{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
@@ -65,7 +96,7 @@ import { LESSONS, CASE, PRACTICE } from "./js/content.js";
 
 const root = document.getElementById("root");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let email = "", D = null, F = { cls: "", yr: "", day: "", q: "", sort: "name", dir: 1, stage: "", tsort: "stage" };
+let email = "", D = null, F = { cls: "", yr: "", day: "", q: "", sort: "name", dir: 1, stage: "", tsort: "stage", fb: "" };
 const normEmail = e => { e = String(e || "").trim().toLowerCase(); const [u, d] = e.split("@"); return d === "gmail.com" || d === "googlemail.com" ? u.split("+")[0].replace(/\./g, "") + "@gmail.com" : e; };
 /* where a delegate is in the course, in order */
 const STAGES = [
@@ -214,8 +245,8 @@ function render() {
       <div class="card"><h2>The case · right first time, by step</h2><p class="note">From each student's first attempt. Red bars are below 60%.</p>${bars(stepAcc)}</div>
       <div class="card"><h2>Part 1 · check questions right first time</h2><p class="note">From each student's first go at each lesson.</p>${bars(lessonAcc)}</div>
     </div>
-    <div class="grid2">
-      <div class="card"><h2>Course feedback</h2>${feedback(rows)}</div>
+    <div class="card" id="fbcard"><h2>Course feedback</h2>${feedback(rows)}</div>
+    <div>
       <div class="card"><h2>Check a certificate</h2><p class="note">Type the number printed on a certificate. The server recomputes its signature, so an altered or invented number fails.</p>
         <div class="filters"><div class="field" style="flex:1"><label for="vc">Certificate number</label><input id="vc" placeholder="SW26-0001-XXXX-XXXX" autocapitalize="characters"></div><button class="btn sm" id="vb">Check</button></div>
         <div id="vr"></div></div>
@@ -232,6 +263,9 @@ function render() {
   document.getElementById("cl").onchange = e => { F.cls = e.target.value; render(); };
   document.getElementById("yr").onchange = e => { F.yr = e.target.value; render(); };
   document.getElementById("dy").onchange = e => { F.day = e.target.value; render(); };
+  document.querySelectorAll("[data-fb]").forEach(b => b.onclick = () => { F.fb = F.fb === b.dataset.fb ? "" : b.dataset.fb; render(); document.getElementById("fbcard")?.scrollIntoView({ block: "start" }); });
+  document.querySelectorAll("[data-fbclear]").forEach(b => b.onclick = () => { F.fb = ""; render(); document.getElementById("fbcard")?.scrollIntoView({ block: "start" }); });
+  document.querySelectorAll("[data-open]").forEach(b => b.onclick = e => { e.stopPropagation(); detail(b.dataset.open); });
   document.querySelectorAll("[data-stage]").forEach(b => b.onclick = () => { F.stage = F.stage === b.dataset.stage ? "" : b.dataset.stage; render(); });
   document.querySelectorAll("[data-tsort]").forEach(t => t.onclick = () => { F.tsort = t.dataset.tsort; render(); });
   document.querySelectorAll("tr[data-sid]").forEach(t => t.onclick = () => detail(t.dataset.sid));
@@ -253,20 +287,85 @@ function render() {
   document.getElementById("so").onclick = async () => { await sb.auth.signOut(); signIn(); };
   document.getElementById("csv").onclick = () => csv(rows);
   root.querySelectorAll("th[data-sort]").forEach(t => t.onclick = () => { const k = t.dataset.sort; F.dir = F.sort === k ? -F.dir : 1; F.sort = k; render(); });
-  root.querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => detail(tr.dataset.id));
+  root.querySelectorAll("tbody tr[data-id]").forEach(tr => tr.onclick = () => detail(tr.dataset.id));
 }
 
 const LIK = [["overall", "Overall"], ["clear", "Clear guidelines"], ["visuals", "Pictures helped"], ["sounds", "Sounds helped"], ["case", "Case realistic"], ["confident", "More confident"]];
+const LIK_LONG = { overall: "Overall rating", clear: "The guidelines were clear", visuals: "The pictures and animations helped", sounds: "The sounds helped", case: "The case felt realistic", confident: "I feel more confident" };
+const PACES = [["Too easy", "c3"], ["About right", "c5"], ["Too hard", "c1"]];
+const npsBand = x => x >= 9 ? "R" : x >= 7 ? "P" : "D";
+const npsName = { R: "Promoters (9–10)", P: "Passives (7–8)", D: "Detractors (0–6)" };
+/* every response, joined to the student who gave it */
+function fbList(rows) {
+  return rows.filter(r => r.survey && r.survey.answers).map(r => ({ r, a: r.survey.answers, at: r.survey.created_at }))
+    .sort((x, y) => String(y.at || "").localeCompare(String(x.at || "")));
+}
+function fbMatch(f, sel) {
+  if (!sel) return true;
+  const [k, v] = sel.split(":");
+  if (k === "nps") return npsBand(+f.a.recommend) === v;
+  if (k === "rec") return String(f.a.recommend) === v;
+  if (k === "pace") return f.a.pace === v;
+  if (k === "text") return !!(f.a.liked || f.a.improve);
+  return String(f.a[k]) === v;
+}
+function selLabel(sel) {
+  const [k, v] = sel.split(":");
+  if (k === "nps") return npsName[v];
+  if (k === "rec") return `Gave ${v}/10 for recommending`;
+  if (k === "pace") return `Said the difficulty was "${v.toLowerCase()}"`;
+  return `${LIK_LONG[k] || k}: rated ${v}/5`;
+}
+const dotFor = v => v ? `<i class="c${v}" title="${v}/5">${v}</i>` : `<i style="background:#ddd">–</i>`;
 function feedback(rows) {
-  const sv = rows.map(r => r.survey).filter(Boolean);
-  if (!sv.length) return `<p class="empty">No feedback yet. Students fill it in before their certificate.</p>`;
-  const avg = k => (sv.reduce((t, v) => t + (+v.answers[k] || 0), 0) / sv.length);
-  const nps = (() => { const r = sv.map(v => +v.answers.recommend).filter(x => !isNaN(x)); if (!r.length) return "–"; return Math.round((r.filter(x => x >= 9).length - r.filter(x => x <= 6).length) / r.length * 100); })();
-  const pace = ["Too easy", "About right", "Too hard"].map(t => `${t}: ${sv.filter(v => v.answers.pace === t).length}`).join(" · ");
-  const comments = sv.flatMap(v => [v.answers.liked && ["Liked", v.answers.liked], v.answers.improve && ["Improve", v.answers.improve]].filter(Boolean)).slice(-12).reverse();
-  return `<p class="note">${sv.length} responses · Net promoter score ${nps} · ${pace}</p>
-    ${LIK.map(([k, t]) => { const a = avg(k); return `<div class="bar-row"><span>${t}</span><span class="b"><i class="${a < 3.5 ? "low" : ""}" style="width:${a / 5 * 100}%"></i></span><span class="v">${a.toFixed(1)}/5</span></div>`; }).join("")}
-    ${comments.length ? `<div style="display:grid;gap:8px;max-height:220px;overflow:auto">${comments.map(([k, t]) => `<div class="att"><span class="muted">${k}</span>${esc(t)}</div>`).join("")}</div>` : ""}`;
+  const all = fbList(rows);
+  if (!all.length) return `<p class="empty">No feedback yet. Students fill it in before their certificate.</p>`;
+  const n = all.length, pr = (b, sel) => sel === F.fb ? "true" : "false";
+  const seg = (sel, cls, count, label) => count ? `<button class="${cls}" data-fb="${sel}" aria-pressed="${pr(0, sel)}" style="flex:${count}" title="${esc(label)}: ${count} (${Math.round(count / n * 100)}%) · tap to see who">${count}</button>` : "";
+  // promoter score
+  const recs = all.map(f => +f.a.recommend).filter(x => !isNaN(x));
+  const band = b => recs.filter(x => npsBand(x) === b).length;
+  const nps = recs.length ? Math.round((band("R") - band("D")) / recs.length * 100) : null;
+  const avgAll = all.reduce((t, f) => t + (+f.a.overall || 0), 0) / n;
+  const hist = Array.from({ length: 11 }, (_, k) => recs.filter(x => x === k).length), hmax = Math.max(1, ...hist);
+  const top = `<div class="fb-top">
+      <div class="fb-box"><h3>Responses</h3><div class="big">${n}</div><p class="note">${all.filter(f => f.a.liked || f.a.improve).length} left written comments</p>
+        <h3 style="margin-top:12px">Overall rating</h3><div class="big">${avgAll.toFixed(1)}<small class="muted" style="font-size:16px"> / 5</small></div></div>
+      <div class="fb-box"><h3>Would recommend · score ${nps ?? "–"}</h3>
+        <div class="stack">${seg("nps:D", "cD", band("D"), npsName.D)}${seg("nps:P", "cP", band("P"), npsName.P)}${seg("nps:R", "cR", band("R"), npsName.R)}</div>
+        <div class="legend"><span><i class="cD"></i>0–6</span><span><i class="cP"></i>7–8</span><span><i class="cR"></i>9–10</span></div>
+        <div class="hist">${hist.map((c, k) => `<button class="c${npsBand(k)}" data-fb="rec:${k}" aria-pressed="${pr(0, "rec:" + k)}" style="height:${c / hmax * 100}%;opacity:${c ? 1 : .25}" title="${c} gave ${k}/10"></button>`).join("")}</div>
+        <div class="hist-x">${hist.map((_, k) => `<span>${k}</span>`).join("")}</div>
+        <p class="note">Score = % who gave 9–10 minus % who gave 0–6 (−100 to +100).</p></div>
+      <div class="fb-box"><h3>Difficulty</h3>
+        <div class="stack">${PACES.map(([t, c]) => seg("pace:" + t, c, all.filter(f => f.a.pace === t).length, t)).join("")}</div>
+        <div class="legend">${PACES.map(([t, c]) => `<span><i class="${c}"></i>${t} · ${all.filter(f => f.a.pace === t).length}</span>`).join("")}</div>
+</div>
+    </div>`;
+  const likert = `<h3 style="font-size:15px;margin:4px 0">How they rated each part</h3>
+    <div class="legend">${[1, 2, 3, 4, 5].map(v => `<span><i class="c${v}"></i>${["", "Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"][v]}</span>`).join("")}</div>
+    ${LIK.map(([k]) => { const vals = all.map(f => +f.a[k]).filter(Boolean); const a = vals.length ? vals.reduce((t, v) => t + v, 0) / vals.length : 0;
+      return `<div class="lk-row"><span>${LIK_LONG[k]}</span><div class="stack">${[1, 2, 3, 4, 5].map(v => seg(`${k}:${v}`, "c" + v, vals.filter(x => x === v).length, `${LIK_LONG[k]}: ${v}/5`)).join("")}</div><span class="v" style="color:${a < 3.5 ? "#c0392b" : "inherit"}">${a.toFixed(1)}</span></div>`; }).join("")}
+    <p class="note">Tap any coloured block to see exactly who gave that answer.</p>`;
+  let who = "";
+  if (F.fb) {
+    const pick = all.filter(f => fbMatch(f, F.fb));
+    who = `<div class="who"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(selLabel(F.fb))} · ${pick.length} ${pick.length === 1 ? "person" : "people"}</h3><button class="btn ghost sm" data-fbclear>Clear</button></div>
+      <div class="names">${pick.map(f => `<button class="pill" data-open="${f.r.s.id}">${esc(f.r.s.name)}${f.r.s.institution ? ` · <span class="muted">${esc(f.r.s.institution)}</span>` : ""}</button>`).join("")}</div></div>`;
+  }
+  const shown = all.filter(f => fbMatch(f, F.fb));
+  const cm = shown.filter(f => f.a.liked || f.a.improve);
+  const comments = `<h3 style="font-size:15px;margin:18px 0 8px">Written comments${F.fb ? " · from this group" : ""} (${cm.length})</h3>
+    ${cm.length ? `<div class="cmts">${cm.map(f => `<div class="cmt"><div class="who-line"><button class="pill" data-open="${f.r.s.id}"><b>${esc(f.r.s.name)}</b></button><span class="muted">${esc(f.r.s.institution || "")}${f.r.s.workshop_day ? " · " + DAY(f.r.s.workshop_day) : ""}</span>
+        <span class="dots">${dotFor(+f.a.overall)}</span><span class="chip st-${npsBand(+f.a.recommend) === "R" ? "done" : npsBand(+f.a.recommend) === "P" ? "issued" : "low"}">${f.a.recommend ?? "–"}/10</span></div>
+        ${f.a.liked ? `<div><span class="muted" style="font-size:12px">LIKED</span><div class="q">${esc(f.a.liked)}</div></div>` : ""}
+        ${f.a.improve ? `<div><span class="muted" style="font-size:12px">IMPROVE</span><div class="q">${esc(f.a.improve)}</div></div>` : ""}</div>`).join("")}</div>` : `<p class="empty">No written comments here.</p>`}`;
+  const table = `<h3 style="font-size:15px;margin:18px 0 8px">Every response${F.fb ? " · from this group" : ""}</h3>
+    <div class="tbl"><table><thead><tr><th>Name</th><th>Day</th>${LIK.map(([, t]) => `<th title="${esc(t)}">${esc(t)}</th>`).join("")}<th>Difficulty</th><th>Recommend</th><th>Sent</th></tr></thead>
+    <tbody>${shown.map(f => `<tr data-id="${f.r.s.id}"><td><b>${esc(f.r.s.name)}</b><br><small class="muted">${esc(f.r.s.institution || "")}</small></td><td>${DAY(f.r.s.workshop_day)}</td>
+      ${LIK.map(([k]) => `<td><span class="dots">${dotFor(+f.a[k])}</span></td>`).join("")}<td>${esc(f.a.pace || "–")}</td>
+      <td><span class="chip st-${npsBand(+f.a.recommend) === "R" ? "done" : npsBand(+f.a.recommend) === "P" ? "issued" : "low"}">${f.a.recommend ?? "–"}/10</span></td><td>${fmtDate(f.at)}</td></tr>`).join("")}</tbody></table></div>`;
+  return `<p class="note">Each answer is linked to the student who gave it. Tap a name to open their full record.</p>${top}${likert}${who}${comments}${table}`;
 }
 
 /* one line per delegate: everyone on the SimWar access list, plus anyone else who signed up */
@@ -361,6 +460,11 @@ function detail(id) {
   const name = a => a.kind === "case" ? CASE.title : (LESSONS.find(l => l.id === a.item_id)?.title || a.item_id);
   document.getElementById("dlgBody").innerHTML = `
     <div style="display:flex;justify-content:space-between;gap:10px"><div><h2>${esc(s.name)}</h2><p class="muted">${esc(s.institution || "")} · ${esc(s.year_of_study || "")} · SimWar day: ${DAY(s.workshop_day)}<br>${esc(s.phone || "")} · born ${esc(s.dob || "–")} · ${esc(s.email)}</p></div><button class="btn ghost sm" id="cx">Close</button></div>
+    ${(() => { const v = D.surveys.find(x => x.user_id === id); if (!v?.answers) return `<div class="att"><h3>Feedback</h3><p class="muted">Not given yet.</p></div>`; const a = v.answers;
+      return `<div class="att"><h3>Feedback · ${fmtDate(v.created_at)}</h3>
+        ${LIK.map(([k]) => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><span>${LIK_LONG[k]}</span><span class="dots">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= +a[k] ? "c" + a[k] : ""}" style="${n <= +a[k] ? "" : "background:#eee"}"></i>`).join("")}</span></div>`).join("")}
+        <p class="body" style="margin:4px 0">Difficulty: <b>${esc(a.pace || "–")}</b> · Would recommend: <b>${a.recommend ?? "–"}/10</b></p>
+        ${a.liked ? `<p class="body" style="margin:0"><span class="muted">Liked:</span> ${esc(a.liked)}</p>` : ""}${a.improve ? `<p class="body" style="margin:0"><span class="muted">Improve:</span> ${esc(a.improve)}</p>` : ""}</div>`; })()}
     ${atts.length ? atts.map(a => `<div class="att"><h3>${a.kind === "case" ? "Case" : "Lesson"} · ${esc(name(a))} · ${a.score}/${a.max_score}${a.kind === "case" ? ` · ${a.hearts}♥ · ${a.survived ? "completed" : "out of hearts"}` : ""}</h3>
       <p class="muted">${fmtDate(a.created_at)} · ${a.seconds ? Math.round(a.seconds / 60) + " min" : ""}</p>
       <ul class="answers">${(a.answers || []).map(x => `<li><span class="mk ${x.ok ? "y" : "n"}">${x.ok ? "✓" : "✕"}</span><div>${esc(x.letter ? x.letter + ": " : "")}${esc(x.q)}<small>${x.first ? "Chose: " + esc(x.first) : "Not reached"}</small></div></li>`).join("")}</ul></div>`).join("")
