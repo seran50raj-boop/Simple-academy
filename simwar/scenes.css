@@ -224,13 +224,14 @@
 @keyframes spurt{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.05)}}
 .s-pool{animation:pool 6s ease-out infinite;transform-origin:160px 152px}
 @keyframes pool{0%{transform:scaleX(.15)}80%,100%{transform:scaleX(1)}}
-/* log roll: the body narrows as it turns on its side, and the spine comes into view */
-.s-roll2{animation:roll2 4s ease-in-out infinite}
-@keyframes roll2{0%,15%{transform:scaleY(1)}45%,85%{transform:scaleY(.42)}100%{transform:scaleY(.42)}}
-.s-roll2 .s-spine{animation:spine 4s ease-in-out infinite}
-@keyframes spine{0%,40%{opacity:0}50%,100%{opacity:1}}
-.s-rollback{animation:rollback 4s ease-in-out infinite}
-@keyframes rollback{0%,20%{transform:scaleY(.42)}55%,100%{transform:scaleY(1)}}
+/* log roll: lying flat crossfades to turned on the side (and back), with a slight tilt as he turns */
+.lr-roll.lr-a{animation:lrA 5s ease-in-out infinite}.lr-roll.lr-b{animation:lrB 5s ease-in-out infinite}
+.lr-back.lr-a{animation:lrB 5s ease-in-out infinite}.lr-back.lr-b{animation:lrA 5s ease-in-out infinite}
+@keyframes lrA{0%,30%{opacity:1;transform:none}45%{opacity:0;transform:translateY(-4px)}85%{opacity:0}100%{opacity:1;transform:none}}
+@keyframes lrB{0%,30%{opacity:0;transform:translateY(4px)}45%,85%{opacity:1;transform:none}100%{opacity:0}}
+.lr-sweep{animation:lrsweep 3s ease-in-out infinite}
+@keyframes lrsweep{0%,10%{transform:translateX(-36px)}55%,65%{transform:translateX(48px)}100%{transform:translateX(-36px)}}
+
 .s-pflow{animation:pflow 1.2s linear infinite}
 @keyframes pflow{from{stroke-dashoffset:0}to{stroke-dashoffset:-40}}
 .s-pumpok{animation:pumpbeat .8s ease-in-out infinite}

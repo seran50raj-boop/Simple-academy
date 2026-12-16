@@ -485,7 +485,7 @@ const sol = k => svg(k ? "Signs of life: assess with ABCDE" : "No signs of life:
   ${T(14, 172, k ? "Responds · breathes · moves · has a pulse" : "No response · no normal breathing · no pulse", { size: 11.5, fill: k ? GREEN : RED, w: 500 })}`);
 Object.assign(SCENES, { "sol:0": sol(0), "sol:1": sol(1) });
 
-/* ---------- <C>: catastrophic haemorrhage first ---------- */
+/* ---------- x: exsanguinating haemorrhage first (xABCDE) ---------- */
 const LEG = `<path d="M20 118C60 108 130 106 190 110C220 112 250 114 270 112L300 108L304 132L270 136C240 140 200 142 150 142C100 142 50 140 20 138Z" fill="${SKIN}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`;
 Object.assign(SCENES, {
   "xh:0": svg("Catastrophic haemorrhage: bright red blood spurting from a thigh wound and pooling fast", `
@@ -508,7 +508,7 @@ Object.assign(SCENES, {
     <g class="q" style="--i:1"><rect x="64" y="104" width="16" height="42" rx="4" fill="#20252c"/><rect x="58" y="96" width="28" height="7" rx="3" fill="#20252c"/>
       <rect x="44" y="60" width="54" height="22" rx="6" fill="#fff" stroke="${INK}" stroke-width="1.8"/>${T(71, 75, "T 14:05", { a: "middle", size: 11, w: 500 })}
       ${T(14, 48, "Tourniquet: high and tight", { size: 12 })}</g>
-    <g class="q" style="--i:2">${T(306, 30, "Then A B C D E", { a: "end", size: 13, fill: GREEN, w: 500 })}</g>
+    <g class="q" style="--i:2">${T(306, 30, "x done → A B C D E", { a: "end", size: 13, fill: GREEN, w: 500 })}</g>
     ${T(14, 30, "Bleeding stopped?", { size: 13, fill: RED, w: 500 })}`),
 });
 
@@ -537,36 +537,84 @@ SCENES["bls:2"] = svg("Chest compressions seen from the side: straight arms, int
   ${T(14, 100, "Blood to the brain", { size: 11.5, fill: RED, w: 500 })}`);
 
 /* ---------- recovery position, seen from above ---------- */
-SCENES["disability:r2"] = svg("Recovery position seen from above: on the side, hand under the cheek, near arm at a right angle, top knee bent to stop the roll, head tilted back", `
-  <rect x="6" y="6" width="308" height="168" rx="14" fill="#f4f5f7"/>
-  <path d="M86 64C110 56 170 56 196 62C206 64 210 72 208 82C206 92 200 98 190 100C160 104 110 104 88 98C80 94 76 72 86 64Z" fill="#a9c0dd" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M196 70L300 72L300 86L198 90Z" fill="#5c6f8a" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M192 80L222 132L268 134L268 148L214 146L178 92Z" fill="#5c6f8a" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
-  <circle cx="60" cy="78" r="17" fill="${SKIN}" stroke="${INK}" stroke-width="2"/><path d="M46 88c4 4 8 6 12 6" stroke="${INK}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-  <path d="M92 62L92 30L62 24" fill="none" stroke="#a9c0dd" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 62L92 30L62 24" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".15"/>
-  <ellipse cx="56" cy="22" rx="8" ry="5" fill="${SKIN}" stroke="${INK}" stroke-width="1.6"/>
-  <path d="M100 96L112 126L64 104" fill="none" stroke="#a9c0dd" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 96L112 126L64 104" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".15"/>
-  <ellipse cx="60" cy="99" rx="9" ry="5" fill="${SKIN}" stroke="${INK}" stroke-width="1.6"/>
-  ${q(0, `<circle cx="38" cy="104" r="9" fill="${GREEN}"/>${T(38, 108, "1", { a: "middle", size: 11, fill: "#fff", w: 500 })}${T(20, 150, "1 Hand under the cheek", { size: 11 })}`)}
-  ${q(1, `<circle cx="76" cy="20" r="9" fill="${GREEN}"/>${T(76, 24, "2", { a: "middle", size: 11, fill: "#fff", w: 500 })}${T(120, 26, "2 Near arm at a right angle, palm up", { size: 11 })}`)}
-  ${q(2, `<circle cx="226" cy="122" r="9" fill="${GREEN}"/>${T(226, 126, "3", { a: "middle", size: 11, fill: "#fff", w: 500 })}${T(238, 104, "3 Top knee bent:", { size: 11 })}${T(238, 118, "stops the roll", { size: 11 })}`)}
-  ${q(3, `<circle cx="38" cy="58" r="9" fill="${GREEN}"/>${T(38, 62, "4", { a: "middle", size: 11, fill: "#fff", w: 500 })}${T(20, 166, "4 Head tilted back, mouth down: fluid drains", { size: 11 })}`)}`);
+SCENES["disability:r2"] = svg("Recovery position seen from above. The patient lies on his left side facing you: lower arm out in front at a right angle with the palm up, the back of the upper hand under his cheek, the upper leg bent at the hip and knee so the knee rests on the floor in front, the head tilted back with the mouth angled down", `
+  <rect x="4" y="4" width="312" height="172" rx="14" fill="#eef0f3"/>
+  ${T(14, 20, "Seen from above · he faces you", { size: 10.5, fill: "#8a8f99" })}
+  ${limb("M96 92L118 128L76 140", 11, "#a9c0dd")}<ellipse cx="68" cy="140" rx="9" ry="6" fill="${SKIN}" stroke="${INK}" stroke-width="1.6"/><path d="M64 138h8" stroke="#c9a493" stroke-width="1.2"/>
+  <path d="M188 70C222 70 262 72 296 74C302 76 302 86 296 88C262 90 222 92 190 94Z" fill="#5c6f8a" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M296 74c8 0 12 4 12 7s-4 7-12 7z" fill="${SKIN}" stroke="${INK}" stroke-width="1.6"/>
+  <path d="M84 58C100 50 150 48 176 54C196 58 206 70 204 84C202 98 192 106 176 108C150 112 108 110 90 104C78 98 74 66 84 58Z" fill="#a9c0dd" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M182 94C198 104 214 124 226 142L268 140L270 154L218 158C204 140 188 118 176 104Z" fill="#5c6f8a" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M268 140c8-2 14 2 14 7s-6 9-14 7z" fill="${SKIN}" stroke="${INK}" stroke-width="1.6"/>
+  <circle cx="222" cy="146" r="3" fill="#3e4d63"/>
+  <path d="M60 60C46 62 38 74 40 88C42 100 52 108 64 108C70 108 74 106 78 102L82 66C76 60 68 58 60 60Z" fill="${SKIN}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M60 60C50 62 44 70 44 78C52 70 66 66 80 66" fill="#3a2c26"/>
+  <path d="M48 98l-6 6M52 104c-2 3-6 5-9 5" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+  ${limb("M100 100L104 124L62 116", 10, "#a9c0dd")}<ellipse cx="54" cy="112" rx="9" ry="5.5" fill="${SKIN}" stroke="${INK}" stroke-width="1.6" transform="rotate(-20 54 112)"/>
+  <path class="s-flow2" d="M38 108c-6 4-10 10-10 16" fill="none" stroke="${O2}" stroke-width="2.4" stroke-dasharray="3 4" stroke-linecap="round"/>
+  ${q(0, `<circle cx="34" cy="128" r="9" fill="${GREEN}"/>${T(34, 132, "1", { a: "middle", size: 11, fill: "#fff", w: 500 })}`)}
+  ${q(1, `<circle cx="94" cy="154" r="9" fill="${GREEN}"/>${T(94, 158, "2", { a: "middle", size: 11, fill: "#fff", w: 500 })}`)}
+  ${q(2, `<circle cx="214" cy="126" r="9" fill="${GREEN}"/>${T(214, 130, "3", { a: "middle", size: 11, fill: "#fff", w: 500 })}`)}
+  ${q(3, `<circle cx="30" cy="70" r="9" fill="${GREEN}"/>${T(30, 74, "4", { a: "middle", size: 11, fill: "#fff", w: 500 })}`)}
+  ${q(0, T(204, 18, "1 Hand under cheek", { size: 10 }))}${q(1, T(204, 31, "2 Arm out, palm up", { size: 10 }))}
+  ${q(2, T(204, 44, "3 Top knee bent", { size: 10 }))}${q(3, T(204, 57, "4 Head back, mouth down", { size: 10 }))}`);
 
-/* ---------- log roll, seen from above: one leader at the head, three at the side, one to examine the back ---------- */
-const person2 = (x, y, c, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})"><circle cx="0" cy="0" r="9" fill="${SKIN}" stroke="${INK}" stroke-width="1.8"/><path d="M-13 6c0-6 6-9 13-9s13 3 13 9v4h-26z" fill="${c}" stroke="${INK}" stroke-width="1.6"/></g>`;
-const logroll = k => svg(["A team of five: the leader holds the head and neck, three at the side, one examines the back", "On the leader's count the patient rolls as one unit, head, neck and spine in line", "With the patient on the side, examine the whole back and spine", "On the count, roll back flat as one unit"][k], `
-  <rect x="58" y="70" width="226" height="56" rx="10" fill="#e6e8ec"/>
-  <g class="${k === 1 || k === 2 ? "s-roll2" : k === 3 ? "s-rollback" : ""}" style="transform-origin:170px 126px">
-    <circle cx="80" cy="98" r="14" fill="${SKIN}" stroke="${INK}" stroke-width="2"/>
-    <path d="M96 80h96c10 0 14 6 14 18s-4 18-14 18H96c-4-6-4-30 0-36z" fill="#a9c0dd" stroke="${INK}" stroke-width="2"/>
-    <path d="M206 84h68v8h-68zM206 104h68v8h-68z" fill="#5c6f8a" stroke="${INK}" stroke-width="1.6"/>
-    <path class="s-spine" d="M100 98H270" stroke="${RED}" stroke-width="2.4" stroke-dasharray="3 4" opacity="0"/></g>
-  ${person2(40, 98, RED, 90)}<path d="M52 88l14 2M52 108l14-2" stroke="${SKIN}" stroke-width="5" stroke-linecap="round"/>
-  ${person2(116, 150, BLUE)}${person2(170, 150, BLUE)}${person2(240, 150, BLUE)}${person2(170, 44, "#0e7c86", 180)}
-  <path d="M116 138v-14M170 138v-14M240 138v-14" stroke="${SKIN}" stroke-width="5" stroke-linecap="round"/>
-  ${T(14, 22, ["Leader holds the head", "“Ready, brace, roll”", "Look at the whole back", "Roll back as one"][k], { size: 13, fill: k ? GREEN : RED, w: 500 })}
-  ${k === 0 ? T(306, 22, "3 at the side · 1 looks", { a: "end", size: 11.5 }) : ""}
-  ${k === 2 ? `<g class="q" style="--i:0">${T(306, 22, "Spine · wounds · burns", { a: "end", size: 11.5, fill: RED })}</g>` : ""}`);
+/* ---------- log roll, seen from the side of the trolley ----------
+   The team stands behind the trolley; the leader holds the head. On the count the patient turns towards them as one unit,
+   so from this side you see his back and spine. */
+const SCRUB = { lead: RED, a: "#2f6fb5", b: "#2f6fb5", c: "#2f6fb5", exam: "#1f7a4d" };
+const lrLimb = (d, c, w = 9) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 2.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const lrHand = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="5.5" ry="4.2" fill="${SKIN}" stroke="${INK}" stroke-width="1.6"/>`;
+const helper = (x, c, hx, hy) => `
+  <path d="M${x - 16} 92C${x - 16} 66 ${x - 10} 54 ${x} 54S${x + 16} 66 ${x + 16} 92Z" fill="${c}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="${x}" cy="40" r="11" fill="${SKIN}" stroke="${INK}" stroke-width="2"/><path d="M${x - 11} 37c2-9 20-9 22 0" fill="#3a2c26"/>
+  ${lrLimb(`M${x - 10} 62L${hx - 6} ${hy - 10}L${hx - 4} ${hy}`, c)}${lrLimb(`M${x + 10} 62L${hx + 8} ${hy - 10}L${hx + 6} ${hy}`, c)}${lrHand(hx - 4, hy)}${lrHand(hx + 6, hy)}`;
+const trolley = `<rect x="34" y="122" width="262" height="10" rx="4" fill="#cfd4db" stroke="${INK}" stroke-width="1.6"/>
+  <path d="M60 132v12M270 132v12" stroke="#8a919b" stroke-width="4"/><circle cx="60" cy="148" r="4.5" fill="#5c6068"/><circle cx="270" cy="148" r="4.5" fill="#5c6068"/>`;
+/* lying on his back: his left side towards us */
+const supine = `
+  <circle cx="66" cy="110" r="13" fill="${SKIN}" stroke="${INK}" stroke-width="2"/><path d="M62 97c-2-4 2-8 8-6" fill="none" stroke="${INK}" stroke-width="1.6"/>
+  <path d="M74 99l6-3" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M78 104C90 98 104 96 120 96C150 96 176 98 192 102L192 122H78Z" fill="#a9c0dd" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M190 104C220 104 260 106 284 108L284 122H190Z" fill="#5c6f8a" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M284 106c4-6 8-10 10-8s-2 10-2 24h-8z" fill="${SKIN}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`;
+/* turned on his side, facing the team: his back towards us */
+const rolled = `
+  <circle cx="66" cy="100" r="14" fill="#3a2c26" stroke="${INK}" stroke-width="2"/><path d="M58 110c4 4 12 4 16 0" fill="none" stroke="${SKIN}" stroke-width="3" stroke-linecap="round"/>
+  <path d="M78 96C84 76 100 70 120 70C150 70 178 74 190 82C198 92 198 112 192 122H80C76 114 76 104 78 96Z" fill="#a9c0dd" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M188 84C214 86 254 90 284 94L284 122H190C196 110 196 94 188 84Z" fill="#5c6f8a" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M196 108C230 108 260 108 284 108" fill="none" stroke="#3e4d63" stroke-width="1.6"/>
+  <path d="M96 84c8 6 10 12 8 18M128 80c-6 6-8 14-4 20" fill="none" stroke="#7f97b8" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M190 84c-6 12-6 26 0 38" fill="none" stroke="#3e4d63" stroke-width="1.6"/>
+  <path d="M84 98C112 96 150 96 186 98" fill="none" stroke="${RED}" stroke-width="2.2" stroke-dasharray="2 5" stroke-linecap="round"/>
+  <path d="M284 96c6 0 10 4 10 13s-4 13-10 13z" fill="${SKIN}" stroke="${INK}" stroke-width="1.8"/>`;
+const leader = (hy) => `
+  <path d="M6 100C6 74 12 62 22 62S38 74 38 100Z" fill="${SCRUB.lead}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="24" cy="48" r="11" fill="${SKIN}" stroke="${INK}" stroke-width="2"/><path d="M13 45c2-9 20-9 22 0" fill="#3a2c26"/>
+  ${lrLimb(`M30 70L50 ${hy - 14}L56 ${hy - 6}`, SCRUB.lead)}${lrLimb(`M34 74L58 ${hy + 6}L62 ${hy + 10}`, SCRUB.lead)}${lrHand(58, hy - 6)}${lrHand(63, hy + 10)}`;
+const team = (y) => helper(118, SCRUB.a, 120, y) + helper(182, SCRUB.b, 182, y + 2) + helper(246, SCRUB.c, 244, y + 4);
+const examiner = `<g class="lr-exam">
+  <path d="M120 180C120 160 128 150 142 150S164 160 164 180Z" fill="${SCRUB.exam}" stroke="${INK}" stroke-width="2"/>
+  <circle cx="142" cy="140" r="11" fill="#3a2c26" stroke="${INK}" stroke-width="2"/>
+  <g class="lr-sweep">${lrLimb("M156 156L150 128L132 102", SCRUB.exam)}${lrHand(130, 100)}</g></g>`;
+const logroll = k => {
+  const lab = ["The team: leader at the head, three at the side", "“Ready, brace, roll”: one unit, spine in line", "Look at the whole back", "“Ready, brace, roll back”"][k];
+  const desc = ["Side view of a patient on a trolley. The leader stands at the head holding it in line; three helpers behind the trolley have their hands on his shoulder, hip and leg; a fifth person waits to examine the back.",
+    "On the leader's count the team turns the patient towards them as one unit, so from this side you see his back.",
+    "With the patient on his side, the fifth person runs a hand down the spine and looks over the whole back.",
+    "On the leader's count the team rolls the patient back onto his back as one unit."][k];
+  const anim = k === 1 ? "lr-roll" : k === 3 ? "lr-back" : "";
+  return svg(desc, `
+    ${trolley}
+    ${k === 0 ? `<g>${team(100)}</g>${supine}${leader(108)}` : k === 2 ? `<g>${team(74)}</g>${rolled}${leader(98)}${examiner}` : `
+      <g class="${anim} lr-a">${team(100)}</g><g class="${anim} lr-b">${team(74)}</g>
+      <g class="${anim} lr-a">${supine}</g><g class="${anim} lr-b">${rolled}</g>
+      <g class="${anim} lr-a">${leader(108)}</g><g class="${anim} lr-b">${leader(98)}</g>`}
+    ${k === 0 ? `${T(118, 16, "Shoulders", { a: "middle", size: 10.5 })}${T(182, 16, "Hips", { a: "middle", size: 10.5 })}${T(246, 16, "Legs", { a: "middle", size: 10.5 })}${T(6, 172, "Leader: head and neck, gives the count", { size: 11, fill: RED, w: 500 })}` : ""}
+    ${k === 2 ? `${T(6, 162, "Spine: tender? a step?", { size: 10.5, fill: RED })}${T(6, 175, "Wounds, bruises, burns", { size: 10.5 })}` : ""}
+    ${k === 1 || k === 3 ? T(306, 172, k === 1 ? "Head, neck and spine stay in line" : "Back flat together, then cover him", { a: "end", size: 11, fill: GREEN, w: 500 }) : ""}
+    ${k ? T(6, 172, lab, { size: 12, fill: k === 2 ? RED : INK, w: 500 }).replace('y="172"', k === 1 || k === 3 ? 'y="16"' : 'y="16"') : ""}`);
+};
 Object.assign(SCENES, { "logroll:0": logroll(0), "logroll:1": logroll(1), "logroll:2": logroll(2), "logroll:3": logroll(3) });
 
 /* ---------- C: the heart as a pump. Shock from a problem before, at, after or around the pump ---------- */
