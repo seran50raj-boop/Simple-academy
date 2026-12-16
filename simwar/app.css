@@ -783,3 +783,7 @@ html.dark .day-opt span{background:#1d1f24}html.dark .day-opt input:checked+span
 .consent.board-yes b{font-weight:500}
 html.dark .consent.board-yes{background:#2a2414;border-color:#4a3d1c}
 .cert-sign .sig-img{display:block;height:7cqw;width:auto;margin:0 0 -.8cqw .4cqw}
+
+/* required written answers in the feedback form */
+.field.missing textarea{border-color:#d64545;box-shadow:0 0 0 3px rgba(214,69,69,.15)}
+.field.missing label{color:#c0392b}

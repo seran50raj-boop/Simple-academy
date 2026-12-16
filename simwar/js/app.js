@@ -583,8 +583,8 @@ function survey() {
         <div class="lk-row pills">${["Too easy", "About right", "Too hard"].map(t => `<button type="button" class="lk-b wide" data-v="${t}" aria-pressed="false">${t}</button>`).join("")}</div></fieldset>
       <fieldset class="lk" data-k="recommend"><legend><b>8.</b> How likely are you to recommend it to a friend? <small>0 to 10</small></legend>
         <div class="lk-row nps">${Array.from({ length: 11 }, (_, n) => `<button type="button" class="lk-b" data-v="${n}" aria-pressed="false">${n}</button>`).join("")}</div></fieldset>
-      <div class="field"><label for="liked">9. What did you like most?</label><textarea id="liked" rows="3" maxlength="800"></textarea></div>
-      <div class="field"><label for="improve">10. What should we improve?</label><textarea id="improve" rows="3" maxlength="800"></textarea></div>
+      <div class="field" data-txt="liked"><label for="liked">9. What did you like most? <small>(required)</small></label><textarea id="liked" rows="3" maxlength="800" required placeholder="A sentence or two"></textarea></div>
+      <div class="field" data-txt="improve"><label for="improve">10. What should we improve? <small>(required)</small></label><textarea id="improve" rows="3" maxlength="800" required placeholder="A sentence or two"></textarea></div>
       <p class="err" id="err" role="alert"></p>
       <button class="btn red" type="submit">Submit and get my certificate</button>
     </form>`);
@@ -594,16 +594,20 @@ function survey() {
     b.setAttribute("aria-pressed", "true"); sound.tap();
     const v = b.dataset.v; ans[fs.dataset.k] = isNaN(+v) ? v : +v; fs.classList.remove("missing");
   }));
+  ["liked", "improve"].forEach(k => $(`#${k}`).oninput = e => { if (e.target.value.trim().length >= MIN_TEXT) $(`[data-txt="${k}"]`).classList.remove("missing"); });
   $("#sv").onsubmit = async e => {
     e.preventDefault();
     const need = [...LIKERT.map(x => x[0]), "pace", "recommend"].filter(k => ans[k] === undefined);
     if (need.length) { need.forEach(k => $(`.lk[data-k="${k}"]`).classList.add("missing")); $("#err").textContent = "Please answer every rated question (they are marked in red)."; $(`.lk[data-k="${need[0]}"]`).scrollIntoView({ block: "center", behavior: "smooth" }); return; }
     ans.liked = $("#liked").value.trim(); ans.improve = $("#improve").value.trim();
+    const short = ["liked", "improve"].filter(k => ans[k].replace(/\s+/g, " ").length < MIN_TEXT);
+    if (short.length) { short.forEach(k => $(`[data-txt="${k}"]`).classList.add("missing")); $("#err").textContent = `Please write at least a few words for questions 9 and 10 (${MIN_TEXT} characters or more).`; $(`#${short[0]}`).focus(); return; }
     const btn = $("#sv .btn"); btn.disabled = true; btn.textContent = "Sending…";
     try { await store.saveSurvey(ans); await store.certificate(); certificate(); }
     catch (ex) { btn.disabled = false; btn.textContent = "Submit and get my certificate"; $("#err").textContent = /not completed/.test(ex.message || "") ? "Finish every lesson and Arjun's case first." : friendly(ex); }
   };
 }
+const MIN_TEXT = 10;
 /* before the survey: remind them of the bonus XP still waiting in the optional patients */
 function bonusReminder() {
   const left = PRACTICE.filter(pc => !store.earned("case:" + pc.id));
