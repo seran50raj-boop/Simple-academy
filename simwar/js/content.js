@@ -183,7 +183,7 @@ export const LESSONS = [
           { label: "Blood, no air", title: "Low V/Q: blood passes a blocked air sac.", body: "Pneumonia, collapse, fluid or a plug of mucus stops air reaching the sac. Blood still flows past and leaves blue, mixing with the good blood: SpO₂ falls. At its worst this is a shunt, and extra oxygen helps only a little. Fix the cause: re-expand, clear, drain." },
           { label: "Air, no blood", title: "High V/Q: air reaches a sac with no blood.", body: "A clot in the lung (pulmonary embolism) or very low blood pressure stops blood reaching ventilated sacs. Those breaths are wasted (dead space): breathing gets fast, but the blood isn't helped." },
           { label: "The body's fix", title: "The squeeze: blood is sent where the air is.", body: "Low oxygen in an air sac makes the blood vessel next to it narrow (hypoxic pulmonary vasoconstriction). Less blood goes to the bad sac, more to the good ones, so the mismatch is smaller." },
-          { label: "Too much O₂", title: "High oxygen undoes the squeeze.", body: "In COPD, flooding the lungs with oxygen relaxes those narrowed vessels. Blood flows back past sacs that can't clear CO₂, so CO₂ rises. This is why you aim for 88–92% in patients at risk." },
+          { label: "Too much O₂", title: "High oxygen undoes the squeeze.", body: "In COPD, many air sacs still get a little air through narrowed airways. Flooding the lungs with oxygen raises the oxygen in those sacs, so their vessels relax. More blood flows past sacs that clear CO₂ poorly, so CO₂ rises. This is why you aim for 88–92% in patients at risk." },
         ] } },
       { type: "check", q: "Pneumonia fills one lobe with fluid, but blood keeps flowing past it. What happens?",
         options: [

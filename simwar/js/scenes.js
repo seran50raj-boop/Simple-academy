@@ -648,7 +648,11 @@ const vq = k => {
   const V = "#2f5fa8", Q = "#c33a2c";            /* deoxygenated / oxygenated */
   const L = 95, R = 225;
   /* sac: x, state ("open" | "blocked") ; vessel: x, state ("flow" | "blue" | "none" | "narrow" | "wide") */
-  const sac = (x, st) => st === "blocked"
+  const sac = (x, st) => st === "poor"
+    ? `<g><circle cx="${x}" cy="62" r="25" fill="#eef4f8" stroke="${INK}" stroke-width="2"/>
+        <g class="vq-o2">${[[-6, -4], [8, 6]].map(([dx, dy], i) => `<circle cx="${x + dx}" cy="${62 + dy}" r="3.2" fill="${O2}" style="animation-delay:${i * -1}s"/>`).join("")}</g>
+        ${T(x, 58, "a little air", { a: "middle", size: 10, fill: "#5c6068" })}</g>`
+    : st === "blocked"
     ? `<g><circle cx="${x}" cy="62" r="24" fill="#eadfd3" stroke="${INK}" stroke-width="2"/>
         <path d="M${x - 23.6} 66q6-5 11.8 0t11.8 0 11.8 0 11.8 0A24 24 0 0 1 ${x - 23.6} 66z" fill="#d9c3a8" opacity=".9"/>
         <path class="vq-x" d="M${x - 7} 26l14 12M${x + 7} 26l-14 12" stroke="${RED}" stroke-width="3" stroke-linecap="round"/>
@@ -656,27 +660,28 @@ const vq = k => {
     : `<g><circle cx="${x}" cy="62" r="28" fill="#e3f1fb" stroke="${INK}" stroke-width="2"/>
         <g class="vq-o2">${[[-10, -8], [8, -12], [0, 6], [12, 8], [-12, 10]].map(([dx, dy], i) => `<circle cx="${x + dx}" cy="${62 + dy}" r="3.6" fill="${O2}" style="animation-delay:${i * -0.5}s"/>`).join("")}</g></g>`;
   const vessel = (x, st) => {
-    const w = st === "narrow" ? 6 : st === "wide" ? 18 : 14, y = 104;
+    const w = st === "narrow" ? 6 : st === "wide" || st === "wideblue" ? 18 : 14, y = 104;
     const band = `<rect x="${x - 58}" y="${y - w / 2}" width="116" height="${w}" rx="${w / 2}" fill="#f6d2cc" stroke="#e0a59c" stroke-width="1"/>`;
     if (st === "none") return band + `<g class="vq-clot"><ellipse cx="${x - 40}" cy="${y}" rx="11" ry="9" fill="#7a1d14"/><path d="M${x - 50} ${y - 6}l-6-4M${x - 48} ${y + 7}l-6 4" stroke="#7a1d14" stroke-width="2" stroke-linecap="round"/></g>
       ${T(x - 24, y + 4, "clot", { size: 10.5, fill: "#7a1d14", w: 500 })}`;
-    const n = st === "narrow" ? 2 : st === "wide" ? 6 : 4, dur = st === "narrow" ? 5 : 3;
-    const cls = st === "blue" ? "vq-cell stay" : "vq-cell";
+    const n = st === "narrow" ? 2 : st === "wide" || st === "wideblue" ? 6 : 4, dur = st === "narrow" ? 5 : 3;
+    const cls = st === "blue" || st === "wideblue" || st === "narrow" ? "vq-cell stay" : "vq-cell";
     return band + `<g>${Array.from({ length: n }, (_, i) => `<circle class="${cls}" cx="${x - 52}" cy="${y}" r="${st === "narrow" ? 3 : 5}" style="animation-duration:${dur}s;animation-delay:${(-i * dur / n).toFixed(2)}s"/>`).join("")}</g>`;
   };
-  const airway = (blockL) => `<path d="M160 25V29M160 29Q${L} 29 ${L} 36M160 29Q${R} 29 ${R} 36" fill="none" stroke="#b8d7ee" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-    <g class="vq-air"><circle cx="160" cy="26" r="3" fill="${O2}"/></g>${blockL ? `<rect x="${L - 6}" y="28" width="12" height="9" rx="3" fill="#c9a36a" stroke="${INK}" stroke-width="1.4"/>` : ""}`;
-  const tag = (x, air, blood, txt, col) => `${T(x, 134, `Air ${air ? "✓" : "✗"} · Blood ${blood ? "✓" : "✗"}`, { a: "middle", size: 11, w: 500, fill: col || INK })}${txt ? T(x, 148, txt, { a: "middle", size: 10.5, fill: col || "#5c6068" }) : ""}`;
+  const airway = (blockL, narrowL) => `<path d="M160 25V29M160 29Q${L} 29 ${L} 36M160 29Q${R} 29 ${R} 36" fill="none" stroke="#b8d7ee" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="vq-air"><circle cx="160" cy="26" r="3" fill="${O2}"/></g>${narrowL ? `<path d="M${L - 5} 30h10" stroke="#e9eef3" stroke-width="5"/><rect x="${L - 7}" y="29" width="3" height="8" rx="1" fill="#c9a36a"/><rect x="${L + 4}" y="29" width="3" height="8" rx="1" fill="#c9a36a"/>` : ""}${blockL ? `<rect x="${L - 6}" y="28" width="12" height="9" rx="3" fill="#c9a36a" stroke="${INK}" stroke-width="1.4"/>` : ""}`;
+  const mark = v => v === 1 ? "✓" : v === 0 ? "✗" : v;
+  const tag = (x, air, blood, txt, col) => `${T(x, 134, `Air ${mark(air)} · Blood ${mark(blood)}`, { a: "middle", size: 11, w: 500, fill: col || INK })}${txt ? T(x, 148, txt, { a: "middle", size: 10.5, fill: col || "#5c6068" }) : ""}`;
   const co2 = `<g class="s-co2up">${[232, 246, 260, 274].map((x, i) => `<circle cx="${x}" cy="${146 + (i % 2) * 7}" r="4" fill="#7a7f8a"/>`).join("")}${T(282, 154, "CO₂ ↑", { size: 11, fill: "#5c6068", w: 500 })}</g>`;
   const head = ["Air and blood meet: V/Q ≈ 1", "Low V/Q: blood, but no air", "High V/Q: air, but no blood", "The squeeze sends blood to the air", "High O₂ undoes the squeeze"][k];
-  const foot = ["Blue cells in, red cells out", "Blue blood slips through: SpO₂ falls", "Wasted breaths: dead space", "Less blood to the bad sac, more to the good", "Blood back past the bad sac: CO₂ rises"][k];
+  const foot = ["Blue cells in, red cells out", "Blue blood slips through: SpO₂ falls", "Wasted breaths: dead space", "Less blood to the bad sac, more to the good", "More blood past sacs that clear CO₂ poorly: CO₂ rises"][k];
   const body = [
     airway(false) + sac(L, "open") + sac(R, "open") + vessel(L, "flow") + vessel(R, "flow") + tag(L, 1, 1, "matched", GREEN) + tag(R, 1, 1, "matched", GREEN),
     airway(true) + sac(L, "blocked") + sac(R, "open") + vessel(L, "blue") + vessel(R, "flow") + tag(L, 0, 1, "low V/Q (shunt)", RED) + tag(R, 1, 1, "matched", GREEN),
     airway(false) + sac(L, "open") + sac(R, "open") + vessel(L, "flow") + vessel(R, "none") + tag(L, 1, 1, "matched", GREEN) + tag(R, 1, 0, "high V/Q (dead space)", RED),
-    airway(true) + sac(L, "blocked") + sac(R, "open") + vessel(L, "narrow") + vessel(R, "wide") + tag(L, 0, 1, "vessel squeezed", AMBER) + tag(R, 1, 1, "gets more blood", GREEN)
+    airway(true) + sac(L, "blocked") + sac(R, "open") + vessel(L, "narrow") + vessel(R, "wide") + tag(L, 0, "↓", "vessel squeezed", AMBER) + tag(R, 1, 1, "gets more blood", GREEN)
       + `<path class="vq-squeeze" d="M${L - 30} 90l6 8M${L - 30} 118l6-8M${L + 30} 90l-6 8M${L + 30} 118l-6-8" stroke="${AMBER}" stroke-width="2.4" stroke-linecap="round"/>`,
-    airway(true) + sac(L, "blocked") + sac(R, "open") + vessel(L, "blue") + vessel(R, "flow") + tag(L, 0, 1, "squeeze relaxed by O₂", RED) + tag(R, 1, 1, "", GREEN) + co2,
+    airway(false, true) + sac(L, "poor") + sac(R, "open") + vessel(L, "wideblue") + vessel(R, "flow") + tag(L, "↓", "↑", "O₂ relaxes the squeeze", RED) + tag(R, 1, 1, "", GREEN) + co2,
   ][k];
   return svg(`V/Q mismatch. ${head}. ${foot}.`, `${body}${T(14, 18, head, { size: 12.5, fill: k ? RED : INK, w: 500 })}${T(14, 174, foot, { size: 11.5 })}`);
 };
