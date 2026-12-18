@@ -831,3 +831,23 @@ html.dark .cpr-what{background:#22252b}
 html.dark .db-sc{background:#3a2f12;color:#f2c25a}
 html.dark .db-item.no details{border-color:#5a2a22}
 html.dark .why-others li{border-left-color:#6a3329}
+
+/* iPhone silent-mode tip */
+.ios-tip{background:#fff4d6;color:#5b3d00;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.45;margin:0 0 10px}
+.ios-tip b{font-weight:600}.ios-tip .center-link{display:inline;margin:0 0 0 4px;padding:0;color:inherit;font-size:14px}
+html.dark .ios-tip{background:#3a2f12;color:#f6dfa5}
+/* step-by-step instructions on hands-on tasks */
+.do-steps{margin:0 0 10px;padding-left:22px;display:grid;gap:4px;font-size:15px;line-height:1.45;font-weight:300}
+.do-steps li::marker{font-weight:600;color:var(--muted)}
+.tap-mark.ok circle{stroke:#1f7a4d;fill:#1f7a4d}.tap-mark.no circle{stroke:#d9402e;fill:#d9402e}
+.tap-mark circle:first-child{fill:none}
+/* bigger answer buttons on the matching task */
+.mt-pick{gap:8px}.mt-b{flex:1;max-width:72px;height:46px;font-size:17px}
+/* star cards from the lesson end */
+.db-stars{margin-top:14px}
+.db-stars h3{margin:0 0 4px;font-size:16px;font-weight:600}
+.db-stars ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.db-star{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line2);background:var(--bg);border-radius:12px;padding:10px 12px;font:inherit;font-size:14.5px;line-height:1.35;color:var(--ink);cursor:pointer}
+.db-star .ic{flex:none;width:22px;height:22px;color:#b98a00}.db-star .ic svg{width:22px;height:22px}
+.db-star.on{border-color:#e6c25a;background:#fffaf0}
+html.dark .db-star.on{background:#2c2614;border-color:#7a6420}

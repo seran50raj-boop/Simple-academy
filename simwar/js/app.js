@@ -133,8 +133,20 @@ function show(html, focusSel, slide = true) {
   root.innerHTML = `<div class="screen ${slide ? "slide" : ""} ${g ? "has-guide" : ""}">${html}</div>${g}`;
   if (slide) window.scrollTo(0, 0);
   runCounters();
+  iosTip();
   const f = focusSel && $(focusSel);
   if (f) f.focus({ preventScroll: true });
+}
+/* iPhones mute web sounds when the silent switch is on: say so on the first cards with sound */
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function iosTip() {
+  if (!IS_IOS || !root.querySelector("[data-snd-wrap].has")) return;
+  try { if (localStorage.getItem("sa-ios-tip")) return; } catch (_) {}
+  const scr = root.querySelector(".screen"); if (!scr) return;
+  const d = document.createElement("div"); d.className = "ios-tip"; d.setAttribute("role", "note");
+  d.innerHTML = `<b>On an iPhone?</b> Sounds won't play while the phone is on silent. Flip the silent switch on the side (or turn off Silent Mode in Control Centre), turn the volume up, then tap the speaker. <button class="center-link" data-iostip><u>Got it</u></button>`;
+  const bar = scr.querySelector(".bar"); bar ? bar.after(d) : scr.prepend(d);
+  d.querySelector("[data-iostip]").onclick = () => { try { localStorage.setItem("sa-ios-tip", "1"); } catch (_) {} d.remove(); };
 }
 /* numbers inside the scenes that tick in time with the animation */
 function runCounters() {
@@ -850,7 +862,7 @@ const TOURS = {
     { sel: ".track", t: "Progress", d: "How far you are through this lesson. Your place is saved, so you can stop and come back." },
     { sel: ".scene", t: "The picture", d: "It moves to show what each point means. It changes as you tap through the points." },
     { sel: ".pt-list, .chain, .pt", t: "Numbered points", d: "Tap the next point to open it. Tap any earlier point to see it again." },
-    { sel: "[data-snd-wrap]", t: "Sound", d: "Some cards have real patient sounds: snoring, stridor, wheeze. Tap the speaker to turn sound on, and slide to set the volume. On an iPhone, also turn the ringer volume up." },
+    { sel: "[data-snd-wrap]", t: "Sound", d: "Some cards have real patient sounds: snoring, stridor, wheeze. Tap the speaker to turn sound on, and slide to set the volume. On an iPhone, switch off silent mode and turn the volume up, or nothing will play." },
     { sel: "[data-star]", t: "Save it", d: "Tap the star to keep this card in your cheat sheet." },
     { sel: "[data-next]", t: "Continue", d: "Opens once you've seen every point. On a phone you can also swipe left." },
     { sel: "[data-back]", t: "Back to the map", d: "Leave at any time. Your progress is kept." },
@@ -1053,7 +1065,9 @@ const DO_ART = {
 };
 /* the safe triangle: which space was tapped (rib k runs y = 34 + 19k - 24(x-72)/196), and is it between the borders? */
 function triangleJudge(x, y) {
-  const space = Math.floor((y - 34 + 24 * (x - 72) / 196) / 19);
+  const raw = (y - 34 + 24 * (x - 72) / 196) / 19;
+  /* fingers are wide: a tap just over a rib line counts for the space next to it */
+  const space = raw >= 3.8 && raw < 4 ? 4 : raw >= 6 && raw < 6.25 ? 5 : Math.floor(raw);
   if (y < 64 && x > 130) return [false, "That's the armpit itself. Come down onto the chest wall and count the spaces."];
   if (space <= 3) return [false, `That's the ${space <= 2 ? "2nd" : "3rd"} space: too high. Count down from the sternal angle (the 2nd rib): the drain goes in the 4th or 5th space.`];
   if (space >= 6) return [false, `That's the ${space}th space: too low. Below the 5th space you risk the liver on the right or the spleen on the left.`];
@@ -1133,7 +1147,10 @@ function doCard(c, i, before) {
           return `<button class="opt ${p ? (o.ok ? "right" : "wrong") : solved && o.ok ? "right" : solved ? "dim" : ""}" data-copt="${k}" ${p || solved ? "disabled" : ""}>${esc(o.t)}</button>`; }).join("")}</div>
         ${solved ? "" : `<button class="center-link" data-rewatch><u>Watch again</u></button>`}` : ""}</div>`;
   } else if (c.kind === "tap") {
-    area = `<div class="do-tap ${solved ? "solved" : ""}">${DO_ART[c.art]}</div>`;
+    const at = L.tapAt?.[i];
+    let art = DO_ART[c.art];
+    if (at) art = art.replace("</svg>", `<g class="tap-mark ${at[2] ? "ok" : "no"}" pointer-events="none"><circle cx="${at[0].toFixed(1)}" cy="${at[1].toFixed(1)}" r="9" fill="none" stroke-width="2.5"/><circle cx="${at[0].toFixed(1)}" cy="${at[1].toFixed(1)}" r="2.6"/></g></svg>`);
+    area = `${c.steps && !solved ? `<ol class="do-steps">${c.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}<div class="do-tap ${solved ? "solved" : ""}">${art}</div>${c.art === "triangle" && !solved ? `<p class="note" style="margin:6px 0 0">Your tap shows as a circle, so you can see where it landed and adjust.</p>` : ""}`;
   } else if (c.kind === "cpr") {
     const phase = solved ? "done" : st.phase || "ready", sc = st.score;
     area = `<div class="do-cpr ${st.metro ? "metro" : ""}">${cprGauge(sc && phase !== "run" ? sc.avg : 0)}
@@ -1246,6 +1263,7 @@ function wireDo(c, i) {
         const m = svg.getScreenCTM(); if (!m) return;
         const { x, y } = p.matrixTransform(m.inverse());
         const [ok, why] = triangleJudge(x, y);
+        L.tapAt = { ...(L.tapAt || {}), [i]: [x, y, ok] };
         judgeDo(i, ok, ok ? c.why : why);
       } else if (z === "ok") judgeDo(i, true, c.why);
       else judgeDo(i, false, ZONE_WHY[z] || c.miss);
@@ -1348,6 +1366,22 @@ function debrief(items, title) {
     <p class="body">${!review ? "Everything right first time. Open any question to see why." : `<b>${right} of ${items.length}</b> right first time. ${review === 1 ? "The one to review is" : `The ${review} to review are`} open below: what you chose, the best answer and why.`}</p>
     ${groups.map(block).join("")}</section>`;
 }
+/* lesson end: star any teaching card for the cheat sheet, in case they forgot on the way */
+function starList(l) {
+  const cards = l.cards.map((c, k) => ({ c, k })).filter(x => x.c.type === "idea" || x.c.type === "rules");
+  if (!cards.length) return "";
+  return `<section class="db-stars" aria-label="Add to my cheat sheet"><h3>Add cards to your cheat sheet</h3>
+    <p class="note" style="margin:0 0 8px">Tap the star on any card you want to keep for revision.</p>
+    <ul>${cards.map(({ c, k }) => { const key = `${l.id}:${k}`, on = store.starred(key);
+      return `<li><button class="db-star ${on ? "on" : ""}" data-starlist="${esc(key)}" aria-pressed="${on}"><span class="ic">${STAR(on)}</span><span>${esc(c.headline)}</span></button></li>`; }).join("")}</ul></section>`;
+}
+function wireStarList() {
+  $$("[data-starlist]").forEach(b => b.onclick = () => {
+    const on = store.toggleStar(b.dataset.starlist);
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.querySelector(".ic").innerHTML = STAR(on);
+    pop(on ? "Saved to your cheat sheet" : "Removed from your cheat sheet"); sound.tap(); if (on) checkBadges();
+  });
+}
 /* the lesson's questions, as debrief rows */
 function lessonDebrief(l) {
   return l.cards.map((c, k) => {
@@ -1391,6 +1425,7 @@ function lessonDone() {
     <div class="stat-grid"><div class="stat"><span>XP earned</span><b>+${xp}</b></div><div class="stat"><span>Total XP</span><b>${store.xp}</b></div></div>
     ${L.practice ? `<p class="note">Replays are for practice: XP comes from your first run (you earned ${prev} XP).</p>` : ""}
     ${debrief(lessonDebrief(l), `${l.letter ? l.letter + " · " : ""}${l.title} debrief`)}
+    ${starList(l)}
     <div class="spacer"></div>
     ${syncLine()}
     ${L.returnTo ? `<button class="btn" data-ret>Back to Arjun</button>`
@@ -1402,6 +1437,7 @@ function lessonDone() {
   $("[data-next]") && ($("[data-next]").onclick = () => lesson(nextL.id));
   $("[data-home]") && ($("[data-home]").onclick = () => home());
   $("[data-case]") && ($("[data-case]").onclick = () => caseIntro());
+  wireStarList();
   wireSync();
 }
 
