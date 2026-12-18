@@ -102,6 +102,16 @@ function loop(name, gain = 0.8) {
   };
 }
 
+/* play a sound file once; resolves false if it couldn't be played (so a fallback can sound instead) */
+function once(name, gain = 0.9) {
+  const a = audio(); if (!a || !on) return Promise.resolve(false);
+  return buffer(name).then(b => {
+    if (!b || !on) return false;
+    const src = a.createBufferSource(), g = a.createGain();
+    src.buffer = b; g.gain.value = gain; src.connect(g); g.connect(master); src.start();
+    return true;
+  });
+}
 /* each lesson scene: a real recording on a loop, or a short repeating effect */
 let clipStop = null, clipTimer = 0;
 const SCENE_SOUNDS = {
@@ -192,7 +202,12 @@ export const sound = {
   heartLost() { tone(392, 0.16, { type: "triangle", gain: 0.16 }); tone(262, 0.32, { type: "triangle", gain: 0.16, when: 0.14 }); },
   tap() { tone(1200, 0.03, { type: "triangle", gain: 0.05 }); },
   /* percussion notes: resonant (normal lung), dull (fluid), hyper-resonant (air) */
+  /* percussion notes: modelled sound files (finger strike through the chest's own resonance), tones if they can't load */
   percuss(kind) {
+    const k = kind === "dull" || kind === "hyper" ? kind : "resonant";
+    once("perc-" + k, 1).then(ok => { if (!ok) this.percussTone(k); });
+  },
+  percussTone(kind) {
     if (kind === "dull") { knock(1400, 0.03, 0.35); tone(240, 0.07, { gain: 0.32, slide: -40 }); tone(480, 0.05, { gain: 0.08 }); }
     else if (kind === "hyper") { knock(500, 0.04, 0.3); tone(92, 0.62, { gain: 0.6, slide: -8 }); tone(184, 0.4, { gain: 0.16 }); tone(276, 0.25, { gain: 0.06 }); }
     else { knock(800, 0.035, 0.3); tone(135, 0.26, { gain: 0.48, slide: -14 }); tone(270, 0.16, { gain: 0.1 }); }
