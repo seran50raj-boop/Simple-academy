@@ -4904,10 +4904,10 @@ body.original-landing #home-view:not(.is-current){display:none!important}
           <div class="sa2-cover-title"><p class="sa2-tag">Critical Sim One</p><h2 id="cs-title">CS One</h2></div>
         </div>
         <div class="sa2-body">
-          <p>Teaching with simulation, in four illustrated modules: how adults learn, Knowles's assumptions, Kolb's learning cycle and rapid-cycle deliberate practice.</p>
-          <div class="sa2-meta"><span>4 modules</span><span>56 cards</span><span>Approved learners</span></div>
+          <p>Teaching with simulation, in four animated lessons and a facilitator case you run yourself: how adults learn, Knowles's assumptions, Kolb's learning cycle and rapid-cycle deliberate practice.</p>
+          <div class="sa2-meta"><span>4 lessons</span><span>1 facilitator case</span><span>Certificate</span><span>Approved learners</span></div>
           <div class="sa2-actions">
-            <button class="sa2-go" id="original-landing-start" type="button">Begin CS One <i aria-hidden="true">→</i></button>
+            <a class="sa2-go" href="./cs1/">Begin CS One <i aria-hidden="true">→</i></a>
             <a class="sa2-sub" href="./open.html?p=knowles">Knowles Clearline chapters</a>
           </div>
         </div>
@@ -4970,7 +4970,7 @@ body.original-landing #home-view:not(.is-current){display:none!important}
         <p>Emergency physician and simulation educator. SIMple Academy is my own concept: small, illustrated lessons built on established learning science, made for the people I teach.</p>
       </div>
     </div>
-    <p class="sa2-note">Free to use. CS One keeps your progress in this browser; the SimWar pre-course saves it to your email so your organisers can see it. Neither awards accredited CME/CPD credit or competency certification. <a href="./site-info.html">Learning &amp; privacy information</a></p>
+    <p class="sa2-note">Free to use. CS One and the SimWar pre-course save your progress to your email so your faculty can see it. Neither awards accredited CME/CPD credit or competency certification. <a href="./site-info.html">Learning &amp; privacy information</a></p>
   </div>
 </section>
 
@@ -5036,7 +5036,7 @@ body.original-landing #home-view:not(.is-current){display:none!important}
  function openCourse(){
   window.location.assign('./academy.html');
  }
- document.getElementById('original-landing-start').addEventListener('click',()=>accepted?openCourse():show('creator'));
+ document.getElementById('original-landing-start')?.addEventListener('click',()=>accepted?openCourse():show('creator'));
  document.getElementById('facilitator-next').addEventListener('click',()=>show('honour'));
  document.getElementById('honor-yes-one').addEventListener('click',()=>{
   document.getElementById('honor-step-one').classList.add('hidden');
