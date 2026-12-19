@@ -1332,6 +1332,17 @@ function doCard(c, i, before) {
       <div class="pc-quiz"><button class="btn sm pc-play" data-mystery>${st.heard ? `Play the mystery ${word} again` : `Play the mystery ${word}`}</button>
       ${st.heard ? `<p class="body" style="margin:8px 0 6px">Which ${word} was that?</p><div class="opts">${c.notes.map(n => { const p = st.picked.includes(n.k), ok = n.k === st.mystery;
         return `<button class="opt ${p ? (ok ? "right" : "wrong") : solved && ok ? "right" : solved ? "dim" : ""}" data-pcpick="${n.k}" ${p || solved ? "disabled" : ""}>${esc(n.t)}</button>`; }).join("")}</div>` : ""}</div>`;
+  } else if (c.kind === "match" && c.mode === "one") {
+    /* one quote at a time: tap the assumption it speaks to; matched tiles are used up */
+    st.order = st.order || shuffled(c.lines.length); st.at = st.at || 0; st.miss = st.miss || 0;
+    const n = c.lines.length, at = solved ? n : st.at, cur = at < n ? c.lines[st.order[at]] : null;
+    const used = new Set(st.order.slice(0, at).map(k => c.lines[k].k));
+    const lab = k => c.keys.find(x => x[0] === k);
+    area = `${cur ? `<p class="m1-count">Learner ${at + 1} of ${n}</p>
+      <div class="m1-say"><span class="m1-av" style="--c:${pc(at)}" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="15" r="7"/><path d="M6 38c0-9 6-14 14-14s14 5 14 14"/></svg></span><blockquote>${esc(cur.t)}</blockquote></div>
+      ${st.wrong ? `<p class="m1-no" role="status">Not <b>${esc(lab(st.wrong)[1])}</b>, which asks “${esc(lab(st.wrong)[2])}” Read the quote again and try another.</p>` : `<p class="m1-hint">Which assumption is this learner speaking to?</p>`}` : ""}
+      <div class="m1-tiles">${c.keys.map(([k, t, h], j) => `<button class="m1-t ${used.has(k) || solved ? "used" : ""} ${st.wrong === k ? "no" : ""}" style="--c:${pc(j)}" data-m1="${k}" ${used.has(k) || solved ? "disabled" : ""}><b>${esc(t)}</b><small>${esc(h)}</small></button>`).join("")}</div>
+      ${at ? `<ol class="m1-done">${st.order.slice(0, at).map(k => `<li><span>${esc(c.lines[k].t)}</span><b>${esc(lab(c.lines[k].k)[1])}</b></li>`).join("")}</ol>` : ""}`;
   } else if (MT_KINDS.includes(c.kind)) {
     st.order = st.order || (c.kind === "tf" ? c.lines.map((_, k) => k) : shuffled(c.lines.length)); st.ans = st.ans || {}; st.bad = st.bad || [];
     const full = c.lines.every((_, k) => st.ans[k]), words = c.kind !== "match";
@@ -1516,6 +1527,16 @@ function wireDo(c, i) {
       if (b) b.disabled = n < c.min; if (lab) lab.textContent = n < c.min ? `A sentence or two is enough (${c.min - n} more characters)` : "Ready to save"; };
     const sv = $("[data-rflsave]");
     if (sv) sv.onclick = () => { try { localStorage.setItem(key, st.text); } catch (_) {} judgeDo(i, true, c.why); };
+  }
+  if (c.kind === "match" && c.mode === "one") {
+    $$("[data-m1]").forEach(b => b.onclick = () => {
+      const k = b.dataset.m1, line = c.lines[st.order[st.at]];
+      if (k !== line.k) { st.miss++; st.wrong = k; sound.wrong(); L.stay = true; card(); shake(".m1-say"); return; }
+      st.wrong = null; st.at++; sound.right();
+      if (st.at < c.lines.length) { L.stay = true; card(); return; }
+      if (st.miss && !(L.tries[i] || []).length) { L.tries[i] = [false]; L.results[i] = false; }
+      judgeDo(i, true, st.miss ? `All six matched, with ${st.miss} wrong tap${st.miss > 1 ? "s" : ""} on the way. ${c.why}` : c.why);
+    });
   }
   if (MT_KINDS.includes(c.kind)) {
     $$("[data-mt]").forEach(b => b.onclick = () => { const [k, kk] = b.dataset.mt.split(":"); st.ans[+k] = kk; st.bad = st.bad.filter(x => x !== +k); sound.tap(); L.stay = true; card(); });
