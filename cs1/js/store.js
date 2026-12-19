@@ -46,6 +46,7 @@ function merge(local, remote) {
     out.cards[id] = !a ? b : !b ? a : (b.n > a.n ? { n: b.n, r: { ...a.r, ...b.r } } : { n: a.n, r: { ...b.r, ...a.r } });
   });
   out.caseSteps = Math.max(local.caseSteps || 0, remote.caseSteps || 0);
+  out.capstone = local.capstone || remote.capstone || null;
   out.bestXp = { ...(remote.bestXp || {}) };
   Object.entries(local.bestXp || {}).forEach(([k, v]) => { if (!(k in out.bestXp)) out.bestXp[k] = v; });
   out.caseRuns = Math.max(local.caseRuns || 0, remote.caseRuns || 0);
@@ -89,7 +90,7 @@ export const auth = {
     if (error) throw error;
     profile = { ...(profile || {}), show_on_board: !!on }; emit();
   },
-  async saveProfile({ name, phone, dob, institution, institution_state, year_of_study, workshop_day, show_on_board = true }) {
+  async saveProfile({ name, phone, dob, institution, institution_state, year_of_study, workshop_day, show_on_board = false }) {
     const row = { id: user.id, email: user.email, name, phone, dob, institution, institution_state, year_of_study, workshop_day, show_on_board,
       consent_at: new Date().toISOString(), updated_at: new Date().toISOString() };
     const { error } = await sb.from("cs1_students").upsert(row);
@@ -194,6 +195,7 @@ export const store = {
     data.bestXp[key] = total;
     return { gain: total, prev: 0 };
   },
+  addXp(n) { data.xp += n || 0; data.updated = Date.now(); writeLocal(); emit(); soon(); },
   lesson(id) { return data.lessons[id] || null; },
   get caseBest() { return data.caseBest; },
   get caseRuns() { return data.caseRuns; },
@@ -244,6 +246,18 @@ export const store = {
     data.surveyDone = true; writeLocal();
   },
   get surveyDone() { return !!data.surveyDone; },
+  /* Part 3: the learner's own teaching plan, saved where course faculty can read it */
+  get capstone() { return data.capstone || null; },
+  async loadCapstone() {
+    const { data: row } = await sb.from("cs1_capstones").select("data").eq("user_id", user.id).maybeSingle();
+    if (row?.data && !data.capstone) { data.capstone = { at: new Date().toISOString() }; writeLocal(); emit(); }
+    return row?.data || null;
+  },
+  async saveCapstone(plan) {
+    const { error } = await sb.from("cs1_capstones").upsert({ user_id: user.id, course: CONFIG.course, data: plan, updated_at: new Date().toISOString() });
+    if (error) throw error;
+    data.capstone = { at: new Date().toISOString() }; data.updated = Date.now(); writeLocal(); emit(); soon();
+  },
   async certificate() {
     const { data: c, error } = await sb.rpc("cs1_issue_certificate", { p_course: CONFIG.course });
     if (error) throw error;

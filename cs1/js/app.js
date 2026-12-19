@@ -1,4 +1,4 @@
-import { COURSE, ART, LESSONS, CASE, PRACTICE } from "./content.js";
+import { COURSE, ART, LESSONS, CASE, PRACTICE, CAPSTONE } from "./content.js";
 import { auth, store, sb } from "./store.js";
 import { SCENES, bedside, wardBed, simRoom } from "./scenes.js";
 import { sound } from "./sound.js";
@@ -347,9 +347,9 @@ async function league() {
     <h2 class="lb-h">Top 10 students</h2>
     ${mineRank && rankLine(mineRank) ? `<p class="my-rank">${rankLine(mineRank)} <small>Only you can see your rank.</small></p>` : ""}
     <ol class="league top10">${top.map(t => `<li class="${t.me ? "me" : ""}"><span class="lg-n">${t.pos <= 3 ? `<span class="medal-n m${t.pos}">${t.pos}</span>` : t.pos}</span>
-      <span class="lg-b"><b>${t.me ? "You" : t.name ? esc(t.name) : "A student"}</b><small>${esc(t.institution || "")}</small></span>
+      <span class="lg-b"><b>${t.me ? "You" : t.name ? esc(t.name) : "A participant"}</b><small>${esc(t.institution || "")}</small></span>
       <span class="lg-x">${Number(t.xp).toLocaleString("en-IN")}<small>XP</small></span></li>`).join("") || `<li class="empty">No XP yet. Be the first.</li>`}</ol>
-    <label class="consent board-opt"><input type="checkbox" id="boardOpt" ${auth.profile?.show_on_board ? "checked" : ""}> <span>Show me on the leaderboard (untick to appear as “A student”)</span></label>
+    <label class="consent board-opt"><input type="checkbox" id="boardOpt" ${auth.profile?.show_on_board ? "checked" : ""}> <span>Show my first name on the leaderboard (otherwise you appear as “A participant”)</span></label>
     <h2 class="lb-h">College league</h2>
     <p class="body">${me >= 0 ? `${esc(rows[me].institution)} is <b>#${me + 1}</b> of ${rows.length}.` : "Your college will appear once you earn XP."} Every student's XP counts towards their college.</p>
     <ol class="league">${rows.map((r, k) => `<li class="${k === me ? "me" : ""}"><span class="lg-n">${k + 1}</span>
@@ -359,7 +359,7 @@ async function league() {
   $("[data-back]").onclick = () => home(); $("[data-home]").onclick = () => home();
   $("#boardOpt").onchange = async e => {
     const on = e.target.checked;
-    try { await auth.setBoard(on); pop(on ? "Your first name will show on the board" : "You'll show as \"A student\""); league(); }
+    try { await auth.setBoard(on); pop(on ? "Your first name will show on the board" : "You'll show as \"A participant\""); league(); }
     catch (_) { e.target.checked = !on; pop("Couldn't save. Try again."); }
   };
 }
@@ -512,7 +512,7 @@ function profileScreen(err = "") {
       <div class="field" id="otherWrap" hidden><label for="inst">Name of your college or hospital</label><input id="inst" autocomplete="organization" value="${esc(p.institution)}" placeholder="Type the full name"></div>
       <div class="field"><label for="year">${esc(COURSE.roleLabel)}</label><select id="year" required><option value="">Choose…</option>${YEARS.map(y => `<option ${p.year_of_study === y ? "selected" : ""}>${esc(y)}</option>`).join("")}</select></div>
 
-      <label class="consent board-yes"><input type="checkbox" id="board" ${p.show_on_board !== false ? "checked" : ""}> <span><b>Put me on the leaderboard 🏆</b> <small>If you make the top 10, everyone sees your first name and college cheering you on. Rather stay private? Just untick this and you'll show as “A student”. You can change it any time.</small></span></label>
+      <label class="consent board-yes"><input type="checkbox" id="board" ${p.show_on_board === true ? "checked" : ""}> <span><b>Show my first name on the leaderboard</b> <small>Optional. If you tick this and make the top 10, others see your first name and institution. Leave it unticked to appear as “A participant”. You can change it any time.</small></span></label>
       <label class="consent"><input type="checkbox" id="ok" ${p.consent_at ? "checked" : ""}> <span>I agree that SIMple Academy may store these details to track my progress and issue my certificate. Only the course faculty see your details; the leaderboard shows just your first name and college, and only if the box above is ticked.</span></label>
       <p class="err" id="err" role="alert">${esc(err)}</p>
       <button class="btn" type="submit">Save and start</button>
@@ -569,14 +569,14 @@ function profileScreen(err = "") {
 }
 
 /* ================= end of course: survey, then certificate ================= */
-const courseComplete = () => LESSONS.every(l => store.lesson(l.id)) && !!store.caseBest;   // finishing counts, not the score
+const courseComplete = () => LESSONS.every(l => store.lesson(l.id)) && !!store.caseBest && !!store.capstone;   // finishing counts, not the score
 const LIKERT = [
-  ["overall", "Overall, how good was this pre-course?"],
-  ["clear", "The guidelines were clear and easy to follow"],
+  ["overall", "Overall, how good was this course?"],
+  ["clear", "The ideas were clear and easy to follow"],
   ["visuals", "The pictures and animations helped me understand"],
-  ["sounds", "The real breath sounds helped me recognise problems"],
+  ["hands", "The hands-on cards tested real teaching judgement"],
   ["case", "The facilitator case felt realistic"],
-  ["confident", "I feel more confident doing a primary survey"],
+  ["confident", "I feel more confident planning and running a simulation session"],
 ];
 function survey() {
   const ans = {};
@@ -614,7 +614,7 @@ function survey() {
     if (short.length) { short.forEach(k => $(`[data-txt="${k}"]`).classList.add("missing")); $("#err").textContent = `Please write at least a few words for questions 9 and 10 (${MIN_TEXT} characters or more).`; $(`#${short[0]}`).focus(); return; }
     const btn = $("#sv .btn"); btn.disabled = true; btn.textContent = "Sending…";
     try { await store.saveSurvey(ans); await store.certificate(); certificate(); }
-    catch (ex) { btn.disabled = false; btn.textContent = "Submit and get my certificate"; $("#err").textContent = /not completed/.test(ex.message || "") ? "Finish every lesson and the sim session first." : friendly(ex); }
+    catch (ex) { btn.disabled = false; btn.textContent = "Submit and get my certificate"; $("#err").textContent = /not completed/.test(ex.message || "") ? "Finish every lesson, the sim session and your teaching plan first." : friendly(ex); }
   };
 }
 const MIN_TEXT = 10;
@@ -681,7 +681,7 @@ function certificate() {
           <div class="cert-seal" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="sr" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs>
             <circle cx="60" cy="60" r="56" fill="url(#cg)"/><circle cx="60" cy="60" r="38" fill="none" stroke="#fff" stroke-opacity=".7"/>
             <text font-size="8.4" letter-spacing="2.2" fill="#fff" font-family="Jost,sans-serif"><textPath href="#sr">AUTHENTIC · SIMPLE ACADEMY · SIMDIA ·</textPath></text>
-            <text x="60" y="56" text-anchor="middle" font-size="11" fill="#fff" font-family="Jost,sans-serif" font-weight="500">SIMWAR</text><text x="60" y="72" text-anchor="middle" font-size="13" fill="#fff" font-family="Jost,sans-serif">2026</text></svg></div>
+            <text x="60" y="56" text-anchor="middle" font-size="11" fill="#fff" font-family="Jost,sans-serif" font-weight="500">CS ONE</text><text x="60" y="72" text-anchor="middle" font-size="13" fill="#fff" font-family="Jost,sans-serif">${new Date(c.issued_at).getFullYear()}</text></svg></div>
           <div class="cert-id"><div class="qr" id="qr"></div><small>Issued ${esc(when)}</small><b>${esc(c.code)}</b><small>Certificate number</small></div>
         </div>
       </div>
@@ -708,6 +708,10 @@ const STOP_ART = {
   knowles: `<circle cx="24" cy="24" r="6"/><circle cx="24" cy="7" r="3"/><circle cx="39" cy="15" r="3"/><circle cx="39" cy="33" r="3"/><circle cx="24" cy="41" r="3"/><circle cx="9" cy="33" r="3"/><circle cx="9" cy="15" r="3"/>`,
   kolb: `<path d="M24 6a18 18 0 1 1-17 12"/><path d="M4 12l3 7 7-3"/><circle cx="24" cy="24" r="3"/>`,
   rcdp: `<path d="M10 14v20M18 14v20"/><path d="M40 14L26 24l14 10z"/>`,
+  adults: `<circle cx="24" cy="14" r="6"/><path d="M12 40c0-9 5-16 12-16s12 7 12 16"/><path d="M6 24a18 18 0 0 1 6-12M42 24a18 18 0 0 0-6-12"/>`,
+  experience: `<path d="M24 6a18 18 0 1 1-17 12"/><path d="M4 12l3 7 7-3"/><circle cx="24" cy="24" r="3"/>`,
+  safety: `<path d="M24 5l15 5v11c0 10-7 17-15 21-8-4-15-11-15-21V10z"/><path d="M17 24l5 5 9-10"/>`,
+  capstone: `<rect x="10" y="8" width="28" height="34" rx="3"/><path d="M18 8V5h12v3"/><path d="M16 20h16M16 27h16M16 34h10"/>`,
   approach: `<path d="M24 7L42 39H6Z"/><path d="M24 19V28M24 33V34"/>`,
   airway: `<path d="M17 41V35H12C10 35 9 33 9 31V27L6 25L10 19C10 11 16 6 24 6C33 6 40 13 40 22C40 28 37 32 34 35V41"/><path d="M29 19C33 24 34 30 34 41" stroke-dasharray="3 3"/>`,
   breathing: `<path d="M24 5V19M24 19L19 24M24 19L29 24"/><path d="M19 13C13 13 7 22 7 32C7 38 10 42 15 42C19 42 21 39 21 35V16C21 14 20 13 19 13Z"/><path d="M29 13C35 13 41 22 41 32C41 38 38 42 33 42C29 42 27 39 27 35V16C27 14 28 13 29 13Z"/>`,
@@ -731,6 +735,9 @@ function gameMap({ lessonDone, cardsIn, nextIdx, caseNext, caseFilled, best, nCa
   });
   stops.push({ id: "case", attr: "data-case", badge: "", title: CASE.title, sub: best ? "Done" : `${nCase} decisions · ${caseMins()} min`,
     state: passed ? "done" : caseNext ? "next" : "todo", part: !passed && caseFilled > 0, marks: markRow(CASE.steps.map(() => "assess"), caseFilled), region: 2 });
+  const capDone = !!store.capstone;
+  stops.push({ id: "capstone", attr: "data-capstone", badge: "", title: CAPSTONE.title, sub: capDone ? "Saved · open to edit" : "Plan a session of your own · 10 min",
+    state: capDone ? "done" : passed && LESSONS.every(l => store.lesson(l.id)) ? "next" : "todo", part: false, marks: "", region: 2 });
   const allDone = courseComplete();
   stops.push({ id: "finish", attr: allDone ? "data-cert" : "", badge: "", title: allDone ? "Your certificate" : COURSE.brand, sub: allDone ? (store.cert ? "Open certificate" : "Feedback, then certificate") : "Finish every stop", state: allDone ? (store.cert ? "done" : "next") : "todo", part: false, marks: "", region: 3 });
   const n = stops.length, GAP = innerWidth >= 1100 ? 136 : 168, W = 96 + GAP * (n - 1) + 96, H = 330;
@@ -743,9 +750,9 @@ function gameMap({ lessonDone, cardsIn, nextIdx, caseNext, caseFilled, best, nCa
   return `<div class="gmap" tabindex="0" aria-label="Course map. Scroll sideways to see every stop.">
     <div class="gworld" style="width:${W}px;height:${H}px">
       <svg class="groad" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
-        ${reg(0, LESSONS.length - 1, "p1", "PART 1 · GUIDELINES  ·  ● Teach  ◆ Practice")}
-        ${reg(LESSONS.length, LESSONS.length, "p2", "PART 2 · PATIENT")}
-        ${reg(n - 1, n - 1, "p3", "SIMWAR")}
+        ${reg(0, LESSONS.length - 1, "p1", "PART 1 · LESSONS  ·  ● Teach  ◆ Practice")}
+        ${reg(LESSONS.length, LESSONS.length + 1, "p2", "PART 2 · YOUR SESSION · YOUR PLAN")}
+        ${reg(n - 1, n - 1, "p3", "CERTIFICATE")}
         <g class="hills">${P.map(([x, y], i) => `<path d="M${x - 70} ${y + (i % 2 ? -54 : 70)}q18-14 36 0t36 0" /><circle cx="${x + (i % 2 ? 58 : -60)}" cy="${y + (i % 2 ? 46 : -44)}" r="3"/>`).join("")}</g>
         <path class="road-bed" d="${d}"/>
         <path class="road-dash" d="${d}"/>
@@ -775,8 +782,8 @@ function home() {
   const caseNext = nextIdx < 0 && !best;
   const cardsAll = LESSONS.reduce((n, l) => n + l.cards.length, 0) + nCase;
   const cardsDone = LESSONS.reduce((n, l, i) => n + cardsIn(l, i), 0) + caseFilled;
-  const stopsDone = lessonDone.filter(Boolean).length + (best ? 1 : 0);
-  const stops = LESSONS.length + 1;
+  const stopsDone = lessonDone.filter(Boolean).length + (best ? 1 : 0) + (store.capstone ? 1 : 0);
+  const stops = LESSONS.length + 2;
   const markRow = (kinds, filled) => kinds.map((k, j) => `<span class="mk ${k} ${j < filled ? "done" : ""}">${SHAPE[k]}</span>`).join("");
   const count = (l, k) => l.cards.filter(c => kindOf(c) === k).length;
 
@@ -820,9 +827,10 @@ function home() {
     <div class="home-btns"><button class="theme-btn" data-tour>Quick guide</button></div>
     <p class="footer-note credits">Based on Knowles, Kolb and the RCDP literature. References are listed at the end of each lesson.</p>
     ${guide(null)}`);
-  $$("[data-lesson]").forEach(b => b.onclick = () => lesson(b.dataset.lesson));
+  $$("[data-lesson]").forEach(b => b.onclick = () => lessonGate(b.dataset.lesson));
   $("[data-case]").onclick = () => caseIntro();
   $("[data-cert]") && ($("[data-cert]").onclick = () => openCertificate());
+  $("[data-capstone]") && ($("[data-capstone]").onclick = () => capstone());
   $("[data-sheet]").onclick = () => cheatSheet();
   $("[data-daily]").onclick = () => partOneDone() ? daily() : pop("Finish the four lessons first");
   $("[data-league]").onclick = () => league();
@@ -856,7 +864,7 @@ const TOURS = {
     { sel: "[data-league]", t: "Leaderboards", d: "Your own rank (only you see it), the top 10 learners, and how your institution is doing." },
         { sel: ".badges", t: "Badges", d: "Earned along the way. Tap one to see how to get it." },
     { sel: "[data-themesw]", t: "Light or dark", d: "Tap this switch to change between light and dark mode. Dark is easier on the eyes at night. Try it now.", demo: "theme" },
-    { t: "Your certificate", d: "Finish all four lessons, run the sim session once, and answer a short survey. Your score doesn't matter: finishing does. Start with the first stop on the map." },
+    { t: "Your certificate", d: "Finish the four lessons (or pass the quick check that lets you skip one), run the sim session, plan a session of your own, and answer a short survey. Your score doesn't matter: finishing does." },
   ],
   card: () => [
     { t: "Inside a lesson", d: "Each lesson is a short run of cards. Here's how a card works." },
@@ -932,6 +940,115 @@ function tour(which, force = false) {
 
 /* ================= lesson player ================= */
 let L = null; // { l, i, results:{}, seenTabs:Set, xp, start, returnTo }
+/* ================= before a lesson: start it, or skip it with a quick check ================= */
+function lessonGate(id) {
+  const l = LESSONS.find(x => x.id === id);
+  if (!l.testOut || store.lesson(id) || (store.cards(id)?.n || 0) > 0) return lesson(id);
+  const ideas = l.cards.filter(c => c.type === "idea").map(c => c.headline);
+  show(`<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">Lesson ${esc(l.letter)}</span></div>
+    <p class="eyebrow red" style="margin:0">Part 1 · Lesson ${esc(l.letter)}</p>
+    <h1 class="md">${esc(l.title)}</h1>
+    <p class="body">${l.cards.length} cards · about ${lessonMins(l)} minutes. What's inside:</p>
+    <ul class="gate-list">${ideas.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
+    <button class="btn" data-startl>Start the lesson</button>
+    <div class="gate-skip"><b>Already teach this?</b><p class="body">Take a 3-question check. Get all three right first time and the lesson counts as done. You can still open it whenever you like.</p>
+      <button class="btn ghost" data-testout>Take the quick check</button></div>`);
+  $("[data-back]").onclick = () => home();
+  $("[data-startl]").onclick = () => lesson(id);
+  $("[data-testout]").onclick = () => testOut(l);
+}
+let TO = null;
+function testOut(l) {
+  TO = { l, i: 0, picks: [], order: l.testOut.map(q => shuffled(q.options.length)), start: Date.now() };
+  testOutCard();
+}
+function testOutCard() {
+  const { l, i } = TO, q = l.testOut[i], pick = TO.picks[i], n = l.testOut.length;
+  show(`<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button>
+      <div class="track" role="progressbar" aria-valuenow="${Math.round(i / n * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="Quick check progress"><i style="width:${i / n * 100}%"></i></div><span class="xp">${i + 1} of ${n}</span></div>
+    <p class="eyebrow red">Quick check · ${esc(l.title)}</p>
+    <p class="note" style="margin:0">One answer each. All three right first time and the lesson counts as done.</p>
+    <h1 class="md">${esc(q.q)}</h1>
+    <div class="opts">${TO.order[i].map(k => { const o = q.options[k]; const cls = pick == null ? "" : k === pick ? (o.ok ? "right" : "wrong") : o.ok ? "right" : "dim";
+      return `<button class="opt ${cls}" data-to="${k}" ${pick != null ? "disabled" : ""}>${esc(o.t)}</button>`; }).join("")}</div>
+    ${pick != null ? `<div class="feedback ${q.options[pick].ok ? "ok" : "no"}" role="status"><b>${q.options[pick].ok ? "Correct." : "Not this time."}</b><p>${esc(q.options[pick].ok ? q.options[pick].why : `${q.options[pick].why} The better answer: ${q.options.find(o => o.ok).t}.`)}</p></div>` : ""}
+    <div class="spacer"></div>
+    <button class="btn" data-next ${pick == null ? "disabled" : ""}>${i + 1 < n ? "Next question" : "See my result"}</button>`);
+  $("[data-back]").onclick = () => home();
+  $$("[data-to]").forEach(b => b.onclick = () => { const k = +b.dataset.to; TO.picks[i] = k; q.options[k].ok ? sound.right() : sound.wrong(); testOutCard(); });
+  $("[data-next]").onclick = () => { if (i + 1 < n) { TO.i++; testOutCard(); } else testOutDone(); };
+}
+function testOutDone() {
+  const { l } = TO, qs = l.testOut, right = qs.filter((q, k) => q.options[TO.picks[k]]?.ok).length, all = right === qs.length;
+  if (all && !store.lesson(l.id)) {
+    const { gain: xp } = store.award("lesson:" + l.id, 50);
+    store.finishLesson(l.id, { score: right, max: right, xp, at: new Date().toISOString(), tested: true },
+      { score: right, max_score: qs.length, seconds: Math.round((Date.now() - TO.start) / 1000), answers: qs.map((q, k) => ({ q: q.q, first: q.options[TO.picks[k]].t, ok: true, tested: true })) });
+    confetti(120); if (xp) pop(`+${xp} XP`);
+  }
+  show(`<div class="bar"><span class="bar-title">Quick check</span></div>
+    <p class="eyebrow red" style="margin:0">${esc(l.title)}</p>
+    <h1>${all ? "Lesson done." : `${right} of ${qs.length}.`}</h1>
+    <p class="body">${all ? "All three right first time, so this lesson counts as done. It stays open on the map if you'd like to look through it, including the critiques and the hands-on cards." : `Worth doing the lesson: it takes about ${lessonMins(l)} minutes, and the questions you missed are covered in it.`}</p>
+    <div class="spacer"></div>
+    ${all ? `<button class="btn" data-home>Back to the map</button><button class="btn ghost" data-startl>Look through the lesson anyway</button>` : `<button class="btn" data-startl>Start the lesson</button><button class="btn ghost" data-home>Back to the map</button>`}`);
+  $("[data-home]").onclick = () => home();
+  $("[data-startl]").onclick = () => lesson(l.id);
+  checkBadges();
+}
+
+/* ================= Part 3: the learner's own teaching plan ================= */
+async function capstone(edit = false) {
+  show(`<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">${esc(CAPSTONE.title)}</span></div><p class="body">Loading…</p>`);
+  $("[data-back]").onclick = () => home();
+  let plan = null; try { plan = await store.loadCapstone(); } catch (_) {}
+  if (plan && !edit) return capstoneReview(plan);
+  const v = plan || {};
+  show(`<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">${esc(CAPSTONE.title)}</span></div>
+    <p class="eyebrow red" style="margin:0">Part 3</p>
+    <h1 class="md">${esc(CAPSTONE.title)}</h1>
+    <p class="body">${esc(CAPSTONE.intro)}</p>
+    <form id="cp" class="cap" novalidate>
+      ${CAPSTONE.fields.map((f, i) => f.choice ? `<fieldset class="field cap-f" data-k="${f.k}"><legend><b>${i + 1}.</b> ${esc(f.label)}</legend>
+          <div class="cap-pick">${f.choice.map(c => `<button type="button" class="lk-b wide ${v[f.k] === c ? "on" : ""}" data-cv="${esc(c)}" aria-pressed="${v[f.k] === c}">${esc(c)}</button>`).join("")}</div></fieldset>`
+        : `<div class="field cap-f" data-k="${f.k}"><label for="cp-${f.k}"><b>${i + 1}.</b> ${esc(f.label)}</label><textarea id="cp-${f.k}" rows="3" maxlength="900" placeholder="${esc(f.hint)}">${esc(v[f.k] || "")}</textarea></div>`).join("")}
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn red" type="submit">Save my plan</button>
+    </form>`);
+  $("[data-back]").onclick = () => home();
+  const ans = { ...v };
+  $$("[data-cv]").forEach(b => b.onclick = () => { const fs = b.closest("fieldset"); fs.querySelectorAll("[data-cv]").forEach(x => { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); });
+    b.classList.add("on"); b.setAttribute("aria-pressed", "true"); ans[fs.dataset.k] = b.dataset.cv; fs.classList.remove("missing"); sound.tap(); });
+  $$(".cap-f textarea").forEach(t => t.oninput = () => { if (t.value.trim().length >= 10) t.closest(".cap-f").classList.remove("missing"); });
+  $("#cp").onsubmit = async e => {
+    e.preventDefault();
+    CAPSTONE.fields.forEach(f => { if (!f.choice) ans[f.k] = $(`#cp-${f.k}`).value.trim(); });
+    const miss = CAPSTONE.fields.filter(f => f.choice ? !ans[f.k] : (ans[f.k] || "").length < f.min);
+    $$(".cap-f").forEach(x => x.classList.toggle("missing", miss.some(f => f.k === x.dataset.k)));
+    if (miss.length) { $("#err").textContent = "Please complete the parts marked in red: a sentence or two for each."; $(`.cap-f[data-k="${miss[0].k}"]`).scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+    const btn = $("#cp .btn"); btn.disabled = true; btn.textContent = "Saving…";
+    const first = !store.capstone;
+    try { await store.saveCapstone(ans); if (first) { confetti(120); const { gain } = store.award("capstone", 30); if (gain) { store.addXp?.(gain); pop(`+${gain} XP`); } } capstoneReview(ans); checkBadges(); }
+    catch (ex) { btn.disabled = false; btn.textContent = "Save my plan"; $("#err").textContent = friendly(ex); }
+  };
+}
+function capstoneReview(plan) {
+  show(`<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">${esc(CAPSTONE.title)}</span></div>
+    <p class="eyebrow red" style="margin:0">Saved</p>
+    <h1 class="md">Your plan</h1>
+    <dl class="cap-view">${CAPSTONE.fields.map(f => `<dt>${esc(f.label)}</dt><dd>${esc(plan[f.k] || "")}</dd>`).join("")}</dl>
+    <div class="cap-check"><p class="lead" style="margin:0 0 6px">Check it against the course</p>
+      ${CAPSTONE.check.map((t, k) => `<label class="consent"><input type="checkbox" id="cc${k}"> <span>${esc(t)}</span></label>`).join("")}
+      <p class="note" style="margin:6px 0 0">If you can't tick one, edit the plan: it's yours to keep improving.</p></div>
+    <div class="spacer"></div>
+    ${courseComplete() ? `<button class="btn red" data-cert>${store.cert ? "Open my certificate" : "Get my certificate"}</button>` : ""}
+    <button class="btn ghost" data-edit>Edit my plan</button>
+    <button class="btn ghost" data-home>Back to the map</button>`);
+  $("[data-back]").onclick = () => home(); $("[data-home]").onclick = () => home();
+  $("[data-edit]").onclick = () => capstone(true);
+  $("[data-cert]") && ($("[data-cert]").onclick = () => openCertificate());
+}
+
 function lesson(id, returnTo = null) {
   const l = LESSONS.find(x => x.id === id);
   // pick up where the student left off (card by card), unless the lesson is already finished

@@ -322,3 +322,16 @@
 @keyframes ctilt{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
 .c-blink{animation:cblink 1.2s steps(1) infinite}
 @keyframes cblink{50%{opacity:.35}}
+/* rebuilt CS ONE scenes */
+.c-climb{animation:cclimb 6s ease-in-out infinite}
+@keyframes cclimb{0%,12%{transform:translate(0,0)}30%,40%{transform:translate(62px,-26px)}58%,68%{transform:translate(124px,-52px)}86%,100%{transform:translate(186px,-78px)}}
+.c-hand{animation:chand 3s linear infinite;transform-origin:0 0}
+@keyframes chand{to{transform:rotate(360deg)}}
+.c-spin{animation:cspin 3.5s ease-in-out infinite}
+@keyframes cspin{0%{transform:rotate(0)}60%,100%{transform:rotate(-360deg)}}
+.c-nod{animation:cnod 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes cnod{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+.c-growv{animation:cgrowv 2.6s ease-out infinite;transform-box:fill-box;transform-origin:center bottom}
+@keyframes cgrowv{0%{transform:scaleY(0)}45%,100%{transform:scaleY(1)}}
+path.c-draw{stroke-dasharray:200;stroke-dashoffset:200;animation:cdraw2 3s ease-out infinite}
+@keyframes cdraw2{60%,100%{stroke-dashoffset:0}}
