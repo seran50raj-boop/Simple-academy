@@ -171,6 +171,7 @@ root.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; touchY
 root.addEventListener("touchend", e => {
   if (touchX === null) return;
   const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY; touchX = null;
+  if (dx > 70 && Math.abs(dy) < 50) { const p = root.querySelector("[data-prev]"); if (p) { p.click(); return; } }
   if (dx < -70 && Math.abs(dy) < 50) { const n = root.querySelector("[data-reveal]") || root.querySelector("[data-next]:not([disabled])"); if (n) n.click(); }
 }, { passive: true });
 function pop(text, cls = "xp-pop") {
@@ -1056,12 +1057,28 @@ function lesson(id, returnTo = null) {
   const start = !returnTo && !store.lesson(id) && saved && saved.n > 0 && saved.n < l.cards.length ? saved.n : 0;
   const prior = start ? saved.r || {} : {};
   L = { l, practice: store.earned("lesson:" + l.id), i: start, results: Object.fromEntries(Object.entries(prior).map(([k, v]) => [k, !!v.ok])), prior,
-        seen: new Set([0]), tab: 0, start: Date.now(), returnTo, picked: {}, order: {} };
+        seen: new Set([0]), tab: 0, start: Date.now(), returnTo, picked: {}, order: {}, max: start };
   card();
   if (start) pop(`Welcome back · card ${start + 1} of ${l.cards.length}`, "xp-pop resume");
 }
+/* a card the learner has already passed: everything open, earlier answers shown */
+function reviewState(c, k) {
+  if (c.type === "idea") L.seen = new Set(c.tabs.items.map((_, j) => j));
+  if (c.type === "rules") L.rv = c.items.length;
+  const pr = L.prior?.[k];
+  if (!pr) return;
+  if (c.type === "check" && !(L.picked[k] || []).length) {
+    const ci = c.options.findIndex(o => o.ok), fi = c.options.findIndex(o => o.t === pr.first);
+    L.picked[k] = pr.ok || fi < 0 || fi === ci ? [ci] : [fi, ci];
+  }
+  if (c.type === "do" && !(L.tries = L.tries || {})[k]) {
+    L.tries[k] = pr.ok ? [true] : [false, true];
+    (L.doWhy = L.doWhy || {})[k] = typeof c.why === "string" ? c.why : "";
+  }
+}
 function card() {
   const { l, i } = L, c = l.cards[i];
+  if (i < (L.max || 0)) reviewState(c, i);
   const pct = (i / l.cards.length) * 100;
   const checksBefore = l.cards.slice(0, i).filter(isQ).length;
   const xp = lessonQXp();
@@ -1119,12 +1136,18 @@ function card() {
   if (c.type === "do") wireDo(c, i);
   if (c.type === "idea" && !L.stay) tour("card");
   const next = $("[data-next]");
+  if (next && i > 0) {
+    const row = document.createElement("div"); row.className = "nav-row";
+    const prev = document.createElement("button"); prev.className = "btn ghost"; prev.dataset.prev = ""; prev.setAttribute("aria-label", "Previous card"); prev.innerHTML = "← Back";
+    next.before(row); row.append(prev, next);
+    prev.onclick = () => { clearInterval(cntTimer); L.i--; L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.rcur = null; L.fresh = -1; card(); };
+  }
   if (next) next.onclick = () => {
     const rec = c.type === "check" && L.picked[i] ? { [i]: { ok: !!L.results[i], first: c.options[L.picked[i][0]].t } }
       : c.type === "do" && L.tries?.[i] ? { [i]: { ok: !!L.results[i], first: L.results[i] ? "Right first try" : "Needed another try" } } : {};
     store.saveCard(l.id, i + 1, rec);
     clearInterval(cntTimer);
-    L.i++; L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.rcur = null; L.fresh = -1; L.i >= l.cards.length ? lessonDone() : card(); };
+    L.i++; L.max = Math.max(L.max || 0, L.i); L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.rcur = null; L.fresh = -1; L.i >= l.cards.length ? lessonDone() : card(); };
   /* one point leads to the next: reveal it, draw the arrow, switch the picture */
   const reveal = $("[data-reveal]");
   if (reveal) reveal.onclick = () => {

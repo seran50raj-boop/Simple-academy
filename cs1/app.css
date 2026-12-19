@@ -972,3 +972,5 @@ html.dark .scl-track::before{background:linear-gradient(90deg,#24344a,#342750)}
 html.dark .cap-check{background:#241f36}
 fieldset.cap-f{border:0;padding:0;margin:0}
 .cap-pick .lk-b[aria-pressed=true]{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}
+.nav-row{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.nav-row [data-prev]{padding:0 18px;min-width:96px}
