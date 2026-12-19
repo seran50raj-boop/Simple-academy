@@ -974,3 +974,17 @@ fieldset.cap-f{border:0;padding:0;margin:0}
 .cap-pick .lk-b[aria-pressed=true]{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}
 .nav-row{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
 .nav-row [data-prev]{padding:0 18px;min-width:96px}
+/* card-to-card swing (Cover Flow-inspired): the new card swings in front, the old one turns aside */
+.cf-ghost{position:fixed;z-index:0;margin:0;overflow:hidden;pointer-events:none;background:var(--bg,#fff);border-radius:22px;box-shadow:0 24px 50px rgba(20,22,30,.16)}
+.screen.cf-in-fwd,.screen.cf-in-back{position:relative;z-index:1;background:var(--bg,#fff);border-radius:22px}
+.screen.cf-in-fwd{animation:cfInF .62s cubic-bezier(.3,.55,.25,1) both;transform-origin:0% 50%}
+.screen.cf-in-back{animation:cfInB .62s cubic-bezier(.3,.55,.25,1) both;transform-origin:100% 50%}
+.cf-out-fwd{animation:cfOutF .44s cubic-bezier(.33,0,.2,1) forwards;transform-origin:100% 50%}
+.cf-out-back{animation:cfOutB .44s cubic-bezier(.33,0,.2,1) forwards;transform-origin:0% 50%}
+@keyframes cfInF{0%,8%{opacity:0;transform:perspective(1600px) translateX(70%) rotateY(-58deg) scale(.8)}40%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes cfInB{0%,8%{opacity:0;transform:perspective(1600px) translateX(-70%) rotateY(58deg) scale(.8)}40%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes cfOutF{0%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:perspective(1600px) translateX(-72%) rotateY(58deg) scale(.78)}}
+@keyframes cfOutB{0%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:perspective(1600px) translateX(72%) rotateY(-58deg) scale(.78)}}
+html.dark .cf-ghost{box-shadow:0 24px 50px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){.cf-ghost{display:none}.screen.cf-in-fwd,.screen.cf-in-back{animation:in .2s ease both}}
+html,body{overflow-x:clip}

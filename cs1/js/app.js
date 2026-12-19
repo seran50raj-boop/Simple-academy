@@ -121,7 +121,7 @@ function chain(items, { cur, shown, fresh, all = false }) {
   }
   return `<div class="chain">${h}</div>`;
 }
-let vitalsTimer = null, counterRaf = 0;
+let vitalsTimer = null, counterRaf = 0, navDir = null;
 /* animations are part of the teaching, so they play whatever the phone's "reduce motion" setting is */
 const calm = () => false;
 function show(html, focusSel, slide = true) {
@@ -130,7 +130,16 @@ function show(html, focusSel, slide = true) {
   let g = "";
   const m = html.indexOf('<nav class="guide');
   if (m >= 0) { g = html.slice(m, html.indexOf("</nav>", m) + 6); html = html.slice(0, m) + html.slice(m + g.length); }
-  root.innerHTML = `<div class="screen ${slide ? "slide" : ""} ${g ? "has-guide" : ""}">${html}</div>${g}`;
+  /* card to card: a Cover Flow-style swing, direction-aware (forward or back) */
+  const dir = slide && navDir, old = dir && root.querySelector(".screen");
+  if (old) {
+    const rc = old.getBoundingClientRect(), ghost = old.cloneNode(true);
+    ghost.classList.add("cf-ghost", "cf-out-" + dir); ghost.setAttribute("aria-hidden", "true"); ghost.inert = true;
+    Object.assign(ghost.style, { top: rc.top + "px", left: rc.left + "px", width: rc.width + "px", height: rc.height + "px" });
+    document.body.appendChild(ghost); setTimeout(() => ghost.remove(), 600);
+  }
+  navDir = null;
+  root.innerHTML = `<div class="screen ${slide ? "slide" : ""} ${old ? "cf-in-" + dir : ""} ${g ? "has-guide" : ""}">${html}</div>${g}`;
   if (slide) window.scrollTo(0, 0);
   runCounters();
   iosTip();
@@ -1140,14 +1149,14 @@ function card() {
     const row = document.createElement("div"); row.className = "nav-row";
     const prev = document.createElement("button"); prev.className = "btn ghost"; prev.dataset.prev = ""; prev.setAttribute("aria-label", "Previous card"); prev.innerHTML = "← Back";
     next.before(row); row.append(prev, next);
-    prev.onclick = () => { clearInterval(cntTimer); L.i--; L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.rcur = null; L.fresh = -1; card(); };
+    prev.onclick = () => { clearInterval(cntTimer); navDir = "back"; L.i--; L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.rcur = null; L.fresh = -1; card(); };
   }
   if (next) next.onclick = () => {
     const rec = c.type === "check" && L.picked[i] ? { [i]: { ok: !!L.results[i], first: c.options[L.picked[i][0]].t } }
       : c.type === "do" && L.tries?.[i] ? { [i]: { ok: !!L.results[i], first: L.results[i] ? "Right first try" : "Needed another try" } } : {};
     store.saveCard(l.id, i + 1, rec);
     clearInterval(cntTimer);
-    L.i++; L.max = Math.max(L.max || 0, L.i); L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.rcur = null; L.fresh = -1; L.i >= l.cards.length ? lessonDone() : card(); };
+    navDir = "fwd"; L.i++; L.max = Math.max(L.max || 0, L.i); L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.rcur = null; L.fresh = -1; L.i >= l.cards.length ? lessonDone() : card(); };
   /* one point leads to the next: reveal it, draw the arrow, switch the picture */
   const reveal = $("[data-reveal]");
   if (reveal) reveal.onclick = () => {
