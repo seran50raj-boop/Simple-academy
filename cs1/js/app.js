@@ -1082,7 +1082,7 @@ const ZONE_WHY = {
   mid: "That's over the breastbone and the heart. Chest drains go in the side of the chest.",
   normal: "That pupil is small and normal. Look for the one that is larger than the other.",
 };
-const DO_LABEL = { order: "Put in order", dial: "Set the dial", count: "Count it", tap: "Tap the spot", cpr: "CPR rate", percuss: "Listen", match: "Match them" };
+const DO_LABEL = { order: "Put in order", dial: "Set the dial", count: "Count it", tap: "Tap the spot", cpr: "CPR rate", percuss: "Listen", match: "Match them", tf: "True or false", sort: "Sort them", scale: "Set the scale", budget: "Share the time", spot: "Spot the problems", pause: "Press pause", build: "Build it", reflect: "Your experience" };
 /* CPR rate meter: 0–160 a minute on a half dial; green band 100–120 */
 const CPR_MIN = 60, CPR_MAX = 160, cprAng = r => -90 + 180 * (Math.min(CPR_MAX, Math.max(CPR_MIN, r)) - CPR_MIN) / (CPR_MAX - CPR_MIN);
 const cprArc = (a, b, col) => { const P = r => { const t = (cprAng(r) - 90) * Math.PI / 180; return `${(160 + 110 * Math.cos(t)).toFixed(1)} ${(150 + 110 * Math.sin(t)).toFixed(1)}`; };
@@ -1102,6 +1102,8 @@ function cprScore(ts, secs) {
   const pauses = iv.filter(d => d > 1500).length;
   return { n, avg, good: iv.length ? Math.round(100 * good / iv.length) : 0, slow, fast, pauses, span };
 }
+const MT_KINDS = ["match", "sort", "tf"];
+const sclWord = (v, ends) => v < 20 ? `Mostly ${ends[0].toLowerCase()}` : v < 42 ? `Leaning ${ends[0].toLowerCase()}` : v <= 58 ? "Shared between you" : v <= 80 ? `Leaning ${ends[1].toLowerCase()}` : `Mostly ${ends[1].toLowerCase()}`;
 function doCard(c, i, before) {
   L.tries = L.tries || {}; L.doS = L.doS || {};
   const t = L.tries[i] || [], solved = t.includes(true), st = L.doS[i] = L.doS[i] || {};
@@ -1181,20 +1183,75 @@ function doCard(c, i, before) {
       <div class="pc-quiz"><button class="btn sm pc-play" data-mystery>${st.heard ? `Play the mystery ${word} again` : `Play the mystery ${word}`}</button>
       ${st.heard ? `<p class="body" style="margin:8px 0 6px">Which ${word} was that?</p><div class="opts">${c.notes.map(n => { const p = st.picked.includes(n.k), ok = n.k === st.mystery;
         return `<button class="opt ${p ? (ok ? "right" : "wrong") : solved && ok ? "right" : solved ? "dim" : ""}" data-pcpick="${n.k}" ${p || solved ? "disabled" : ""}>${esc(n.t)}</button>`; }).join("")}</div>` : ""}</div>`;
-  } else if (c.kind === "match") {
-    st.order = st.order || shuffled(c.lines.length); st.ans = st.ans || {}; st.bad = st.bad || [];
-    const full = c.lines.every((_, k) => st.ans[k]);
-    area = `<div class="mt-key">${c.keys.map(([k, t]) => `<span><b>${k}</b> ${esc(t)}</span>`).join("")}</div>
-      <ol class="mt-lines">${st.order.map(k => { const ln = c.lines[k], a = solved ? ln.k : st.ans[k];
-        return `<li class="${solved ? "ok" : st.bad.includes(k) ? "bad" : ""}"><p>${esc(ln.t)}</p><div class="mt-pick" role="group" aria-label="Which part of SBAR?">${c.keys.map(([kk]) => `<button class="mt-b ${a === kk ? "on" : ""}" data-mt="${k}:${kk}" aria-pressed="${a === kk}" ${solved ? "disabled" : ""}>${kk}</button>`).join("")}</div></li>`; }).join("")}</ol>
-      ${solved ? "" : `<button class="btn sm" data-mtcheck ${full ? "" : "disabled"}>Check my answers</button>`}`;
+  } else if (MT_KINDS.includes(c.kind)) {
+    st.order = st.order || (c.kind === "tf" ? c.lines.map((_, k) => k) : shuffled(c.lines.length)); st.ans = st.ans || {}; st.bad = st.bad || [];
+    const full = c.lines.every((_, k) => st.ans[k]), words = c.kind !== "match";
+    const done = c.lines.filter((_, k) => st.ans[k]).length;
+    area = `${words ? "" : `<div class="mt-key">${c.keys.map(([k, t]) => `<span><b>${k}</b> ${esc(t)}</span>`).join("")}</div>`}
+      <ol class="mt-lines ${words ? "words" : ""} ${c.kind}">${st.order.map(k => { const ln = c.lines[k], a = solved ? ln.k : st.ans[k];
+        return `<li class="${solved ? "ok" : st.bad.includes(k) ? "bad" : ""}"><p>${esc(ln.t)}</p><div class="mt-pick" role="group" aria-label="Your answer">${c.keys.map(([kk, lab]) => `<button class="mt-b ${a === kk ? "on" : ""}" data-mt="${k}:${kk}" aria-pressed="${a === kk}" ${solved ? "disabled" : ""}>${esc(words ? lab : kk)}</button>`).join("")}</div>${solved && ln.why ? `<p class="mt-why">${esc(ln.why)}</p>` : ""}</li>`; }).join("")}</ol>
+      ${solved ? "" : `<p class="do-count-line">${done} of ${c.lines.length} answered</p><button class="btn sm" data-mtcheck ${full ? "" : "disabled"}>Check my answers</button>`}`;
+  } else if (c.kind === "scale") {
+    st.v = st.v || {}; st.bad = st.bad || [];
+    const moved = c.rows.every((_, k) => st.v[k] != null);
+    area = `<div class="scl-ends" aria-hidden="true"><span>← ${esc(c.ends[0])}</span><span>${esc(c.ends[1])} →</span></div>
+      <ol class="scl">${c.rows.map((r, k) => { const v = st.v[k] ?? 50, bad = st.bad.find(b => b.k === k);
+        return `<li class="${solved ? "ok" : bad ? "bad" : ""}"><p>${esc(r.t)}</p>
+        <div class="scl-track" style="--v:${v}%">${solved || bad ? `<i class="scl-band" style="left:${r.lo}%;width:${r.hi - r.lo}%"></i>` : ""}
+          <input type="range" min="0" max="100" step="1" value="${v}" data-scl="${k}" aria-label="${esc(r.t)}: from ${esc(c.ends[0])} to ${esc(c.ends[1])}" ${solved ? "disabled" : ""}></div>
+        <p class="scl-read">${st.v[k] == null && !solved ? "Move the slider" : sclWord(v, c.ends)}</p>
+        ${bad ? `<p class="mt-why">${esc(bad.why)}</p>` : solved && r.why ? `<p class="mt-why">${esc(r.why)}</p>` : ""}</li>`; }).join("")}</ol>
+      ${solved ? "" : `<button class="btn sm" data-sclcheck ${moved ? "" : "disabled"}>${moved ? "Check my settings" : "Move every slider first"}</button>`}`;
+  } else if (c.kind === "budget") {
+    st.v = st.v || c.parts.map(p => p.start); st.bad = st.bad || [];
+    const used = st.v.reduce((a, b) => a + b, 0), left = c.total - used;
+    area = `<div class="bud-sum ${left === 0 ? "full" : left < 0 ? "over" : ""}"><b>${used}</b> of ${c.total} ${esc(c.unit)} used${left > 0 ? ` · ${left} left to share` : left < 0 ? ` · ${-left} too many` : ""}
+        <span class="bud-bar" aria-hidden="true">${c.parts.map((p, k) => `<i style="width:${st.v[k] / Math.max(c.total, used) * 100}%;background:${pc(k)}"></i>`).join("")}</span></div>
+      <ol class="bud">${c.parts.map((p, k) => { const bad = st.bad.includes(k);
+        return `<li class="${solved ? "ok" : bad ? "bad" : ""}" style="--pc:${pc(k)}"><div class="bud-t"><b>${esc(p.t)}</b>${p.sub ? `<small>${esc(p.sub)}</small>` : ""}</div>
+          <div class="bud-ctl"><button class="bud-b" data-bud="${k}:-1" aria-label="Less time for ${esc(p.t)}" ${solved || st.v[k] <= 0 ? "disabled" : ""}>−</button><output>${st.v[k]}<small> ${esc(c.unit)}</small></output><button class="bud-b" data-bud="${k}:1" aria-label="More time for ${esc(p.t)}" ${solved ? "disabled" : ""}>+</button></div>
+          ${bad || solved ? `<p class="mt-why">${esc(p.why)}</p>` : ""}</li>`; }).join("")}</ol>
+      ${solved ? "" : `<button class="btn sm" data-budcheck ${left === 0 ? "" : "disabled"}>${left === 0 ? "Check my plan" : `Use exactly ${c.total} ${esc(c.unit)} to check`}</button>`}`;
+  } else if (c.kind === "spot") {
+    st.sel = st.sel || []; st.wrongSel = st.wrongSel || [];
+    area = `<ol class="spot">${c.lines.map((ln, k) => { const on = solved ? ln.bad : st.sel.includes(k);
+        return `<li><button class="spot-l ${on ? "on" : ""} ${solved ? (ln.bad ? "bad" : "fine") : st.wrongSel.includes(k) ? "nope" : ""}" data-spot="${k}" aria-pressed="${on}" ${solved ? "disabled" : ""}>
+          <span class="spot-who">${esc(ln.who)}</span><span class="spot-t">${esc(ln.t)}</span><span class="spot-flag" aria-hidden="true">${on ? "⚑" : ""}</span></button>
+          ${solved ? `<p class="mt-why ${ln.bad ? "" : "good"}">${esc(ln.why)}</p>` : ""}</li>`; }).join("")}</ol>
+      ${solved ? "" : `<p class="do-count-line">${st.sel.length} line${st.sel.length === 1 ? "" : "s"} flagged</p><button class="btn sm" data-spotcheck ${st.sel.length ? "" : "disabled"}>Check the lines I flagged</button>`}`;
+  } else if (c.kind === "pause") {
+    const phase = solved ? "done" : st.phase || "ready", n = phase === "ready" ? 0 : phase === "done" ? c.lines.length : st.shown || 1;
+    area = `<div class="pz ${phase}"><div class="pz-tag">Target behaviour: <b>${esc(c.target)}</b></div>
+      <ol class="pz-lines">${c.lines.slice(0, n).map((ln, k) => `<li class="${phase === "done" && k === c.at ? "hit" : ""} ${phase === "judged" && st.p === k ? "mine" : ""}"><span class="spot-who">${esc(ln.who)}</span><span class="spot-t">${esc(ln.t)}</span>${phase !== "play" && st.p === k ? `<span class="pz-p">⏸ you paused</span>` : ""}</li>`).join("")}
+        ${phase === "play" && n < c.lines.length ? `<li class="pz-dots" aria-hidden="true"><i></i><i></i><i></i></li>` : ""}</ol>
+      ${phase === "ready" ? `<p class="body">The lines appear one at a time, about ${Math.round(c.secs)} seconds apart. Press Pause as soon as you see something you'd coach.</p><button class="btn" data-pzgo>Start the scenario</button>` : ""}
+      ${phase === "play" ? `<button class="btn red pz-btn" data-pzstop>⏸ Pause</button>` : ""}
+      ${phase === "judged" ? `<button class="btn sm ghost" data-pzgo>Watch it again</button>` : ""}</div>`;
+  } else if (c.kind === "build") {
+    st.pick = st.pick || {}; st.bad = st.bad || [];
+    st.ord = st.ord || c.slots.map(sl => shuffled(sl.opts.length));
+    const full = c.slots.every((_, k) => st.pick[k] != null);
+    const line = c.slots.map((sl, k) => { const j = solved ? sl.opts.findIndex(o => o.ok) : st.pick[k]; return j != null ? `<span style="--pc:${pc(k)}">${esc(sl.opts[j].t)}</span>` : `<span class="gap" style="--pc:${pc(k)}">${esc(sl.label)}…</span>`; }).join(" ");
+    area = `<blockquote class="bld-say">${line}</blockquote>
+      ${c.slots.map((sl, k) => `<div class="bld-slot ${st.bad.includes(k) ? "bad" : ""}" style="--pc:${pc(k)}"><p class="bld-h"><span class="pt-n">${k + 1}</span>${esc(sl.label)}</p>
+        <div class="bld-opts">${st.ord[k].map(j => { const o = sl.opts[j], on = solved ? o.ok : st.pick[k] === j;
+          return `<button class="opt bld-o ${on ? "picked" : ""} ${solved ? (o.ok ? "right" : "dim") : ""}" data-bld="${k}:${j}" aria-pressed="${on}" ${solved ? "disabled" : ""}>${esc(o.t)}</button>`; }).join("")}</div>
+        ${(solved || st.bad.includes(k)) && st.pick[k] != null && !sl.opts[st.pick[k]].ok ? `<p class="mt-why">${esc(sl.opts[st.pick[k]].why)}</p>` : ""}</div>`).join("")}
+      ${solved ? "" : `<button class="btn sm" data-bldcheck ${full ? "" : "disabled"}>${full ? "Check my coaching line" : "Pick one for each part"}</button>`}`;
+  } else if (c.kind === "reflect") {
+    const key = `sa-cs1-reflect:${L.l.id}:${i}`;
+    if (st.text == null) { try { st.text = localStorage.getItem(key) || ""; } catch (_) { st.text = ""; } }
+    area = `<div class="rfl"><label class="rfl-l" for="rfl">Your answer <small>Only you see this. It stays on this device.</small></label>
+      <textarea id="rfl" rows="5" placeholder="${esc(c.prompt)}" ${solved ? "readonly" : ""}>${esc(st.text)}</textarea>
+      ${solved ? "" : `<p class="do-count-line" id="rflN">${st.text.trim().length < c.min ? `A sentence or two is enough (${c.min - st.text.trim().length} more characters)` : "Ready to save"}</p>
+      <button class="btn sm" data-rflsave ${st.text.trim().length < c.min ? "disabled" : ""}>Save my reflection</button>`}</div>`;
   }
   const cprOpen = c.kind === "cpr" && st.cleared;
   const lastOk = t.length && t[t.length - 1];
   return `<p class="eyebrow" style="display:flex;align-items:center;gap:8px">Question ${before + 1} <span class="mode learn">Hands-on · ${DO_LABEL[c.kind]}</span></p>
     <h1 class="md">${esc(c.q)}</h1>
     ${area}
-    ${t.length ? `<div class="feedback ${lastOk ? "ok" : "no"}" role="status"><b>${lastOk && L.practice ? "Correct." : lastOk ? `Correct. +${triesXp(QXP, t.length)} XP${t.length > 1 ? ` <small>(try ${t.length})</small>` : ""}` : `Not quite. Try again${t.length < 2 && !L.practice ? " for +5 XP" : ""}.`}</b><p>${esc(last || "")}</p></div>` : ""}
+    ${t.length ? `<div class="feedback ${lastOk ? "ok" : "no"}" role="status"><b>${c.kind === "reflect" ? `Saved.${L.practice ? "" : ` +${triesXp(QXP, 1)} XP`} Here's what other faculty often say:` : lastOk && L.practice ? "Correct." : lastOk ? `Correct. +${triesXp(QXP, t.length)} XP${t.length > 1 ? ` <small>(try ${t.length})</small>` : ""}` : `Not quite. Try again${t.length < 2 && !L.practice ? " for +5 XP" : ""}.`}</b><p>${esc(last || "")}</p></div>` : ""}
     <div class="spacer"></div>
     <button class="btn" data-next ${solved || cprOpen ? "" : "disabled"}>Continue</button>`;
 }
@@ -1205,7 +1262,7 @@ function judgeDo(i, ok, why) {
   if (L.tries[i].length === 1) L.results[i] = ok;
   L.doWhy = L.doWhy || {}; L.doWhy[i] = why;
   L.stay = true; card();
-  if (ok) { sound.right(); if (!L.practice) { pop(`+${triesXp(QXP, L.tries[i].length)} XP`); sound.xp(); } } else { sound.wrong(); shake(".do-svg, .do-chips, .opts, .do-dial, .cpr-res"); }
+  if (ok) { sound.right(); if (!L.practice) { pop(`+${triesXp(QXP, L.tries[i].length)} XP`); sound.xp(); } } else { sound.wrong(); shake(".do-svg, .do-chips, .opts, .do-dial, .cpr-res, .mt-lines, .scl, .bud, .spot, .pz, .bld-say"); }
   $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 let cntTimer = null;
@@ -1245,14 +1302,80 @@ function wireDo(c, i) {
       judgeDo(i, ok, ok ? c.why[st.mystery] : `Not ${name.toLowerCase()}. Tap the ${c.notes.length === 3 ? "three" : c.notes.length} ${c.label || "note"}s above to compare, then play the mystery ${c.label || "note"} again.`);
     });
   }
-  if (c.kind === "match") {
+  if (c.kind === "scale") {
+    $$("[data-scl]").forEach(r => r.oninput = () => { const k = +r.dataset.scl; st.v[k] = +r.value; st.bad = st.bad.filter(b => b.k !== k);
+      r.parentElement.style.setProperty("--v", r.value + "%"); r.parentElement.querySelector(".scl-band")?.remove(); const li = r.closest("li"); li.classList.remove("bad"); li.querySelector(".mt-why")?.remove();
+      li.querySelector(".scl-read").textContent = sclWord(+r.value, c.ends);
+      const b = $("[data-sclcheck]"); if (b && c.rows.every((_, j) => st.v[j] != null)) { b.disabled = false; b.textContent = "Check my settings"; } });
+    const chk = $("[data-sclcheck]");
+    if (chk) chk.onclick = () => {
+      st.bad = c.rows.map((r, k) => { const v = st.v[k]; return v < r.lo ? { k, why: r.low } : v > r.hi ? { k, why: r.high } : null; }).filter(Boolean);
+      if (!st.bad.length) return judgeDo(i, true, c.why);
+      judgeDo(i, false, `${c.rows.length - st.bad.length} of ${c.rows.length} in a good range. The shaded band shows where each one in red should sit; move it into the band and check again.`);
+    };
+  }
+  if (c.kind === "budget") {
+    $$("[data-bud]").forEach(b => b.onclick = () => { const [k, d] = b.dataset.bud.split(":").map(Number); st.v[k] = Math.max(0, st.v[k] + d * (c.step || 1)); st.bad = st.bad.filter(x => x !== k); sound.tap(); L.stay = true; card(); });
+    const chk = $("[data-budcheck]");
+    if (chk) chk.onclick = () => {
+      st.bad = c.parts.map((p, k) => st.v[k] < p.min || st.v[k] > p.max ? k : -1).filter(k => k >= 0);
+      if (!st.bad.length) return judgeDo(i, true, c.why);
+      judgeDo(i, false, `Have another look at the part${st.bad.length > 1 ? "s" : ""} in red: the note under each says why.`);
+    };
+  }
+  if (c.kind === "spot") {
+    $$("[data-spot]").forEach(b => b.onclick = () => { const k = +b.dataset.spot; st.sel = st.sel.includes(k) ? st.sel.filter(x => x !== k) : [...st.sel, k]; st.wrongSel = st.wrongSel.filter(x => x !== k); sound.tap(); L.stay = true; card(); });
+    const chk = $("[data-spotcheck]");
+    if (chk) chk.onclick = () => {
+      const bad = c.lines.map((l, k) => l.bad ? k : -1).filter(k => k >= 0);
+      const found = st.sel.filter(k => c.lines[k].bad).length, extra = st.sel.filter(k => !c.lines[k].bad);
+      if (found === bad.length && !extra.length) return judgeDo(i, true, c.why);
+      st.wrongSel = extra; st.sel = st.sel.filter(k => c.lines[k].bad);
+      judgeDo(i, false, `You found ${found} of the ${bad.length} problem lines.${extra.length ? ` ${extra.length === 1 ? "One line you flagged is" : `${extra.length} lines you flagged are`} actually fine (marked with a dashed outline), so I've unflagged ${extra.length === 1 ? "it" : "them"}.` : ""}${found < bad.length ? " Read the rest again: which lines would put an adult learner off?" : ""}`);
+    };
+  }
+  if (c.kind === "pause") {
+    if (st.phase !== "play") clearInterval(cntTimer);
+    const go = $("[data-pzgo]");
+    if (go) go.onclick = () => {
+      st.phase = "play"; st.shown = 1; st.p = null; L.stay = true; card();
+      cntTimer = setInterval(() => {
+        if (!root.querySelector(".pz.play")) { clearInterval(cntTimer); return; }
+        if (st.shown >= c.lines.length) { clearInterval(cntTimer); st.phase = "judged"; st.p = null; judgeDo(i, false, c.late); return; }
+        st.shown++; L.stay = true; card();
+      }, c.secs * 1000);
+    };
+    const stop = $("[data-pzstop]");
+    if (stop) stop.onclick = () => {
+      clearInterval(cntTimer); const p = st.p = st.shown - 1; st.phase = "judged";
+      if (p >= c.at && p <= c.at + (c.slack ?? 1)) judgeDo(i, true, c.why);
+      else judgeDo(i, false, p < c.at ? c.early : c.late);
+    };
+  }
+  if (c.kind === "build") {
+    $$("[data-bld]").forEach(b => b.onclick = () => { const [k, j] = b.dataset.bld.split(":").map(Number); st.pick[k] = j; st.bad = st.bad.filter(x => x !== k); sound.tap(); L.stay = true; card(); });
+    const chk = $("[data-bldcheck]");
+    if (chk) chk.onclick = () => {
+      st.bad = c.slots.map((sl, k) => sl.opts[st.pick[k]].ok ? -1 : k).filter(k => k >= 0);
+      if (!st.bad.length) return judgeDo(i, true, c.why);
+      judgeDo(i, false, `${c.slots.length - st.bad.length} of ${c.slots.length} parts work. The note under each part in red says why; pick again.`);
+    };
+  }
+  if (c.kind === "reflect") {
+    const ta = root.querySelector("#rfl"), key = `sa-cs1-reflect:${L.l.id}:${i}`;
+    if (ta && !ta.readOnly) ta.oninput = () => { st.text = ta.value; const n = ta.value.trim().length, b = $("[data-rflsave]"), lab = document.getElementById("rflN");
+      if (b) b.disabled = n < c.min; if (lab) lab.textContent = n < c.min ? `A sentence or two is enough (${c.min - n} more characters)` : "Ready to save"; };
+    const sv = $("[data-rflsave]");
+    if (sv) sv.onclick = () => { try { localStorage.setItem(key, st.text); } catch (_) {} judgeDo(i, true, c.why); };
+  }
+  if (MT_KINDS.includes(c.kind)) {
     $$("[data-mt]").forEach(b => b.onclick = () => { const [k, kk] = b.dataset.mt.split(":"); st.ans[+k] = kk; st.bad = st.bad.filter(x => x !== +k); sound.tap(); L.stay = true; card(); });
     const chk = $("[data-mtcheck]");
     if (chk) chk.onclick = () => {
       const wrong = c.lines.map((ln, k) => st.ans[k] === ln.k ? -1 : k).filter(k => k >= 0);
       if (!wrong.length) return judgeDo(i, true, c.why);
       st.bad = wrong; wrong.forEach(k => delete st.ans[k]);
-      judgeDo(i, false, `${c.lines.length - wrong.length} of ${c.lines.length} right. The lines marked in red need another look: ${c.why}`);
+      judgeDo(i, false, c.kind === "match" ? `${c.lines.length - wrong.length} of ${c.lines.length} right. The lines marked in red need another look: ${c.why}` : `${c.lines.length - wrong.length} of ${c.lines.length} right. The ones in red need another look; the reasons appear once they're all right.`);
     };
   }
   if (c.kind === "tap") {
