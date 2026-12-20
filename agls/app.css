@@ -1007,3 +1007,15 @@ html,body{overflow-x:clip}
 .m1-done li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 12px;border-radius:10px;background:var(--green-bg);font-size:14.5px}
 .m1-done li b{color:var(--green);white-space:nowrap}
 html.dark .m1-t{background:#1d1f24}html.dark .m1-say blockquote{background:#241f36}
+
+/* stuck twice: go back and recall */
+.recall{margin:12px 0;padding:14px 16px;border-radius:16px;background:#fff7e6;border:1px solid #f3d28c;display:grid;gap:10px}
+.recall p{margin:0;font-size:15px;line-height:1.45}
+.recall-b{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid #c98a12;background:#fff;font:inherit;color:var(--ink);cursor:pointer}
+.recall-b>span:first-child{font-size:22px;color:#c98a12}
+.recall-b small{display:block;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:#a06d0a;font-weight:600}
+.recall-b span:last-child{font-size:16px;font-weight:600;line-height:1.3}
+.recall-b:hover{background:#fffbf2}
+.recall-n{font-size:13px;color:var(--soft)}
+.recall-ret{margin-top:10px;background:#c98a12 !important;border-color:#c98a12 !important;color:#fff !important}
+html.dark .recall{background:#2a2414;border-color:#5a4720}html.dark .recall-b{background:#1d1f24}
