@@ -1,4 +1,5 @@
 /* AGLS · Advanced Geriatric Life Support — course content.
+   Course author and director: Dr Varsha Reddy J, MD (Geriatric Medicine). Delivered on SIMple Academy.
    Part 1: seven lessons. Part 2: one patient case (an older woman found on the floor), plus three optional practice patients.
    Part 3: a 4Ms plan for an older patient you have looked after.
    Written for doctors, nurses and paramedics in Indian emergency and acute care. Glucose is in mg/dL, weights in kg.
