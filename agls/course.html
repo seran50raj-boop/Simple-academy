@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AGLS · Advanced Geriatric Life Support · SIMple Academy</title>
+<meta name="description" content="AGLS: emergency care of older adults. Seven lessons, one patient case and your 4Ms plan.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="scenes.css">
+<script>
+/* dark mode before the first paint: the student's choice, otherwise the phone's setting */
+(function () {
+  var pick = "auto"; try { pick = localStorage.getItem("sa-theme") || "auto"; } catch (e) {}
+  var dark = pick === "dark" || (pick === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  if (dark) document.documentElement.classList.add("dark");
+})();
+</script>
+</head>
+<body>
+<main id="app" class="app"></main>
+<noscript><p style="padding:24px;font-family:sans-serif">This course needs JavaScript turned on.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

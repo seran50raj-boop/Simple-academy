@@ -4686,7 +4686,7 @@ body.original-landing #home-view:not(.is-current){display:none!important}
 #home-view h1{margin:0;font:800 clamp(54px,9.2vw,118px)/.92 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.045em;color:var(--ink)}
 #home-view h1 .w{display:inline-block;opacity:0;transform:translateY(40px) rotate(3deg);animation:sa2rise .9s cubic-bezier(.2,.9,.25,1.15) forwards}
 #home-view h1 .w:nth-child(2){animation-delay:.08s}#home-view h1 .w:nth-child(4){animation-delay:.18s}#home-view h1 .w:nth-child(5){animation-delay:.26s}
-#home-view h1 .hl{background:linear-gradient(100deg,var(--cs) 10%,#c04fd6 55%,var(--sw) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+#home-view h1 .hl{background:linear-gradient(100deg,var(--cs) 10%,#c04fd6 55%,var(--sw) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.22em;margin-bottom:-.14em}
 @keyframes sa2rise{to{opacity:1;transform:none}}
 #home-view .sa2-lede{max-width:620px;margin:22px auto 0;font-size:clamp(17px,1.6vw,20px);line-height:1.55;color:var(--muted);opacity:0;animation:sa2fade .8s .45s forwards}
 @keyframes sa2fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -4807,6 +4807,8 @@ body.original-landing #home-view:not(.is-current){display:none!important}
 #home-view .sa2-card{border-radius:30px;min-height:600px;box-shadow:0 24px 60px rgba(29,27,58,.16),inset 0 1px 0 rgba(255,255,255,.18)}
 #home-view .sa2-card.cs{background:radial-gradient(120% 80% at 0% 0%,#7d55f2 0%,transparent 60%),linear-gradient(160deg,#5b34d6 0%,#3a1ea3 55%,#24126b 100%)}
 #home-view .sa2-card.sw{background:radial-gradient(120% 80% at 0% 0%,#ff7656 0%,transparent 60%),linear-gradient(160deg,#e2432c 0%,#b42230 55%,#7a1020 100%)}
+#home-view .sa2-card.ag{background:radial-gradient(120% 80% at 0% 0%,#2fae9e 0%,transparent 60%),linear-gradient(160deg,#118a7c 0%,#0b5f58 55%,#073c38 100%);animation-delay:.65s}
+#home-view .sa2-card.ag .sa2-cover-title h2{color:#0b3b37}#home-view .sa2-card.ag .sa2-cover-title .sa2-tag{color:#1f5a55}
 #home-view .sa2-cover{border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 #home-view .sa2-body h2{font-size:clamp(40px,4.2vw,54px)}
 #home-view .sa2-body p{font-size:16px;color:rgba(255,255,255,.86)}
@@ -4883,7 +4885,7 @@ body.original-landing #home-view:not(.is-current){display:none!important}
         <span><b>SIM<span>ple</span> Academy</b><small>SMALL LESSONS · BIG IDEAS</small></span>
       </a>
       <nav class="sa2-nav" aria-label="Programmes">
-        <a href="#prog-cs">CS One</a><a href="#prog-sw">SimWar 2026</a><a href="#coming-soon">Coming soon</a><a href="./site-info.html">About</a>
+        <a href="#prog-cs">CS One</a><a href="#prog-sw">SimWar 2026</a><a href="#prog-ag">AGLS</a><a href="#coming-soon">Coming soon</a><a href="./site-info.html">About</a>
       </nav>
     </header>
 
@@ -4930,8 +4932,22 @@ body.original-landing #home-view:not(.is-current){display:none!important}
           </div>
         </div>
       </article>
+      <article class="sa2-card ag" id="prog-ag" aria-labelledby="ag-title">
+        <div class="sa2-cover">
+          <img src="assets/art/cover-agls.svg" alt="Illustrated landscape with an old banyan tree, its aerial roots hanging down and a pulse line through its canopy, beside a winding river" width="1600" height="900">
+          <div class="sa2-cover-title"><p class="sa2-tag">Advanced Geriatric Life Support</p><h2 id="ag-title">AGLS</h2></div>
+        </div>
+        <div class="sa2-body">
+          <p>Emergency care of older adults, adapted for India. Seven lessons on illness that hides, resuscitation with less reserve, delirium, falls, medicines, safety and goals of care. Then see Mrs Kamala, 81, through a long night in the ED.</p>
+          <div class="sa2-meta"><span>7 lessons</span><span>1 patient case</span><span>3 practice patients</span><span>Certificate</span><span>Approved learners</span></div>
+          <div class="sa2-actions">
+            <a class="sa2-go" href="./agls/">Begin AGLS <i aria-hidden="true">→</i></a>
+          </div>
+        </div>
+      </article>
     </div>
   </div>
+
 
 
   <div class="sa2-wrap">
@@ -4970,7 +4986,7 @@ body.original-landing #home-view:not(.is-current){display:none!important}
         <p>Emergency physician and simulation educator. SIMple Academy is my own concept: small, illustrated lessons built on established learning science, made for the people I teach.</p>
       </div>
     </div>
-    <p class="sa2-note">Free to use. CS One and the SimWar pre-course save your progress to your email so your faculty can see it. Neither awards accredited CME/CPD credit or competency certification. <a href="./site-info.html">Learning &amp; privacy information</a></p>
+    <p class="sa2-note">Free to use. CS One, AGLS and the SimWar pre-course save your progress to your email so your faculty can see it. None of them awards accredited CME/CPD credit or competency certification. <a href="./site-info.html">Learning &amp; privacy information</a></p>
   </div>
 </section>
 
