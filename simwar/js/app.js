@@ -1034,6 +1034,29 @@ function card() {
     next.before(row); row.append(prev, next);
     prev.onclick = () => { clearInterval(cntTimer); navDir = "back"; L.i--; L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.rcur = null; L.fresh = -1; card(); };
   }
+  /* stuck on a question (two wrong tries): point back to the teaching card it draws on */
+  if (c.type === "check" || c.type === "do") {
+    const picked = L.picked?.[i] || [], tries = L.tries?.[i] || [];
+    const wrongs = c.type === "check" ? picked.filter(k => !c.options[k].ok).length : Math.max(tries.filter(x => !x).length, L.doS?.[i]?.miss || 0);
+    const solved = c.type === "check" ? picked.some(k => c.options[k].ok) : tries.includes(true);
+    let t = -1; for (let j = i - 1; j >= 0; j--) if (l.cards[j].type === "idea") { t = j; break; }
+    if (wrongs >= 2 && !solved && t >= 0) {
+      const box = document.createElement("div"); box.className = "recall"; box.setAttribute("role", "note");
+      box.innerHTML = `<p><b>Two tries so far.</b> It may help to look back at the card this question comes from:</p>
+        <button class="recall-b" data-recall><span>↩</span><span><small>Go back to</small>${esc(l.cards[t].headline)}</span></button>
+        <small class="recall-n">You'll come straight back here afterwards. No marks are lost for looking.</small>`;
+      const fb = root.querySelector(".screen .feedback") || root.querySelector(".screen .spacer") || next;
+      fb ? fb.after(box) : root.querySelector(".screen").appendChild(box);
+      box.querySelector("[data-recall]").onclick = () => { clearInterval(cntTimer); L.returnQ = i; navDir = "back"; L.i = t; L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.rcur = null; L.fresh = -1; card(); };
+    }
+  }
+  /* revisiting a teaching card from a question: a way straight back to it */
+  if (L.returnQ != null && i < L.returnQ && next) {
+    const back = document.createElement("button"); back.className = "btn recall-ret"; back.innerHTML = "Back to the question →";
+    next.closest(".nav-row") ? next.closest(".nav-row").after(back) : next.after(back);
+    back.onclick = () => { clearInterval(cntTimer); navDir = "fwd"; L.i = L.returnQ; L.returnQ = null; L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.rcur = null; L.fresh = -1; card(); };
+  }
+  if (L.returnQ != null && i >= L.returnQ) L.returnQ = null;
   if (next) next.onclick = () => {
     const rec = c.type === "check" && L.picked[i] ? { [i]: { ok: !!L.results[i], first: c.options[L.picked[i][0]].t } }
       : c.type === "do" && L.tries?.[i] ? { [i]: { ok: !!L.results[i], first: L.results[i] ? "Right first try" : "Needed another try" } } : {};
