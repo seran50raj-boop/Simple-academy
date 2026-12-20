@@ -351,8 +351,8 @@ export const LESSONS = [
           { t: "Gather more", d: "Take a fuller history, review the notes, charts and drug chart." },
           { t: "Hand over", d: "Call your senior with a clear SBAR: Situation, Background, Assessment, Recommendation." },
         ] },
-      { type: "do", kind: "match", q: "SBAR: match each line of this phone call to S, B, A or R.",
-        keys: [["S", "Situation"], ["B", "Background"], ["A", "Assessment"], ["R", "Recommendation"]],
+      { type: "do", kind: "match", mode: "one", unit: "Line", ask: "Which part of SBAR is this line?", q: "SBAR: a nurse calls the doctor about Mr Iyer. Which part of SBAR is each line?",
+        keys: [["S", "Situation", "Who, and what's wrong now"], ["B", "Background", "The history that matters"], ["A", "Assessment", "What I found and think"], ["R", "Recommendation", "What I need, and by when"]],
         lines: [
           { k: "S", t: "“I'm calling about Mr Iyer in bed 4 on Ward 6. He was hard to wake this morning and his glucose was 38 mg/dL.”" },
           { k: "B", t: "“He's 64, has type 2 diabetes on insulin, and had his evening insulin but missed dinner.”" },

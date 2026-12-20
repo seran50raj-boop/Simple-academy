@@ -121,7 +121,7 @@ function chain(items, { cur, shown, fresh, all = false }) {
   }
   return `<div class="chain">${h}</div>`;
 }
-let vitalsTimer = null, counterRaf = 0;
+let vitalsTimer = null, counterRaf = 0, navDir = null;
 /* animations are part of the teaching, so they play whatever the phone's "reduce motion" setting is */
 const calm = () => false;
 function show(html, focusSel, slide = true) {
@@ -130,7 +130,17 @@ function show(html, focusSel, slide = true) {
   let g = "";
   const m = html.indexOf('<nav class="guide');
   if (m >= 0) { g = html.slice(m, html.indexOf("</nav>", m) + 6); html = html.slice(0, m) + html.slice(m + g.length); }
-  root.innerHTML = `<div class="screen ${slide ? "slide" : ""} ${g ? "has-guide" : ""}">${html}</div>${g}`;
+  /* card to card: a Cover Flow-style swing, direction-aware (forward or back) */
+  const dir = slide && navDir, old = dir && root.querySelector(".screen");
+  if (old) {
+    const rc = old.getBoundingClientRect(), ghost = old.cloneNode(true);
+    [ghost, ...ghost.querySelectorAll("*")].forEach(el => [...el.attributes].forEach(at => (at.name === "id" || at.name.startsWith("data-")) && el.removeAttribute(at.name)));
+    ghost.classList.add("cf-ghost", "cf-out-" + dir); ghost.setAttribute("aria-hidden", "true"); ghost.inert = true;
+    Object.assign(ghost.style, { top: rc.top + "px", left: rc.left + "px", width: rc.width + "px", height: rc.height + "px" });
+    document.body.appendChild(ghost); setTimeout(() => ghost.remove(), 600);
+  }
+  navDir = null;
+  root.innerHTML = `<div class="screen ${slide ? "slide" : ""} ${old ? "cf-in-" + dir : ""} ${g ? "has-guide" : ""}">${html}</div>${g}`;
   if (slide) window.scrollTo(0, 0);
   runCounters();
   iosTip();
@@ -171,6 +181,7 @@ root.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; touchY
 root.addEventListener("touchend", e => {
   if (touchX === null) return;
   const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY; touchX = null;
+  if (dx > 70 && Math.abs(dy) < 50) { const p = root.querySelector("[data-prev]"); if (p) { p.click(); return; } }
   if (dx < -70 && Math.abs(dy) < 50) { const n = root.querySelector("[data-reveal]") || root.querySelector("[data-next]:not([disabled])"); if (n) n.click(); }
 }, { passive: true });
 function pop(text, cls = "xp-pop") {
@@ -938,12 +949,28 @@ function lesson(id, returnTo = null) {
   const start = !returnTo && !store.lesson(id) && saved && saved.n > 0 && saved.n < l.cards.length ? saved.n : 0;
   const prior = start ? saved.r || {} : {};
   L = { l, practice: store.earned("lesson:" + l.id), i: start, results: Object.fromEntries(Object.entries(prior).map(([k, v]) => [k, !!v.ok])), prior,
-        seen: new Set([0]), tab: 0, start: Date.now(), returnTo, picked: {}, order: {} };
+        seen: new Set([0]), tab: 0, start: Date.now(), returnTo, picked: {}, order: {}, max: start };
   card();
   if (start) pop(`Welcome back · card ${start + 1} of ${l.cards.length}`, "xp-pop resume");
 }
+/* a card the learner has already passed: everything open, earlier answers shown */
+function reviewState(c, k) {
+  if (c.type === "idea") L.seen = new Set(c.tabs.items.map((_, j) => j));
+  if (c.type === "rules") L.rv = c.items.length;
+  const pr = L.prior?.[k];
+  if (!pr) return;
+  if (c.type === "check" && !(L.picked[k] || []).length) {
+    const ci = c.options.findIndex(o => o.ok), fi = c.options.findIndex(o => o.t === pr.first);
+    L.picked[k] = pr.ok || fi < 0 || fi === ci ? [ci] : [fi, ci];
+  }
+  if (c.type === "do" && !(L.tries = L.tries || {})[k]) {
+    L.tries[k] = pr.ok ? [true] : [false, true];
+    (L.doWhy = L.doWhy || {})[k] = typeof c.why === "string" ? c.why : "";
+  }
+}
 function card() {
   const { l, i } = L, c = l.cards[i];
+  if (i < (L.max || 0)) reviewState(c, i);
   const pct = (i / l.cards.length) * 100;
   const checksBefore = l.cards.slice(0, i).filter(isQ).length;
   const xp = lessonQXp();
@@ -1001,12 +1028,18 @@ function card() {
   if (c.type === "do") wireDo(c, i);
   if (c.type === "idea" && !L.stay) tour("card");
   const next = $("[data-next]");
+  if (next && i > 0) {
+    const row = document.createElement("div"); row.className = "nav-row";
+    const prev = document.createElement("button"); prev.className = "btn ghost"; prev.dataset.prev = ""; prev.setAttribute("aria-label", "Previous card"); prev.innerHTML = "← Back";
+    next.before(row); row.append(prev, next);
+    prev.onclick = () => { clearInterval(cntTimer); navDir = "back"; L.i--; L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.rcur = null; L.fresh = -1; card(); };
+  }
   if (next) next.onclick = () => {
     const rec = c.type === "check" && L.picked[i] ? { [i]: { ok: !!L.results[i], first: c.options[L.picked[i][0]].t } }
       : c.type === "do" && L.tries?.[i] ? { [i]: { ok: !!L.results[i], first: L.results[i] ? "Right first try" : "Needed another try" } } : {};
     store.saveCard(l.id, i + 1, rec);
     clearInterval(cntTimer);
-    L.i++; L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.rcur = null; L.fresh = -1; L.i >= l.cards.length ? lessonDone() : card(); };
+    navDir = "fwd"; L.i++; L.max = Math.max(L.max || 0, L.i); L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.rcur = null; L.fresh = -1; L.i >= l.cards.length ? lessonDone() : card(); };
   /* one point leads to the next: reveal it, draw the arrow, switch the picture */
   const reveal = $("[data-reveal]");
   if (reveal) reveal.onclick = () => {
@@ -1180,6 +1213,17 @@ function doCard(c, i, before) {
       <div class="pc-quiz"><button class="btn sm pc-play" data-mystery>${st.heard ? `Play the mystery ${word} again` : `Play the mystery ${word}`}</button>
       ${st.heard ? `<p class="body" style="margin:8px 0 6px">Which ${word} was that?</p><div class="opts">${c.notes.map(n => { const p = st.picked.includes(n.k), ok = n.k === st.mystery;
         return `<button class="opt ${p ? (ok ? "right" : "wrong") : solved && ok ? "right" : solved ? "dim" : ""}" data-pcpick="${n.k}" ${p || solved ? "disabled" : ""}>${esc(n.t)}</button>`; }).join("")}</div>` : ""}</div>`;
+  } else if (c.kind === "match" && c.mode === "one") {
+    /* one quote at a time: tap the assumption it speaks to; matched tiles are used up */
+    st.order = st.order || shuffled(c.lines.length); st.at = st.at || 0; st.miss = st.miss || 0;
+    const n = c.lines.length, at = solved ? n : st.at, cur = at < n ? c.lines[st.order[at]] : null;
+    const doneK = st.order.slice(0, at).map(k => c.lines[k].k), used = new Set(c.keys.map(x => x[0]).filter(k => doneK.filter(x => x === k).length >= c.lines.filter(l => l.k === k).length));
+    const lab = k => c.keys.find(x => x[0] === k);
+    area = `${cur ? `<p class="m1-count">${esc(c.unit || "Learner")} ${at + 1} of ${n}</p>
+      <div class="m1-say"><span class="m1-av" style="--c:${pc(at)}" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="15" r="7"/><path d="M6 38c0-9 6-14 14-14s14 5 14 14"/></svg></span><blockquote>${esc(cur.t)}</blockquote></div>
+      ${st.wrong ? `<p class="m1-no" role="status">Not <b>${esc(lab(st.wrong)[1])}</b> (${esc(lab(st.wrong)[2])}). Read it again and try another.</p>` : `<p class="m1-hint">${esc(c.ask || "Which assumption is this learner speaking to?")}</p>`}` : ""}
+      <div class="m1-tiles ${c.keys.length === 4 ? "even" : ""}">${c.keys.map(([k, t, h], j) => `<button class="m1-t ${used.has(k) || solved ? "used" : ""} ${st.wrong === k ? "no" : ""}" style="--c:${pc(j)}" data-m1="${k}" ${used.has(k) || solved ? "disabled" : ""}><b>${esc(t)}</b><small>${esc(h)}</small></button>`).join("")}</div>
+      ${at ? `<ol class="m1-done">${st.order.slice(0, at).map(k => `<li><span>${esc(c.lines[k].t)}</span><b>${esc(lab(c.lines[k].k)[1])}</b></li>`).join("")}</ol>` : ""}`;
   } else if (c.kind === "match") {
     st.order = st.order || shuffled(c.lines.length); st.ans = st.ans || {}; st.bad = st.bad || [];
     const full = c.lines.every((_, k) => st.ans[k]);
@@ -1242,6 +1286,16 @@ function wireDo(c, i) {
       const k = b.dataset.pcpick, ok = k === st.mystery; st.picked.push(k);
       const name = c.notes.find(n => n.k === k).t;
       judgeDo(i, ok, ok ? c.why[st.mystery] : `Not ${name.toLowerCase()}. Tap the ${c.notes.length === 3 ? "three" : c.notes.length} ${c.label || "note"}s above to compare, then play the mystery ${c.label || "note"} again.`);
+    });
+  }
+  if (c.kind === "match" && c.mode === "one") {
+    $$("[data-m1]").forEach(b => b.onclick = () => {
+      const k = b.dataset.m1, line = c.lines[st.order[st.at]];
+      if (k !== line.k) { st.miss++; st.wrong = k; sound.wrong(); L.stay = true; card(); shake(".m1-say"); return; }
+      st.wrong = null; st.at++; sound.right();
+      if (st.at < c.lines.length) { L.stay = true; card(); return; }
+      if (st.miss && !(L.tries[i] || []).length) { L.tries[i] = [false]; L.results[i] = false; }
+      judgeDo(i, true, st.miss ? `All ${["", "one", "two", "three", "four", "five", "six", "seven", "eight"][c.lines.length] || c.lines.length} matched, with ${st.miss} wrong tap${st.miss > 1 ? "s" : ""} on the way. ${c.why}` : c.why);
     });
   }
   if (c.kind === "match") {

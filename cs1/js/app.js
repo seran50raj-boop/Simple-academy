@@ -134,6 +134,7 @@ function show(html, focusSel, slide = true) {
   const dir = slide && navDir, old = dir && root.querySelector(".screen");
   if (old) {
     const rc = old.getBoundingClientRect(), ghost = old.cloneNode(true);
+    [ghost, ...ghost.querySelectorAll("*")].forEach(el => [...el.attributes].forEach(at => (at.name === "id" || at.name.startsWith("data-")) && el.removeAttribute(at.name)));
     ghost.classList.add("cf-ghost", "cf-out-" + dir); ghost.setAttribute("aria-hidden", "true"); ghost.inert = true;
     Object.assign(ghost.style, { top: rc.top + "px", left: rc.left + "px", width: rc.width + "px", height: rc.height + "px" });
     document.body.appendChild(ghost); setTimeout(() => ghost.remove(), 600);
@@ -1336,12 +1337,12 @@ function doCard(c, i, before) {
     /* one quote at a time: tap the assumption it speaks to; matched tiles are used up */
     st.order = st.order || shuffled(c.lines.length); st.at = st.at || 0; st.miss = st.miss || 0;
     const n = c.lines.length, at = solved ? n : st.at, cur = at < n ? c.lines[st.order[at]] : null;
-    const used = new Set(st.order.slice(0, at).map(k => c.lines[k].k));
+    const doneK = st.order.slice(0, at).map(k => c.lines[k].k), used = new Set(c.keys.map(x => x[0]).filter(k => doneK.filter(x => x === k).length >= c.lines.filter(l => l.k === k).length));
     const lab = k => c.keys.find(x => x[0] === k);
-    area = `${cur ? `<p class="m1-count">Learner ${at + 1} of ${n}</p>
+    area = `${cur ? `<p class="m1-count">${esc(c.unit || "Learner")} ${at + 1} of ${n}</p>
       <div class="m1-say"><span class="m1-av" style="--c:${pc(at)}" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="15" r="7"/><path d="M6 38c0-9 6-14 14-14s14 5 14 14"/></svg></span><blockquote>${esc(cur.t)}</blockquote></div>
-      ${st.wrong ? `<p class="m1-no" role="status">Not <b>${esc(lab(st.wrong)[1])}</b>, which asks “${esc(lab(st.wrong)[2])}” Read the quote again and try another.</p>` : `<p class="m1-hint">Which assumption is this learner speaking to?</p>`}` : ""}
-      <div class="m1-tiles">${c.keys.map(([k, t, h], j) => `<button class="m1-t ${used.has(k) || solved ? "used" : ""} ${st.wrong === k ? "no" : ""}" style="--c:${pc(j)}" data-m1="${k}" ${used.has(k) || solved ? "disabled" : ""}><b>${esc(t)}</b><small>${esc(h)}</small></button>`).join("")}</div>
+      ${st.wrong ? `<p class="m1-no" role="status">Not <b>${esc(lab(st.wrong)[1])}</b> (${esc(lab(st.wrong)[2])}). Read it again and try another.</p>` : `<p class="m1-hint">${esc(c.ask || "Which assumption is this learner speaking to?")}</p>`}` : ""}
+      <div class="m1-tiles ${c.keys.length === 4 ? "even" : ""}">${c.keys.map(([k, t, h], j) => `<button class="m1-t ${used.has(k) || solved ? "used" : ""} ${st.wrong === k ? "no" : ""}" style="--c:${pc(j)}" data-m1="${k}" ${used.has(k) || solved ? "disabled" : ""}><b>${esc(t)}</b><small>${esc(h)}</small></button>`).join("")}</div>
       ${at ? `<ol class="m1-done">${st.order.slice(0, at).map(k => `<li><span>${esc(c.lines[k].t)}</span><b>${esc(lab(c.lines[k].k)[1])}</b></li>`).join("")}</ol>` : ""}`;
   } else if (MT_KINDS.includes(c.kind)) {
     st.order = st.order || (c.kind === "tf" ? c.lines.map((_, k) => k) : shuffled(c.lines.length)); st.ans = st.ans || {}; st.bad = st.bad || [];
@@ -1535,7 +1536,7 @@ function wireDo(c, i) {
       st.wrong = null; st.at++; sound.right();
       if (st.at < c.lines.length) { L.stay = true; card(); return; }
       if (st.miss && !(L.tries[i] || []).length) { L.tries[i] = [false]; L.results[i] = false; }
-      judgeDo(i, true, st.miss ? `All six matched, with ${st.miss} wrong tap${st.miss > 1 ? "s" : ""} on the way. ${c.why}` : c.why);
+      judgeDo(i, true, st.miss ? `All ${["", "one", "two", "three", "four", "five", "six", "seven", "eight"][c.lines.length] || c.lines.length} matched, with ${st.miss} wrong tap${st.miss > 1 ? "s" : ""} on the way. ${c.why}` : c.why);
     });
   }
   if (MT_KINDS.includes(c.kind)) {

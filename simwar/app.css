@@ -851,3 +851,40 @@ html.dark .ios-tip{background:#3a2f12;color:#f6dfa5}
 .db-star .ic{flex:none;width:22px;height:22px;color:#b98a00}.db-star .ic svg{width:22px;height:22px}
 .db-star.on{border-color:#e6c25a;background:#fffaf0}
 html.dark .db-star.on{background:#2c2614;border-color:#7a6420}
+
+.nav-row{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.nav-row [data-prev]{padding:0 18px;min-width:96px}
+/* card-to-card swing (Cover Flow-inspired): the new card swings in front, the old one turns aside */
+.cf-ghost{position:fixed;z-index:0;margin:0;overflow:hidden;pointer-events:none;background:var(--bg,#fff);border-radius:22px;box-shadow:0 24px 50px rgba(20,22,30,.16)}
+.screen.cf-in-fwd,.screen.cf-in-back{position:relative;z-index:1;background:var(--bg,#fff);border-radius:22px}
+.screen.cf-in-fwd{animation:cfInF .62s cubic-bezier(.3,.55,.25,1) both;transform-origin:0% 50%}
+.screen.cf-in-back{animation:cfInB .62s cubic-bezier(.3,.55,.25,1) both;transform-origin:100% 50%}
+.cf-out-fwd{animation:cfOutF .44s cubic-bezier(.33,0,.2,1) forwards;transform-origin:100% 50%}
+.cf-out-back{animation:cfOutB .44s cubic-bezier(.33,0,.2,1) forwards;transform-origin:0% 50%}
+@keyframes cfInF{0%,8%{opacity:0;transform:perspective(1600px) translateX(70%) rotateY(-58deg) scale(.8)}40%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes cfInB{0%,8%{opacity:0;transform:perspective(1600px) translateX(-70%) rotateY(58deg) scale(.8)}40%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes cfOutF{0%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:perspective(1600px) translateX(-72%) rotateY(58deg) scale(.78)}}
+@keyframes cfOutB{0%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:perspective(1600px) translateX(72%) rotateY(-58deg) scale(.78)}}
+html.dark .cf-ghost{box-shadow:0 24px 50px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){.cf-ghost{display:none}.screen.cf-in-fwd,.screen.cf-in-back{animation:in .2s ease both}}
+html,body{overflow-x:clip}
+/* match, one learner at a time */
+.m1-count{margin:4px 0 0;font-size:14px;font-weight:600;color:var(--soft)}
+.m1-say{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;margin:6px 0 4px}
+.m1-av{width:52px;height:52px;border-radius:50%;background:color-mix(in srgb,var(--c) 16%,#fff);display:grid;place-items:center}
+.m1-av svg{width:34px;height:34px;fill:var(--c)}
+.m1-say blockquote{margin:0;padding:14px 16px;border-radius:18px 18px 18px 4px;background:#f4f1fd;font-size:18px;line-height:1.45;font-weight:500}
+.m1-hint,.m1-no{margin:2px 0 6px;font-size:15px;color:var(--muted)}
+.m1-no{color:var(--red)}
+.m1-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:620px){.m1-tiles{grid-template-columns:repeat(3,1fr)}}
+.m1-t{display:grid;gap:3px;text-align:left;padding:12px 14px;min-height:64px;border-radius:14px;border:1.5px solid var(--line2);border-left:5px solid var(--c);background:#fff;font:inherit;color:var(--ink);cursor:pointer;transition:transform .12s,background .15s}
+.m1-t:hover:not(:disabled){transform:translateY(-1px);background:color-mix(in srgb,var(--c) 7%,#fff)}
+.m1-t b{font-size:16px}.m1-t small{font-size:13.5px;color:var(--soft)}
+.m1-t.used{opacity:.35;cursor:default}
+.m1-t.no{border-color:var(--red);border-left-color:var(--red);background:var(--red-bg)}
+.m1-done{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.m1-done li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 12px;border-radius:10px;background:var(--green-bg);font-size:14.5px}
+.m1-done li b{color:var(--green);white-space:nowrap}
+html.dark .m1-t{background:#1d1f24}html.dark .m1-say blockquote{background:#241f36}
+@media (min-width:620px){.m1-tiles.even{grid-template-columns:repeat(2,1fr)}}
