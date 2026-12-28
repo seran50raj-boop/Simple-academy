@@ -117,7 +117,7 @@ function render() {
     <div class="tiles">
       <a class="tile" href="./simwar/dashboard.html"><b>SimWar 2026 results →</b><span class="muted">Students, scores, feedback, certificates</span></a>
       <a class="tile" href="#sw-access"><b>${S.allowed.length} on the SimWar list</b><span class="muted">${S.allowed.filter(x => swByEmail.has(normEmail(x.email))).length} signed up so far</span></a>
-      <div class="tile"><b>${S.learners.filter(x => x.active && (x.courses || []).includes(COURSE)).length} approved for CS One</b><span class="muted">${S.learners.filter(x => x.active && (x.courses || []).includes("agls")).length} approved for AGLS</span></div>
+      <div class="tile"><b>${S.learners.filter(x => x.active && (x.courses || []).includes(COURSE)).length} approved for CS One</b><span class="muted">${S.learners.filter(x => x.active && (x.courses || []).includes("cs-two")).length} for CS Two · ${S.learners.filter(x => x.active && (x.courses || []).includes("agls")).length} for AGLS</span></div>
       <div class="tile"><b>${new Set(last7.map(x => x.email)).size} active this week</b><span class="muted">${last7.length} module opens</span></div>
       <div class="tile"><b class="${missing.length ? "bad" : "ok"}">${missing.length ? `${missing.length} files not uploaded` : "Course content locked away"}</b><span class="muted">${FILES.length - missing.length} of ${FILES.length} files in the private store</span></div>
     </div>
@@ -144,6 +144,13 @@ function render() {
         <a class="ghost" style="padding:10px 14px;border-radius:10px;text-decoration:none" href="./agls/">Open AGLS →</a></div>
       <p class="muted" id="agmsg"></p>
     </div>
+    <div class="card" id="cs2-access"><h2>CS Two: approve learners</h2>
+      <p class="muted">One per line, optionally with a name after a comma: <code>priya@college.in, Priya Nair</code>. Adds CS Two to anyone already approved for another course, without removing it.</p>
+      <textarea id="c2bulk" placeholder="email, name"></textarea>
+      <div class="row"><div class="field"><label for="c2nt">Note (optional, e.g. batch)</label><input id="c2nt" placeholder="CS Two · Jan 2027 batch"></div><button id="c2add">Approve for CS Two</button>
+        <a class="ghost" style="padding:10px 14px;border-radius:10px;text-decoration:none" href="./cs2/">Open CS Two →</a></div>
+      <p class="muted" id="c2msg"></p>
+    </div>
     <div class="card" id="sw-access"><h2>SimWar 2026 access list</h2>
       <p class="muted">Only these emails can sign in to the SimWar pre-course, save progress and get a certificate. Faculty always have access. Gmail addresses match even if a student types capitals or dots differently.</p>
       <div class="grid2">
@@ -162,7 +169,7 @@ function render() {
       <div class="row"><div class="field"><label for="swq">Search the list</label><input id="swq" placeholder="Name or email"></div><button class="ghost" id="swexp">Download list (CSV)</button></div>
       <div class="tbl"><table><thead><tr><th>Email</th><th>Name</th><th>Signed up</th><th>Added</th><th>Note</th><th></th></tr></thead><tbody id="swt"></tbody></table></div>
     </div>
-    <div class="card"><h2>Approved learners: CS One and AGLS</h2>
+    <div class="card"><h2>Approved learners: CS One, CS Two and AGLS</h2>
       <div class="row"><div class="field"><label for="q">Search</label><input id="q" placeholder="Name or email"></div></div>
       <div class="tbl"><table><thead><tr><th>Email</th><th>Name</th><th>Courses</th><th>Status</th><th>Added</th><th>Last opened</th><th></th></tr></thead><tbody id="lt"></tbody></table></div>
     </div>
@@ -182,7 +189,7 @@ function render() {
   const lastSeen = {}; S.activity.forEach(x => { if (!lastSeen[x.email]) lastSeen[x.email] = x.at; });
   const drawLearners = () => {
     const q = ($("#q").value || "").toLowerCase();
-    $("#lt").innerHTML = S.learners.filter(x => (x.email + " " + (x.name || "")).toLowerCase().includes(q)).map(x => `<tr><td>${esc(x.email)}</td><td>${esc(x.name || "")}</td><td>${(x.courses || []).map(k => k === "agls" ? "AGLS" : k === "cs-one" ? "CS One" : esc(k)).join(", ")}</td>
+    $("#lt").innerHTML = S.learners.filter(x => (x.email + " " + (x.name || "")).toLowerCase().includes(q)).map(x => `<tr><td>${esc(x.email)}</td><td>${esc(x.name || "")}</td><td>${(x.courses || []).map(k => k === "agls" ? "AGLS" : k === "cs-one" ? "CS One" : k === "cs-two" ? "CS Two" : esc(k)).join(", ")}</td>
       <td><span class="pill ${x.active ? "" : "off"}">${x.active ? "Approved" : "Paused"}</span></td><td>${fmt(x.added_at)}</td><td>${fmt(lastSeen[x.email])}</td>
       <td style="white-space:nowrap"><button class="sm ghost" data-tog="${esc(x.email)}" data-on="${x.active}">${x.active ? "Pause" : "Approve"}</button> <button class="sm ghost" data-del="${esc(x.email)}">Remove</button></td></tr>`).join("") || `<tr><td colspan="7" class="muted">No learners yet.</td></tr>`;
     root.querySelectorAll("[data-tog]").forEach(b => b.onclick = async () => { await sb.from("academy_learners").update({ active: b.dataset.on !== "true" }).eq("email", b.dataset.tog); start(); });
@@ -261,6 +268,15 @@ function render() {
     if (bad.length) { $("#agmsg").innerHTML = `<span class="bad">Check these: ${bad.map(b => esc(b.email)).join(", ")}</span>`; return; }
     const error = await approveFor(rows, "agls", $("#agnt").value.trim() || null);
     if (error) { $("#agmsg").innerHTML = `<span class="bad">${esc(error.message)}</span>`; return; }
+    start();
+  };
+  $("#c2add").onclick = async () => {
+    const rows = $("#c2bulk").value.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => { const [e, ...n] = l.split(","); return { email: e.trim().toLowerCase(), name: n.join(",").trim() || null }; });
+    const bad = rows.filter(r => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email));
+    if (!rows.length) return;
+    if (bad.length) { $("#c2msg").innerHTML = `<span class="bad">Check these: ${bad.map(b => esc(b.email)).join(", ")}</span>`; return; }
+    const error = await approveFor(rows, "cs-two", $("#c2nt").value.trim() || null);
+    if (error) { $("#c2msg").innerHTML = `<span class="bad">${esc(error.message)}</span>`; return; }
     start();
   };
   $("#mk").onclick = async () => {
