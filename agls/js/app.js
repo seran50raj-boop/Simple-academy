@@ -1826,7 +1826,8 @@ function vitalsHtml(v) {
   const [sys, dia] = String(v.BP[0]).split("/").map(Number);
   const map = Math.round((sys + 2 * dia) / 3);
   const alarms = arrest ? ["NO PULSE · CHECK PATIENT"] : [v.SpO2[1] && "SpO₂ LOW", v.HR[1] && (hr < 60 ? "HR LOW" : "HR HIGH"), v.BP[1] && "NIBP LOW", v.RR[1] && (rr < 10 ? "RR LOW" : "RR HIGH")].filter(Boolean);
-  const beats = arrest ? 2 : 4, ecgDur = arrest ? "6" : (beats * 60 / hr).toFixed(2), respBeats = 1, respDur = arrest ? "6" : (respBeats * 60 / rr).toFixed(2);
+  /* the screen shows about 4 seconds, as a real monitor does: more beats on screen when the rate is high */
+  const WIN = 4, beats = arrest ? 2 : Math.max(2, Math.round(hr * WIN / 60)), ecgDur = arrest ? "6" : (beats * 60 / hr).toFixed(2), respBeats = arrest ? 1 : Math.max(1, Math.round(rr * WIN / 60)), respDur = arrest ? "6" : (respBeats * 60 / rr).toFixed(2);
   const trace = (kind, n, dur, color) => `<div class="mon-wave"><svg viewBox="0 0 480 40" preserveAspectRatio="none" style="--dur:${dur}s"><g class="trk"><path d="${wave(kind, n)}" stroke="${color}"/><path d="${wave(kind, n)}" stroke="${color}" transform="translate(240 0)"/></g></svg></div>`;
   const now = new Date(), clock = now.toTimeString().slice(0, 5);
   return `<div class="mon ${alarms.length ? "alarming" : ""}" role="img" aria-label="Monitor: heart rate ${hr}, SpO2 ${sp} percent, blood pressure ${v.BP[0]}, respiratory rate ${rr}">
