@@ -2,6 +2,7 @@ import { COURSE, ART, LESSONS, CASE, PRACTICE } from "./content.js";
 import { auth, store, sb } from "./store.js";
 import { SCENES, bedside, wardBed } from "./scenes.js";
 import { sound } from "./sound.js";
+import { monitorTraces } from "./monitor.js";
 
 const root = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -121,11 +122,11 @@ function chain(items, { cur, shown, fresh, all = false }) {
   }
   return `<div class="chain">${h}</div>`;
 }
-let vitalsTimer = null, counterRaf = 0, navDir = null;
+let vitalsTimer = null, stopTraces = null, counterRaf = 0, navDir = null;
 /* animations are part of the teaching, so they play whatever the phone's "reduce motion" setting is */
 const calm = () => false;
 function show(html, focusSel, slide = true) {
-  clearInterval(vitalsTimer); vitalsTimer = null; sound.stopMonitor();
+  clearInterval(vitalsTimer); vitalsTimer = null; stopTraces?.(); stopTraces = null; sound.stopMonitor();
   if (!html.includes('class="scene"')) sound.stopScene();
   let g = "";
   const m = html.indexOf('<nav class="guide');
@@ -1544,24 +1545,14 @@ function heartsHtml() {
   return `<span class="hearts" aria-label="${C.hearts} of ${CUR.hearts} hearts left">${h}</span>`;
 }
 function liveVitals(v) {
-  if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  stopTraces?.(); const heart = root.querySelector(".mon .beat");
+  stopTraces = monitorTraces(root, v, () => { sound.beep?.(); if (heart) { heart.classList.remove("on"); void heart.offsetWidth; heart.classList.add("on"); } });
+  if (!v) return;
   const hr = root.querySelector('[data-v="HR"]'), sp = root.querySelector('[data-v="SpO2"]');
   vitalsTimer = setInterval(() => {
     if (hr) hr.textContent = v.HR[0] + Math.round((Math.random() - .5) * 4);
     if (sp) { const x = v.SpO2[0] + (Math.random() < .3 ? (Math.random() < .5 ? -1 : 1) : 0); sp.textContent = Math.min(100, x); }
   }, 1600);
-}
-function wave(kind, beats) {
-  // one tile of a waveform, repeated; drawn in a 240 x 40 box
-  let d = "", x = 0;
-  const w = 240 / beats;
-  for (let i = 0; i < beats; i++) {
-    if (kind === "ecg") d += `M${x} 26h${w*0.3}l${w*0.05} -3 ${w*0.05} 3h${w*0.08}l${w*0.03} 4 ${w*0.04} -24 ${w*0.05} 30 ${w*0.03} -10h${w*0.12}q${w*0.06} -8 ${w*0.12} 0h${w*0.08}`;
-    else if (kind === "pleth") { const X = f => (x + w * f).toFixed(1); d += `M${x} 32C${X(.08)} 32 ${X(.12)} 6 ${X(.2)} 6C${X(.3)} 6 ${X(.36)} 17 ${X(.42)} 19C${X(.46)} 20 ${X(.48)} 14 ${X(.53)} 15C${X(.63)} 17 ${X(.8)} 32 ${X(1)} 32`; }
-    else d += `M${x} 30q${w*0.25} -26 ${w*0.5} 0t${w*0.5} 0`;
-    x += w;
-  }
-  return d;
 }
 function vitalsHtml(v) {
   if (!v) return `<div class="mon off"><div class="mon-top"><span>${esc(CUR.monitor)}</span><span>No leads attached</span></div><div class="mon-flat"><svg viewBox="0 0 240 40" preserveAspectRatio="none"><path d="M0 26h240" stroke="#2e5c3e" stroke-width="1.5" fill="none"/></svg></div></div>`;
@@ -1569,14 +1560,13 @@ function vitalsHtml(v) {
   const [sys, dia] = String(v.BP[0]).split("/").map(Number);
   const map = Math.round((sys + 2 * dia) / 3);
   const alarms = [v.SpO2[1] && "SpO₂ LOW", v.HR[1] && "HR HIGH", v.BP[1] && "NIBP LOW", v.RR[1] && "RR HIGH"].filter(Boolean);
-  const beats = 4, ecgDur = (beats * 60 / hr).toFixed(2), respBeats = 1, respDur = (respBeats * 60 / rr).toFixed(2);
-  const trace = (kind, n, dur, color) => `<div class="mon-wave"><svg viewBox="0 0 480 40" preserveAspectRatio="none" style="--dur:${dur}s"><g class="trk"><path d="${wave(kind, n)}" stroke="${color}"/><path d="${wave(kind, n)}" stroke="${color}" transform="translate(240 0)"/></g></svg></div>`;
+  const trace = kind => `<div class="mon-wave"><canvas data-wave="${kind}"></canvas></div>`;
   const now = new Date(), clock = now.toTimeString().slice(0, 5);
   return `<div class="mon ${alarms.length ? "alarming" : ""}" role="img" aria-label="Monitor: heart rate ${hr}, SpO2 ${sp} percent, blood pressure ${v.BP[0]}, respiratory rate ${rr}">
     <div class="mon-top"><span>${esc(CUR.monitor)}</span>${alarms.length ? `<span class="mon-alarm">*** ${alarms[0]}</span>` : `<span class="mon-ok">Adult</span>`}<span>${clock}</span></div>
-    <div class="mon-row"><span class="lbl ecg">II</span>${trace("ecg", beats, ecgDur, "#39ff7a")}<div class="num ecg ${v.HR[1] ? "hot" : ""}"><span>HR <i class="beat" style="--beat:${(60 / hr).toFixed(2)}s">♥</i></span><b data-v="HR">${hr}</b></div></div>
-    <div class="mon-row"><span class="lbl spo">Pleth</span>${trace("pleth", beats, ecgDur, "#3fd8ff")}<div class="num spo ${v.SpO2[1] ? "hot" : ""}"><span>SpO₂ %</span><b data-v="SpO2">${sp}</b></div></div>
-    <div class="mon-row"><span class="lbl rr">Resp</span>${trace("resp", respBeats, respDur, "#ffe14d")}<div class="num rr ${v.RR[1] ? "hot" : ""}"><span>RR</span><b>${rr}</b></div></div>
+    <div class="mon-row"><span class="lbl ecg">II</span>${trace("ecg")}<div class="num ecg ${v.HR[1] ? "hot" : ""}"><span>HR <i class="beat">♥</i></span><b data-v="HR">${hr}</b></div></div>
+    <div class="mon-row"><span class="lbl spo">Pleth</span>${trace("pleth")}<div class="num spo ${v.SpO2[1] ? "hot" : ""}"><span>SpO₂ %</span><b data-v="SpO2">${sp}</b></div></div>
+    <div class="mon-row"><span class="lbl rr">Resp</span>${trace("resp")}<div class="num rr ${v.RR[1] ? "hot" : ""}"><span>RR</span><b>${rr}</b></div></div>
     <div class="mon-foot"><div class="num bp ${v.BP[1] ? "hot" : ""}"><span>NIBP mmHg</span><b data-v="BP">${esc(v.BP[0])}</b><small>(${map})</small></div><div class="num gcs"><span>GCS</span><b>${v.GCS[0]}</b></div></div>
   </div>`;
 }
@@ -1611,7 +1601,7 @@ function step() {
     ${guide("assess", caseTrack(C.step, k => k < C.step || (k === C.step && solved)))}`, null, !stay);
   C.justLost = false;
   liveVitals(s.vitals);
-  const startMon = () => { if (s.vitals) sound.startMonitor(s.vitals.HR[0], s.vitals.SpO2[0], Object.values(s.vitals).some(x => x[1])); };
+  const startMon = () => { if (s.vitals) sound.startMonitor(s.vitals.HR[0], s.vitals.SpO2[0], Object.values(s.vitals).some(x => x[1]), true); };
   const breathe = () => s.vitals && sound.patient(s.vitals.RR[0], { wheeze: /wheeze/i.test(s.text), gurgle: /gurgl/i.test(s.text) && !solved });
   startMon(); breathe(); wireSound(() => { startMon(); breathe(); });
   $("[data-back]").onclick = () => { if (confirm("Leave the case? Your progress on this attempt will be lost.")) home(); };
@@ -1667,7 +1657,7 @@ function caseEnd(survived) {
     <button class="btn ghost" data-home>Back to the course</button></div></div>
     ${guide("assess", caseTrack(-1, k => !!(C.picked[k] && C.picked[k].some(j => CUR.steps[k].options[j].ok))))}`);
   setTimeout(checkBadges, 400);
-  if (survived) { confetti(200); sound.win(); setTimeout(() => sound.startMonitor(CUR.outro.vitals.HR[0], CUR.outro.vitals.SpO2[0], false), 900); }
+  if (survived) { confetti(200); sound.win(); liveVitals(CUR.outro.vitals); setTimeout(() => { if (stopTraces) sound.startMonitor(CUR.outro.vitals.HR[0], CUR.outro.vitals.SpO2[0], false, true); }, 900); }
   $("[data-again]").onclick = () => caseIntro(CUR);
   $$("[data-pcase]").forEach(b => b.onclick = () => caseIntro(PRACTICE.find(pc => pc.id === b.dataset.pcase)));
   $("[data-cert]") && ($("[data-cert]").onclick = () => openCertificate());
