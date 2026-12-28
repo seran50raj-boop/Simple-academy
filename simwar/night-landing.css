@@ -1,0 +1,65 @@
+/* SimWar landing in the night look: dark resus-bay floor, acid-lime accent, mono labels, Arjun on a tilted trolley */
+html:has(#home-view.night-land),body:has(#home-view.night-land){background:#0a171c}
+#home-view.night-land{--ink:#eaf5f3;--muted:#a9c2c3;--cream:#0b1a20;--lime:#d4ff5c;--lime-ink:#0b1a20;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  background-color:#0b1a20;color:var(--ink);
+  background-image:linear-gradient(rgba(170,230,235,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(170,230,235,.035) 1px,transparent 1px);background-size:40px 40px}
+#home-view.night-land .sa2-blob{display:none}
+#home-view.night-land .sa2-top{border-bottom:1px solid rgba(170,230,235,.1)}
+#home-view.night-land .sa2-brand{color:var(--ink)}
+#home-view.night-land .sa2-brand-mark{background:#12303a;box-shadow:none;border:1px solid #23454e}
+#home-view.night-land .sa2-brand small{color:#7e9a9c}
+#home-view.night-land .sa2-nav a{color:#a9c2c3}
+#home-view.night-land .sa2-nav a:hover{color:var(--lime)}
+
+/* hero */
+#home-view.night-land .sw-hero{min-height:min(760px,82vh)}
+#home-view.night-land .sa2-kicker{background:none;box-shadow:none;padding:0;font:700 13px/1 var(--mono);letter-spacing:.16em;color:var(--lime)}
+#home-view.night-land .sa2-kicker span{margin:0 10px;opacity:.6}
+#home-view.night-land .sa2-kicker i{background:#ff6b57;box-shadow:0 0 12px #ff6b57}
+#home-view.night-land h1{color:#f4fbf9;font-size:clamp(76px,11vw,156px);line-height:.86;letter-spacing:-.06em}
+#home-view.night-land h1 .hl{display:block;background:none;-webkit-text-fill-color:var(--lime);color:var(--lime);font-style:italic;font-weight:500;letter-spacing:-.05em;padding-bottom:.06em}
+#home-view.night-land .sa2-lede{color:#c6dad9}
+#home-view.night-land .sw-cta .sa2-go,#home-view.night-land .sw-final .sa2-go{background:var(--lime);color:var(--lime-ink);box-shadow:0 14px 34px rgba(212,255,92,.2)}
+#home-view.night-land .sw-cta .sa2-sub{color:#e6f2f0;border:1px solid #2a4b54;border-radius:999px;padding:14px 22px;text-decoration:none;background:#12303a}
+#home-view.night-land .sw-chips span{background:#12303a;border:1px solid #23454e;box-shadow:none;color:#b9cfcf;font:500 12.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:9px 12px;border-radius:8px}
+
+/* the stage: ghost bay number, tilted trolley, wall monitor, tag */
+.nv-stage{position:relative;min-height:520px;display:grid;place-items:center}
+.nv-ghost{position:absolute;left:-10px;top:-30px;font:700 clamp(180px,24vw,320px)/1 var(--mono);letter-spacing:-.08em;color:rgba(170,230,235,.06);pointer-events:none;user-select:none}
+.nv-trolley{position:relative;width:min(560px,100%);transform:rotate(-10deg) translateY(20px);padding:12px;border-radius:28px;background:linear-gradient(180deg,#e9eef1,#dde5e9);
+  box-shadow:0 0 0 9px #23434c,0 0 0 10px rgba(170,230,235,.2),0 40px 80px rgba(0,0,0,.5);animation:nvFloat 6s ease-in-out infinite}
+.nv-trolley .bedside{margin:0!important;border-radius:18px}
+.nv-trolley .bedside::after{display:none}
+@keyframes nvFloat{0%,100%{transform:rotate(-10deg) translateY(20px)}50%{transform:rotate(-9deg) translateY(10px)}}
+.nv-mini{position:absolute;left:0;top:18px;width:200px;padding:12px 14px;border-radius:16px;background:#071216;border:7px solid #1d343b;box-shadow:0 0 0 1px rgba(170,230,235,.14),0 24px 50px rgba(0,0,0,.55);transform:rotate(-7deg);display:grid;gap:4px;z-index:2}
+.nv-mini svg{width:100%;height:30px;display:block;filter:drop-shadow(0 0 3px rgba(93,255,143,.6))}
+.nv-mini .r{display:flex;justify-content:space-between;align-items:baseline}
+.nv-mini .l{font:700 11px/1 var(--mono);letter-spacing:.06em}
+.nv-mini b{font:600 24px/1 var(--mono);letter-spacing:-.02em}
+.nv-mini .g{color:#5dff8f}.nv-mini .c{color:#5fd6ff}.nv-mini .o{color:#ffb070}.nv-mini .w{color:#e9eef1}
+.nv-stage .nv-tag{position:absolute;right:6%;bottom:40px;padding:9px 16px;background:#ff8a6b;color:#2a0d07;font:700 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;transform:rotate(-6deg);box-shadow:0 10px 22px rgba(0,0,0,.4);z-index:2}
+@media (max-width:900px){.nv-stage{min-height:380px;margin-top:10px}.nv-mini{width:160px;top:0}.nv-mini b{font-size:19px}.nv-trolley{width:92%}}
+
+/* sections below */
+#home-view.night-land .sa2-eyebrow{font-family:var(--mono);letter-spacing:.2em;color:var(--lime)}
+#home-view.night-land .sa2-head h2,#home-view.night-land .sw-final h2{color:#f4fbf9}
+#home-view.night-land .sa2-head p{color:#a9c2c3}
+#home-view.night-land .sw-lesson,#home-view.night-land .sw-idea,#home-view.night-land .sa2-step{background:#11282f;border:1px solid #21424b;box-shadow:none;color:var(--ink)}
+#home-view.night-land .sw-lesson p,#home-view.night-land .sw-idea p,#home-view.night-land .sa2-step p{color:#a9c2c3}
+#home-view.night-land .sw-lesson ul{color:#d5e6e4}
+#home-view.night-land .sw-idea .ic{background:#183a44!important}
+#home-view.night-land .sw-idea small{color:#7fb3a8;font-family:var(--mono)}
+#home-view.night-land .sw-case{background:linear-gradient(160deg,#173a44,#0f262d);border:1px solid #2a4b54}
+#home-view.night-land .sw-case .big{color:var(--lime);font-family:var(--mono);font-weight:700;letter-spacing:-.05em}
+#home-view.night-land .sw-g{background:#071216;border:1px solid #1d343b}
+#home-view.night-land .sw-g .k{color:var(--lime);font-family:var(--mono)}
+#home-view.night-land .sw-g p{color:#a9c2c3}
+#home-view.night-land .sw-principle{background:#11282f;border-color:#2a4b54;color:#d5e6e4}
+#home-view.night-land .sa2-creator{background:#11282f;border:1px solid #21424b;color:var(--ink)}
+#home-view.night-land .sa2-creator p,#home-view.night-land .sa2-creator small{color:#a9c2c3}
+#home-view.night-land .sa2-note{color:#7e9a9c}
+#home-view.night-land .sa2-note a{color:#cfe6e4}
+#home-view.night-land h1{font-family:Jost,Inter,system-ui,sans-serif;font-weight:700}
+#home-view.night-land h1 .w:first-child{font-weight:800;letter-spacing:-.065em}
+.nv-stage .nv-tag{bottom:auto;top:66%;right:8%}
+@media (max-width:900px){.nv-stage .nv-tag{top:72%}}

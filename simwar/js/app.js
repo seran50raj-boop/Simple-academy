@@ -140,6 +140,9 @@ function show(html, focusSel, slide = true) {
     document.body.appendChild(ghost); setTimeout(() => ghost.remove(), 600);
   }
   navDir = null;
+  /* patient cases use the night look (dark resus bay); everything else follows the learner's theme */
+  const night = html.includes("data-night");
+  if (night !== document.body.classList.contains("night")) { document.body.classList.toggle("night", night); if (night) document.documentElement.classList.add("dark"); else applyTheme(); }
   root.innerHTML = `<div class="screen ${slide ? "slide" : ""} ${old ? "cf-in-" + dir : ""} ${g ? "has-guide" : ""}">${html}</div>${g}`;
   if (slide) window.scrollTo(0, 0);
   runCounters();
@@ -1523,9 +1526,31 @@ let C = null; // { step, hearts, picked:{}, start, lost:false }
 let CUR = CASE;   // the patient being seen: the main case, or a practice patient
 const caseKey = () => CUR.main ? "case" : "case:" + CUR.id;
 const partLabel = () => CUR.main ? "Part 2" : "Practice patient";
+/* night look: marker, ABCDE chips, bay number and patient tag on the stretcher */
+const NIGHT = `<i data-night hidden></i>`;
+const nightOn = () => !CUR.room;
+function abcChips(letter) {
+  const m = /^([XABCDE])\b/.exec(String(letter || "")); if (!m) return "";
+  const L = ["A", "B", "C", "D", "E"], at = L.indexOf(m[1]);
+  return `<div class="nv-abc" aria-hidden="true">${L.map((x, k) => `<span class="${k === at ? "on" : k < at ? "done" : ""}">${x}</span>`).join("")}</div>`;
+}
+function nightDress(n) {
+  if (!document.body.classList.contains("night")) return;
+  const bd = root.querySelector(".screen .bedside"); if (!bd) return;
+  const [place, who] = String(CUR.monitor || "").split(" · ");
+  bd.insertAdjacentHTML("beforeend", `<span class="nv-tag">${esc(place || "")}${who ? " · " + esc(who) : ""}</span>`);
+  const vis = root.querySelector(".screen .lay-vis");
+  if (n && vis) vis.insertAdjacentHTML("beforeend", `<div class="nv-bay" aria-hidden="true">${String(n).padStart(2, "0")}<small>${esc(place || "")}</small></div>`);
+}
+/* headline in two voices: "9 p.m. *The trauma bay.*" */
+function nightTitle() {
+  const h = document.body.classList.contains("night") && root.querySelector(".screen h1"); if (!h) return;
+  const m = /^(.+?[.,:])\s+(.+)$/.exec(h.textContent.trim()); if (m) h.innerHTML = `${esc(m[1])} <em>${esc(m[2])}</em>`;
+  h.classList.add("nv-h");
+}
 function caseIntro(pc) {
   CUR = pc || CASE;
-  show(`
+  show(`${nightOn() ? NIGHT : ""}
     <div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">${partLabel()} · ${esc(CUR.title)}</span>${soundBtn()}</div>
     <p class="eyebrow red" style="display:flex;align-items:center;gap:8px">${CUR.main ? "Part 2 · The patient" : "Practice patient · optional"} <span class="mode test">${CUR.main ? "Assessment" : "Practice"}</span></p>
     <h1>${esc(CUR.intro.headline)}</h1>
@@ -1535,6 +1560,7 @@ function caseIntro(pc) {
     <div class="spacer"></div>
     <button class="btn red" data-go>Go to the bedside</button>
     ${guide("assess", caseTrack(-1, () => false))}`);
+  if (nightOn()) nightTitle();
   $("[data-back]").onclick = () => home();
   wireSound();
   $("[data-go]").onclick = () => { C = { practice: store.earned(caseKey()), step: 0, hearts: CUR.hearts, picked: {}, order: {}, start: Date.now(), justLost: false }; step(); };
@@ -1588,7 +1614,7 @@ function step() {
   const solved = picked.some(k => s.options[k].ok);
   const last = picked.length ? s.options[picked[picked.length - 1]] : null;
   const lessonRef = LESSONS.find(l => l.id === s.lesson);
-  show(`
+  show(`${nightOn() ? NIGHT : ""}
     <div class="bar"><button class="icon-btn" aria-label="Leave the case" data-back>${ICON.back}</button>
       <span class="bar-title">${partLabel()} · ${esc(CUR.title)} · Step ${C.step + 1} of ${n}</span>${heartsHtml()}${soundBtn()}</div>
     <div class="split"><div class="lay-vis">
@@ -1596,7 +1622,7 @@ function step() {
     ${vitalsHtml(s.vitals)}
     </div><div class="lay-txt">
     <p class="body">${esc(s.text)}</p>
-    <div style="display:grid;gap:6px"><p class="eyebrow red" style="margin:0">${esc(s.letter)}</p><h1 class="md">${esc(s.q)}</h1></div>
+    <div style="display:grid;gap:6px">${nightOn() ? abcChips(s.letter) : ""}<p class="eyebrow red" style="margin:0">${esc(s.letter)}</p><h1 class="md">${esc(s.q)}</h1></div>
     <div class="mini-track"><i style="width:${(C.step / n) * 100}%"></i></div>
     <div class="opts">${(C.order[C.step] = C.order[C.step] || shuffled(s.options.length)).map(k => {
       const o = s.options[k];
@@ -1611,6 +1637,7 @@ function step() {
     </div></div>
     ${guide("assess", caseTrack(C.step, k => k < C.step || (k === C.step && solved)))}`, null, !stay);
   C.justLost = false;
+  if (nightOn()) nightDress(C.step + 1);
   liveVitals(s.vitals);
   const startMon = () => { if (s.vitals) sound.startMonitor(s.vitals.HR[0], s.vitals.SpO2[0], Object.values(s.vitals).some(x => x[1])); };
   const breathe = () => s.vitals && sound.patient(s.vitals.RR[0], { wheeze: /wheeze/i.test(s.text), gurgle: /gurgl/i.test(s.text) && !solved });
@@ -1645,7 +1672,7 @@ function caseEnd(survived) {
   const rec = { score: survived ? score : 0, max: n, hearts, survived, xp, at: new Date().toISOString() }, att = { score, max_score: n, hearts, seconds, answers, survived };
   CUR.main ? store.finishCase(rec, att) : store.finishPractice(CUR.id, rec, att);
   const mins = Math.floor(seconds / 60), secs = String(seconds % 60).padStart(2, "0");
-  show(`
+  show(`${nightOn() ? NIGHT : ""}
     <div class="bar"><span class="bar-title">${partLabel()} · ${esc(CUR.title)}</span>${heartsHtml()}</div>
     <div class="split"><div class="lay-vis">${survived ? (CUR.main ? bedside(8, CUR.outro.vitals.RR[0]) : wardBed(CUR, CUR.steps.length, CUR.outro.vitals.RR[0])) + vitalsHtml(CUR.outro.vitals) : ""}</div><div class="lay-txt">
     <p class="eyebrow ${survived ? "" : "red"}">${survived ? "Case complete" : "Out of hearts"}</p>
@@ -1667,6 +1694,7 @@ function caseEnd(survived) {
     <button class="btn ${courseComplete() ? "ghost" : "red"}" data-again>Try ${CUR.main ? "the case" : "this patient"} again</button>
     <button class="btn ghost" data-home>Back to the course</button></div></div>
     ${guide("assess", caseTrack(-1, k => !!(C.picked[k] && C.picked[k].some(j => CUR.steps[k].options[j].ok))))}`);
+  if (nightOn()) nightDress(0);
   setTimeout(checkBadges, 400);
   if (survived) { confetti(200); sound.win(); setTimeout(() => sound.startMonitor(CUR.outro.vitals.HR[0], CUR.outro.vitals.SpO2[0], false), 900); }
   $("[data-again]").onclick = () => caseIntro(CUR);

@@ -269,9 +269,11 @@ body.original-landing #home-view:not(.is-current){display:none!important}
   #home-view .sw-case{grid-template-columns:1fr;gap:10px}
 }
 </style>
+<link rel="stylesheet" href="scenes.css">
+<link rel="stylesheet" href="night-landing.css">
 </head>
 <body class="original-landing">
-<section class="sa2-home is-current" id="home-view" aria-labelledby="sw-title">
+<section class="sa2-home is-current night-land" id="home-view" aria-labelledby="sw-title">
   <span class="sa2-blob b1" aria-hidden="true"></span><span class="sa2-blob b2" aria-hidden="true"></span><span class="sa2-blob b3" aria-hidden="true"></span>
   <div class="sa2-wrap">
     <header class="sa2-top">
@@ -286,28 +288,27 @@ body.original-landing #home-view:not(.is-current){display:none!important}
 
     <div class="sw-hero">
       <div>
-        <p class="sa2-kicker"><i aria-hidden="true"></i>OSMECON 2026 · SimWar pre-course</p>
-        <h1 id="sw-title"><span class="w">Assess</span> <span class="w">any</span> <span class="w">sick</span> <span class="w">patient.</span><br><span class="w hl">A B C D E.</span></h1>
-        <p class="sa2-lede">Six short, animated lessons on the primary survey, then a trauma patient who gets worse every time you make the wrong call. Do it on your phone before SimWar, at your own pace.</p>
+        <p class="sa2-kicker"><i aria-hidden="true"></i>Simulation <span>/</span> OSMECON 2026</p>
+        <h1 id="sw-title"><span class="w">Sim</span><span class="w hl">War.</span></h1>
+        <p class="sa2-lede">Assess any sick patient, A to E. Six short, animated lessons on the primary survey, then a trauma patient who gets worse every time you make the wrong call. Do it on your phone before SimWar, at your own pace.</p>
         <div class="sw-cta">
           <a class="sa2-go" href="./course.html" data-start>Start the pre-course <i aria-hidden="true">→</i></a>
           <a class="sa2-sub" href="#how">How it works</a>
         </div>
         <div class="sw-chips"><span>6 lessons</span><span>41 cards</span><span>1 trauma patient</span><span>2 practice patients</span><span>About an hour</span><span>Certificate</span><span>Registered delegates</span></div>
       </div>
-      <article class="sa2-card sw" aria-label="SimWar 2026">
-        <div class="sa2-cover">
-          <img src="../assets/art/cover-simwar.svg" alt="Illustrated landscape with a heart-shaped tree carrying a pulse line, beside a winding river" width="1600" height="900">
-          <div class="sa2-cover-title"><p class="sa2-tag">OSMECON 2026 · SimWar</p><h2>SimWar<br>2026</h2></div>
-          <div class="sa2-letters" aria-hidden="true"><b>A</b><b>B</b><b>C</b><b>D</b><b>E</b></div>
-          <div class="sa2-hearts" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.4-7 10-7 10z" fill="#fff"/></svg><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.4-7 10-7 10z" fill="#fff"/></svg><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.4-7 10-7 10z" fill="#fff"/></svg></div>
+      <div class="nv-stage" aria-label="Arjun, 24, on a trauma trolley with a bedside monitor">
+        <span class="nv-ghost" aria-hidden="true">01</span>
+        <div class="nv-trolley"><div id="nvBed"></div></div>
+        <div class="nv-mini" aria-hidden="true">
+          <div class="r"><span class="l g">ECG II</span><b class="g">128</b></div>
+          <svg viewBox="0 0 200 34" preserveAspectRatio="none"><path d="M0 20h14l3-4 3 4h6l2 5 4-20 4 24 3-9h12l3-4 3 4h6l2 5 4-20 4 24 3-9h12l3-4 3 4h6l2 5 4-20 4 24 3-9h12l3-4 3 4h6l2 5 4-20 4 24 3-9h20" fill="none" stroke="#5dff8f" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+          <div class="r"><span class="l c">SpO₂</span><b class="c">89</b></div>
+          <div class="r"><span class="l o">NIBP</span><b class="o">94/60</b></div>
+          <div class="r"><span class="l w">RESP</span><b class="w">30</b></div>
         </div>
-        <div class="sa2-monitor" aria-hidden="true">
-          <svg viewBox="0 0 200 34" preserveAspectRatio="none"><path d="M0 20h30l4-6 4 6h12l4 8 6-26 6 32 4-14h40l4-6 4 6h12l4 8 6-26 6 32 4-14h46" fill="none" stroke="#ff7a66" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
-          <span class="v">128<small>HR</small></span><span class="v">89%<small>SpO₂</small></span>
-        </div>
-        <div class="sa2-body"><p>Arjun, 24, came off his motorbike. He is pale, breathing fast, and bleeding inside. You have three hearts.</p></div>
-      </article>
+        <span class="nv-tag" aria-hidden="true">Trauma bay · 24 M</span>
+      </div>
     </div>
 
     <div class="sw-sec" id="learn">
@@ -382,5 +383,9 @@ try {
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -8% 0px" });
   els.forEach(function (e) { io.observe(e); });
 })();
+</script>
+<script type="module">
+import { bedside } from "./js/scenes.js";
+const el = document.getElementById("nvBed"); if (el) el.innerHTML = bedside(2, 30);
 </script>
 </body></html>

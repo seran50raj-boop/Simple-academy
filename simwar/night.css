@@ -1,0 +1,85 @@
+/* Night: the patient-case look (intro, each decision, result). Switched on by the app only on case screens.
+   Dark resus-bay teal with a faint floor grid, one acid-lime accent, mono labels, big ghost bay numbers. */
+html.dark body.night{
+  --ink:#e9f4f2;--muted:#a9c2c3;--soft:#7e9a9c;--line:#1f3b43;--line2:#2a4b54;--bg:#0f232a;
+  --green:#7fe3a1;--green-bg:rgba(127,227,161,.12);--red:#ff7a66;--red-d:#ff9a8a;--red-bg:rgba(255,122,102,.12);
+  --lime:#d4ff5c;--lime-ink:#0b1a20;--panel:#13303a;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  background-color:#0a171c;
+  background-image:linear-gradient(rgba(170,230,235,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(170,230,235,.035) 1px,transparent 1px);
+  background-size:36px 36px;
+}
+html.dark:has(body.night){background:#0a171c}
+body.night .app{background:linear-gradient(180deg,#0f242b,#0c1d23)}
+@media (min-width:600px){body.night .app{box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 0 0 1px rgba(170,230,235,.08)}}
+
+/* labels in mono capitals */
+body.night .bar-title,body.night .eyebrow,body.night .stat span,body.night .mode,body.night .note{font-family:var(--mono)}
+body.night .bar-title{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--lime);opacity:.9}
+body.night .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--lime)}
+body.night .eyebrow.red{color:var(--lime)}
+body.night .eyebrow.red::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff6b57;margin-right:10px;vertical-align:1px;box-shadow:0 0 10px #ff6b57}
+body.night .note{font-size:12.5px;letter-spacing:.02em}
+body.night h1{font-weight:500;letter-spacing:-.025em;color:#f2fbf9}
+body.night h1 em{font-style:italic;color:var(--lime);font-weight:400}
+body.night .body{color:#c6dad9}
+
+/* ABCDE chips above each decision */
+.nv-abc{display:flex;gap:6px;margin:2px 0 -2px}
+.nv-abc span{min-width:30px;height:30px;padding:0 8px;border-radius:8px;display:grid;place-items:center;font:600 13px/1 var(--mono);color:#8fb0b2;background:#14323b;border:1px solid #23454e}
+.nv-abc span.on{background:var(--lime);color:var(--lime-ink);border-color:var(--lime);box-shadow:0 0 18px rgba(212,255,92,.35)}
+.nv-abc span.done{color:#cfe6e4;border-color:#3a6a73}
+
+/* answers: dark tiles, lime on hover */
+body.night .opt{background:#12303a;border:1px solid #2a4b54;color:#e6f2f0;border-radius:14px}
+body.night .opt:not([disabled]):hover{border-color:var(--lime);background:#163842}
+body.night .opt.right{background:rgba(127,227,161,.12);border-color:#7fe3a1;color:#dfffe9}
+body.night .opt.wrong{background:rgba(255,122,102,.1);border-color:#ff7a66;color:#ffd9d2}
+body.night .opt.dim{opacity:.4}
+body.night .feedback.ok{background:rgba(127,227,161,.1);border:1px solid rgba(127,227,161,.35)}
+body.night .feedback.no{background:rgba(255,122,102,.09);border:1px solid rgba(255,122,102,.35)}
+body.night .feedback p{color:#d8e8e6}
+body.night .why-others{background:#10272f;border-color:#2a4b54}
+body.night .why-others li{border-left-color:#ff7a66}
+
+/* buttons: the main action in lime, the rest outlined */
+body.night .btn,body.night .btn.red{background:var(--lime);color:var(--lime-ink);font-weight:600;box-shadow:0 10px 30px rgba(212,255,92,.18)}
+body.night .btn.ghost{background:#12303a;color:#e6f2f0;border:1px solid #2a4b54;box-shadow:none}
+body.night .center-link,body.night .center-link u{color:#a9c2c3}
+body.night .mini-track{background:#1f3b43}
+body.night .mini-track i{background:var(--lime);box-shadow:0 0 10px rgba(212,255,92,.5)}
+body.night .mode.test{background:rgba(212,255,92,.12);color:var(--lime)}
+body.night .stat{background:#12303a;border-color:#23454e}
+body.night .stat b{color:#f2fbf9}
+body.night .score b{color:var(--lime)}
+
+/* the stretcher: a light trolley on the dark floor, with the bay number painted behind it */
+body.night .bedside{position:relative;overflow:visible;border-radius:22px;padding:8px;background:linear-gradient(180deg,#e9eef1,#dfe6ea);
+  box-shadow:0 0 0 6px #23434c,0 0 0 7px rgba(170,230,235,.18),0 24px 50px rgba(0,0,0,.45)}
+body.night .bedside[data-bay]::before{content:attr(data-bay);position:absolute;z-index:-1;left:-6px;top:-70px;font:700 120px/1 var(--mono);letter-spacing:-.06em;color:rgba(170,230,235,.07);pointer-events:none}
+body.night .bedside::after{opacity:.5}
+.nv-tag{position:absolute;right:14px;bottom:-14px;z-index:3;padding:6px 12px;background:#ff8a6b;color:#2a0d07;font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;transform:rotate(-3deg);box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.nv-place{position:absolute;left:14px;bottom:-30px;font:700 12px/1 var(--mono);letter-spacing:.3em;color:rgba(170,230,235,.28);text-transform:uppercase}
+
+/* the bedside monitor: a tilted unit with a bezel, as on the wall of a resus bay */
+body.night .mon{border-radius:18px;background:#071216;border:8px solid #1d343b;box-shadow:0 0 0 1px rgba(170,230,235,.12),0 26px 50px rgba(0,0,0,.5);margin-top:26px}
+@media (min-width:1000px){body.night .mon{transform:rotate(-1.6deg);transform-origin:30% 50%}}
+
+/* the card-kind guide at the bottom */
+body.night .guide{background:rgba(10,23,28,.92);border-top-color:#1f3b43}
+body.night .guide .g{background:#12303a;border-color:#23454e}
+body.night .guide .g.assess.on{background:var(--lime);border-color:var(--lime)}
+body.night .guide .g.assess.on b,body.night .guide .g.assess.on span{color:var(--lime-ink)}
+body.night .g-track .mk.assess.now svg .ast{stroke:var(--lime)}
+
+/* bay number painted below the monitor (laptop); hidden on small screens */
+body.night .bedside[data-bay]::before{content:none}
+.nv-bay{display:none}
+@media (min-width:1000px){.nv-bay{display:block;margin:6px 0 0 4px;font:700 120px/.9 var(--mono);letter-spacing:-.06em;color:rgba(170,230,235,.08);pointer-events:none;user-select:none}
+  .nv-bay small{display:block;margin:6px 0 0 6px;font-size:14px;letter-spacing:.45em;text-transform:uppercase;color:rgba(170,230,235,.22)}}
+/* the top line stays on one line on phones */
+@media (max-width:599px){body.night .bar-title{font-size:10.5px;letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}}
+/* intro headline */
+body.night h1.nv-h{font-size:clamp(40px,7vw,78px);line-height:.98;font-weight:600;letter-spacing:-.04em}
+body.night h1.nv-h em{display:block;font-weight:400;letter-spacing:-.03em}
+/* monitor before the leads go on: a slim dark screen */
+body.night .mon.off .mon-flat{height:64px}
