@@ -214,7 +214,7 @@ const BADGES = [
   { id: "flawless", t: "Flawless", d: "Every case decision right first time", g: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z", ok: () => !!(store.caseBest?.survived && store.caseBest.score === CASE.steps.length) },
   { id: "notes", t: "Note taker", d: "Star 5 cards for your cheat sheet", g: "M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4", ok: () => store.stars.length >= 5 },
   { id: "streak", t: "On a roll", d: "Keep a 3-day refresher streak", g: "M12 3c3 4 6 6.5 6 11a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z", ok: () => (store.daily.best || 0) >= 3 },
-  { id: "cert", t: "Certified", d: "Earn your CS ONE certificate", g: "M12 2l3 3h4v4l3 3-3 3v4h-4l-3 3-3-3H5v-4l-3-3 3-3V5h4z", ok: () => !!store.cert },
+  { id: "cert", t: "Certified", d: "Earn your CS TWO certificate", g: "M12 2l3 3h4v4l3 3-3 3v4h-4l-3 3-3-3H5v-4l-3-3 3-3V5h4z", ok: () => !!store.cert },
 ];
 const medal = (b, on) => `<svg viewBox="0 0 24 24" aria-hidden="true" class="md ${on ? "on" : ""}"><path d="${b.g}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function checkBadges() {
@@ -460,7 +460,7 @@ function signIn(err = "") {
     </form>
     <p class="note">We will send a 6-digit code to this email. No password needed. Your progress is saved to this email, so you can continue on any phone or laptop.</p>
     <div class="spacer"></div>
-    <p class="footer-note">CS ONE · Foundations of simulation teaching · SIMple Academy</p>`, "#email");
+    <p class="footer-note">CS TWO · Building a simulation programme · SIMple Academy</p>`, "#email");
   $("#f").onsubmit = async e => {
     e.preventDefault();
     const email = $("#email").value.trim().toLowerCase();
@@ -595,7 +595,7 @@ function survey() {
     <div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">Your feedback</span></div>
     <p class="eyebrow red" style="margin:0">One last step</p>
     <h1 class="md">How did you find the course?</h1>
-    <p class="body">Two minutes. Your answers help us improve CS ONE, and unlock your certificate.</p>
+    <p class="body">Two minutes. Your answers help us improve CS TWO, and unlock your certificate.</p>
     <form id="sv" class="survey" novalidate>
       ${LIKERT.map(([k, q], i) => `<fieldset class="lk" data-k="${k}"><legend><b>${i + 1}.</b> ${esc(q)}</legend>
         <div class="lk-row">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="lk-b" data-v="${n}" aria-pressed="false">${n}</button>`).join("")}</div>
@@ -692,7 +692,7 @@ function certificate() {
           <div class="cert-seal" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="sr" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs>
             <circle cx="60" cy="60" r="56" fill="url(#cg)"/><circle cx="60" cy="60" r="38" fill="none" stroke="#fff" stroke-opacity=".7"/>
             <text font-size="8.4" letter-spacing="2.2" fill="#fff" font-family="Jost,sans-serif"><textPath href="#sr">AUTHENTIC · SIMPLE ACADEMY · SIMDIA ·</textPath></text>
-            <text x="60" y="56" text-anchor="middle" font-size="11" fill="#fff" font-family="Jost,sans-serif" font-weight="500">CS ONE</text><text x="60" y="72" text-anchor="middle" font-size="13" fill="#fff" font-family="Jost,sans-serif">${new Date(c.issued_at).getFullYear()}</text></svg></div>
+            <text x="60" y="56" text-anchor="middle" font-size="11" fill="#fff" font-family="Jost,sans-serif" font-weight="500">CS TWO</text><text x="60" y="72" text-anchor="middle" font-size="13" fill="#fff" font-family="Jost,sans-serif">${new Date(c.issued_at).getFullYear()}</text></svg></div>
           <div class="cert-id"><div class="qr" id="qr"></div><small>Issued ${esc(when)}</small><b>${esc(c.code)}</b><small>Certificate number</small></div>
         </div>
       </div>
@@ -1939,8 +1939,8 @@ async function hasAccess() {
 function notListed() {
   show(`<div class="bar"><span class="brand"><b>SIMple Academy</b> · ${esc(COURSE.event)}</span></div>
     <p class="eyebrow red" style="margin:0">Approved learners only</p>
-    <h1 class="md">This email isn't on the CS ONE learner list.</h1>
-    <p class="body">You're signed in as <b>${esc(auth.user?.email)}</b>. CS ONE is open to learners your faculty has approved. If they approved a different email, sign out and use that one. Otherwise, ask them to add you.</p>
+    <h1 class="md">This email isn't on the CS TWO learner list.</h1>
+    <p class="body">You're signed in as <b>${esc(auth.user?.email)}</b>. CS TWO is open to learners your faculty has approved. If they approved a different email, sign out and use that one. Otherwise, ask them to add you.</p>
     <div class="spacer"></div>
     <button class="btn" data-out>Sign out and use another email</button>`);
   $("[data-out]").onclick = async () => { await auth.signOut(); accessOk = null; pendingEmail = ""; signIn(); };
