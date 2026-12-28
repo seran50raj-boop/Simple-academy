@@ -1010,7 +1010,7 @@ export const PRACTICE = [
     hearts: 3,
     steps: [
       { letter: "Assess", lesson: "resus", kit: ["leads"],
-        vitals: { HR: [48, 1], SpO2: [95, 0], BP: ["96/58", 1], RR: [20, 0], GCS: [15, 0] },
+        vitals: { HR: [48, 1], SpO2: [95, 0], BP: ["96/58", 1], RR: [20, 0], GCS: [15, 0], rhythm: "hyperk" },
         text: "He's pale and weak. HR 48, BP 96/58. The ECG shows tall, peaked T waves and wide QRS complexes.",
         q: "What's likely, and what do you give first?",
         options: [
@@ -1028,7 +1028,7 @@ export const PRACTICE = [
           { t: "Give atropine and wait for a pulse", ok: false, why: "Without a pulse, compressions come first, and the cause needs treating." },
         ] },
       { letter: "During CPR", lesson: "resus", kit: ["cpr2"],
-        vitals: { HR: [0, 1], SpO2: [0, 1], BP: ["0/0", 1], RR: [0, 1], GCS: [3, 1] },
+        vitals: { HR: [0, 1], SpO2: [0, 1], BP: ["0/0", 1], RR: [0, 1], GCS: [3, 1], rhythm: "cpr" },
         text: "During compressions you feel his ribs crack. A junior says, ‘Should we push more gently? He's so old.’",
         q: "What do you say?",
         options: [

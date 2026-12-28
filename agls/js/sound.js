@@ -155,13 +155,12 @@ export const sound = {
   onChange(f) { listeners.add(f); return () => listeners.delete(f); },
 
   /* pulse-oximeter beep: pitch falls as saturation falls, like a real monitor */
-  startMonitor(hr, spo2, alarming) {
+  startMonitor(hr, spo2, alarming, synced = false) {   // synced: the monitor on screen calls beep() on each QRS
     this.stopMonitor();
     if (!hr) return;
     const freq = () => 520 + Math.max(0, Math.min(100, spo2) - 80) * 22;  // 80% ~520 Hz, 100% ~960 Hz
     const beat = () => tone(freq(), 0.09, { type: "sine", gain: 0.14 });
-    beat();
-    beatTimer = setInterval(beat, Math.round(60000 / hr));
+    if (synced) this.beep = beat; else { beat(); beatTimer = setInterval(beat, Math.round(60000 / hr)); }
     if (alarming) {                       // medium-priority alarm: three rising tones, repeated
       const alarm = () => { [0, 0.18, 0.36].forEach((w, i) => tone(660 + i * 110, 0.14, { type: "triangle", gain: 0.1, when: w })); };
       setTimeout(alarm, 600);
@@ -169,7 +168,7 @@ export const sound = {
     }
   },
   stopMonitor() {
-    clearInterval(beatTimer); clearInterval(alarmTimer); beatTimer = alarmTimer = null;
+    clearInterval(beatTimer); clearInterval(alarmTimer); beatTimer = alarmTimer = null; this.beep = null;
     if (patientStop) { patientStop(); patientStop = null; }
   },
 

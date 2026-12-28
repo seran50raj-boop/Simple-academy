@@ -275,8 +275,8 @@ h2{font-weight:400}
   .lay-vis{display:grid;gap:8px;position:sticky;top:8px}
   .lay-txt{display:flex;flex-direction:column;gap:10px}
   .app .scene{aspect-ratio:16/10;max-height:72dvh}
-  .app .app .bedside{display:none}
-  .app .app .mon-row{min-height:28px}.app .mon-wave{height:26px}.app .mon .num b{font-size:22px}
+  .app .bedside{display:none}
+  .app .mon-row{min-height:28px}.app .mon-wave{height:26px}.app .mon .num b{font-size:22px}
   h1{font-size:26px}h1.md{font-size:23px}
   .home-grid{grid-template-columns:1fr 1fr;gap:22px}
   .bar{min-height:36px}
