@@ -1356,7 +1356,7 @@ function wireCpr(c, i, st) {
   const mbtn = $("[data-cprmetro]"); mbtn && (mbtn.onclick = () => { sound.ensureOn(); st.phase = "ready"; st.score = null; st.metro = true; st.metroDone = false; L.stay = true; card(); });
   if (st.metro && (st.phase || "ready") !== "ask") {      /* the beat starts at once, so they can hear it before the first push */
     const per = 60000 / (c.bpm || 110); let n = 0;
-    const beat = () => { const w = root.querySelector(".do-cpr.metro"); if (!w) { clearInterval(metroTimer); return; } sound.beep(n++ % 4 === 0); w.classList.remove("tick"); void w.offsetWidth; w.classList.add("tick"); };
+    const beat = () => { const w = root.querySelector(".do-cpr.metro"); if (!w) { clearInterval(metroTimer); return; } sound.metro(n++ % 4 === 0); w.classList.remove("tick"); void w.offsetWidth; w.classList.add("tick"); };
     metroTimer = setInterval(beat, per); beat();
   }
   const solo = $("[data-cprsolo]"); solo && (solo.onclick = () => { st.phase = "ready"; st.score = null; st.metro = false; st.metroDone = false; st.didMetro = true; L.stay = true; card(); });
