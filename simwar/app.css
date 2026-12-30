@@ -927,3 +927,7 @@ html.dark .wp-next{color:#9aa0aa}
 html.dark .wp-ic{background:#3a1d1a;color:#ff8a78}
 html.dark .wp-alt{background:#2a2414;border-color:#8a6a24;color:#f0cf86}
 @media (prefers-reduced-motion:reduce){.wp-back,.wp{animation:none}}
+/* matching card: the fuller explanation after a wrong tile sits in a soft box */
+.m1-no{margin:4px 0 2px;padding:12px 14px;border-radius:14px;background:#fdf1ef;border:1px solid #f3c9c2;color:var(--ink);font-size:15.5px;line-height:1.5}
+.m1-no b{color:#c8321f}
+html.dark .m1-no{background:#2c1b19;border-color:#5a2c26}

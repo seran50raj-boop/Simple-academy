@@ -212,8 +212,8 @@ function wrongPop(opt = {}) {
 function nudgeNext() {
   const scr = root.querySelector(".screen"), nx = scr?.querySelector("[data-next][disabled]");
   if (!nx || nx.textContent.trim() !== "Continue") return;
-  if (scr.querySelector(".feedback.no")) nx.textContent = scr.querySelector(".opts") ? "Choose another answer to go on" : "Have another go to continue";
-  else if (scr.querySelector(".opts, .do-chips, .m1-tiles, .scl, .bud, .spot, .pz, .bld-say")) nx.textContent = "Answer above to go on";
+  if (scr.querySelector(".feedback.no")) nx.textContent = scr.querySelector(".opts") ? "Try another answer" : "Have another go";
+  else if (scr.querySelector(".opts, .do-chips, .m1-tiles, .scl, .bud, .spot, .pz, .bld-say")) nx.textContent = "Answer to continue";
 }
 function pop(text, cls = "xp-pop") {
   if (calm()) return;
@@ -1404,7 +1404,7 @@ function doCard(c, i, before) {
     const lab = k => c.keys.find(x => x[0] === k);
     area = `${cur ? `<p class="m1-count">${esc(c.item || "Item")} ${at + 1} of ${n}</p>
       <div class="m1-say"><span class="m1-av" style="--c:${pc(at)}" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="15" r="7"/><path d="M6 38c0-9 6-14 14-14s14 5 14 14"/></svg></span><blockquote>${esc(cur.t)}</blockquote></div>
-      ${st.wrong ? `<p class="m1-no" role="status">Not <b>${esc(lab(st.wrong)[1])}</b> (${esc(lab(st.wrong)[2])}). Read it again and try another.</p>` : `<p class="m1-hint">${esc(c.hint || "Which one does this belong to?")}</p>`}` : ""}
+      ${st.wrong ? (lab(st.wrong)[3] || cur.cue ? `<p class="m1-no" role="status"><b>Not ${esc(lab(st.wrong)[1])}.</b> ${esc(lab(st.wrong)[3] || "")} ${esc(cur.cue || "")} Try another.</p>` : `<p class="m1-no" role="status">Not <b>${esc(lab(st.wrong)[1])}</b> (${esc(lab(st.wrong)[2])}). Read it again and try another.</p>`) : `<p class="m1-hint">${esc(c.hint || "Which one does this belong to?")}</p>`}` : ""}
       <div class="m1-tiles">${c.keys.map(([k, t, h], j) => `<button class="m1-t ${used.has(k) || solved ? "used" : ""} ${st.wrong === k ? "no" : ""}" style="--c:${pc(j)}" data-m1="${k}" ${used.has(k) || solved ? "disabled" : ""}><b>${esc(t)}</b><small>${esc(h)}</small></button>`).join("")}</div>
       ${at ? `<ol class="m1-done">${st.order.slice(0, at).map(k => `<li><span>${esc(c.lines[k].t)}</span><b>${esc(lab(c.lines[k].k)[1])}</b></li>`).join("")}</ol>` : ""}`;
   } else if (MT_KINDS.includes(c.kind)) {
@@ -1595,7 +1595,7 @@ function wireDo(c, i) {
   if (c.kind === "match" && c.mode === "one") {
     $$("[data-m1]").forEach(b => b.onclick = () => {
       const k = b.dataset.m1, line = c.lines[st.order[st.at]];
-      if (k !== line.k) { st.miss++; st.wrong = k; sound.wrong(); L.stay = true; card(); shake(".m1-say"); wrongPop({ why: root.querySelector(".screen .m1-say")?.textContent?.trim() || "", next: "Read it again and choose another." }); return; }
+      if (k !== line.k) { st.miss++; st.wrong = k; sound.wrong(); L.stay = true; card(); shake(".m1-say"); wrongPop({ why: (root.querySelector(".screen .m1-no")?.textContent || "").replace(/\s*(Try another|Read it again and try another)\.\s*$/, "").trim(), next: "Read the quote again and choose another." }); return; }
       st.wrong = null; st.at++; sound.right();
       if (st.at < c.lines.length) { L.stay = true; card(); return; }
       if (st.miss && !(L.tries[i] || []).length) { L.tries[i] = [false]; L.results[i] = false; }
@@ -1702,6 +1702,8 @@ function debriefItem(q, options, picks, group) {
     others: options.filter(o => !o.ok && o !== first && o.why).map(o => ({ t: o.t, why: o.why })) };
 }
 function debrief(items, title) {
+  /* steps not reached stay hidden: no answers given away before the next try */
+  const hidden = items.filter(x => !x.reached).length; items = items.filter(x => x.reached);
   if (!items.length) return "";
   const right = items.filter(x => x.ok).length, review = items.filter(x => !x.ok).length;
   const row = x => `<li class="db-item ${x.ok ? "ok" : "no"}"><details ${x.ok ? "" : "open"}>
@@ -1721,7 +1723,7 @@ function debrief(items, title) {
     return `${g ? `<h3 class="db-g"><span>${esc(g)}</span><span class="db-sc ${r === its.length ? "all" : r ? "" : "none"}">${r}/${its.length} right first time</span></h3>` : ""}<ol class="db-list">${its.map(row).join("")}</ol>`;
   };
   return `<section class="debrief" aria-label="${esc(title)}"><h2>${esc(title)}</h2>
-    <p class="body">${!review ? "Everything right first time. Open any question to see why." : `<b>${right} of ${items.length}</b> right first time. ${review === 1 ? "The one to review is" : `The ${review} to review are`} open below: what you chose, the best answer and why.`}</p>
+    <p class="body">${!review ? "Everything right first time. Open any question to see why." : `<b>${right} of ${items.length}</b> right first time. ${review === 1 ? "The one to review is" : `The ${review} to review are`} open below: what you chose, the best answer and why.`}${hidden ? ` <span class="db-hid">${hidden === 1 ? "The step you didn't reach stays hidden" : `The ${hidden} steps you didn't reach stay hidden`}, so your next try is a fair test.</span>` : ""}</p>
     ${groups.map(block).join("")}</section>`;
 }
 /* lesson end: star any teaching card for the cheat sheet, in case they forgot on the way */
