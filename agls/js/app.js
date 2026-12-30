@@ -1901,12 +1901,59 @@ function step() {
     const k = +b.dataset.opt;
     (C.picked[C.step] = C.picked[C.step] || []).push(k);
     if (!s.options[k].ok) { C.hearts--; C.justLost = true; navigator.vibrate?.(120); }
+    if (C.hearts <= 0 && canRescue()) return rescue(k);
     if (C.hearts <= 0) sound.lose();
     if (C.hearts <= 0) return caseEnd(false);
     C.stay = true; step();
     if (s.options[k].ok) { if (CUR.main) store.saveCaseStep(C.step + 1); pop(C.practice ? "Good call" : `Good call · +${triesXp(SXP, C.picked[C.step].length)} XP`); sound.right(); } else { sound.heartLost(); shake(".opts"); setTimeout(() => wrongPop({ title: "That cost a heart", next: "Choose another option. This explanation stays under the question." }), 650); pop("♥", "heart-break"); root.querySelector(".screen")?.classList.add("flash-red"); }
     $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
+}
+/* ---------- out of hearts: read the key points, then buy one heart back with XP (once per attempt) ---------- */
+const HEART_COST = 50;
+const rescueLesson = () => LESSONS.find(l => l.id === CUR.steps[C.step]?.lesson);
+const canRescue = () => !C.rescued && (store.xp || 0) >= HEART_COST && !!rescueLesson();
+function rescue(k) {
+  const s = CUR.steps[C.step], o = s.options[k], l = rescueLesson();
+  sound.heartLost();
+  show(`<div class="bar"><span class="bar-title">${esc(CUR.title || "The case")}</span></div>
+    <p class="eyebrow red">Out of hearts</p>
+    <h1 class="md">That was your last heart.</h1>
+    <div class="feedback no" role="status"><b>Why that choice was wrong</b><p>${esc(o.why || "")}</p></div>
+    <div class="rescue">
+      <p class="rescue-h">Buy one heart back</p>
+      <p class="body">Read the key points from <b>${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</b>, the lesson this decision draws on. Then you can spend <b>${HEART_COST} XP</b> for one heart and choose again. You have ${store.xp} XP. You can do this once per attempt.</p>
+      <button class="btn" data-rread>Read the key points</button>
+    </div>
+    <button class="btn ghost" data-rend>End the case</button>`);
+  $("[data-rread]").onclick = () => rescueRead();
+  $("[data-rend]").onclick = () => { sound.lose(); caseEnd(false); };
+}
+function rescueRead() {
+  const l = rescueLesson();
+  const pts = l.cards.filter(c => c.type === "idea" || c.type === "rules").map(c => {
+    const items = c.type === "idea" ? c.tabs.items.map(it => [it.label + (it.title ? ": " + it.title : ""), it.body]) : c.items.map(it => [it.t, it.d]);
+    return `<article class="cs-card"><h2>${esc(c.headline)}</h2>${c.lead ? `<p class="body">${esc(c.lead)}</p>` : ""}<ul>${items.map(([t, d]) => `<li><b>${esc(t)}</b> ${esc(d || "")}</li>`).join("")}</ul></article>`;
+  }).join("");
+  show(`<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">Key points</span></div>
+    <p class="eyebrow red">${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</p>
+    <h1 class="md">Read these, then choose again.</h1>
+    <div class="cs-list">${pts}</div>
+    <div class="rescue-end" id="rescueEnd">
+      <button class="btn" data-rbuy disabled>Read to the end to unlock</button>
+      <button class="btn ghost" data-rend>End the case instead</button>
+    </div>`);
+  /* unlocks once the end has been seen and at least 8 seconds have passed */
+  const buy = $("[data-rbuy]"), t0 = Date.now(); let seen = false, tm = null;
+  const unlock = () => { if (!buy.isConnected) return; if (!seen) return; const left = 8000 - (Date.now() - t0); if (left > 0) { buy.textContent = `Take a moment to read (${Math.ceil(left / 1000)})`; clearTimeout(tm); tm = setTimeout(unlock, Math.min(1000, left)); return; } buy.disabled = false; buy.textContent = `Spend ${HEART_COST} XP for one heart`; };
+  if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { seen = true; unlock(); io.disconnect(); } }); io.observe($("#rescueEnd")); } else { seen = true; unlock(); }
+  $("[data-back]").onclick = () => rescue(C.picked[C.step][C.picked[C.step].length - 1]);
+  $("[data-rend]").onclick = () => { sound.lose(); caseEnd(false); };
+  buy.onclick = () => {
+    if (!store.spendXp(HEART_COST)) { pop("Not enough XP"); return caseEnd(false); }
+    C.hearts = 1; C.rescued = true; navDir = "fwd"; step();
+    pop(`+1 ♥ · −${HEART_COST} XP`); sound.xp();
+  };
 }
 function caseEnd(survived) {
   const n = CUR.steps.length;
@@ -1929,6 +1976,7 @@ function caseEnd(survived) {
     <div class="split"><div class="lay-vis">${survived ? (CUR.room ? simRoom(CUR.steps.length, true) + meterHtml(CUR.outro.meters) : (CUR.main ? bedside(8, CUR.outro.vitals.RR[0]) : wardBed(CUR, CUR.steps.length, CUR.outro.vitals.RR[0])) + vitalsHtml(CUR.outro.vitals)) : ""}</div><div class="lay-txt">
     <p class="eyebrow ${survived ? "" : "red"}">${survived ? (CUR.room ? "Session complete" : "Case complete") : "Out of hearts"}</p>
     <h1 class="md">${survived ? esc(CUR.outro.good) : esc(CUR.fail)}</h1>
+    ${C.rescued ? `<p class="note">You bought one heart back for ${HEART_COST} XP during this attempt.</p>` : ""}
     <div class="score"><b>${score}/${n}</b><span>right first time</span></div>
     <div class="stat-grid">
       <div class="stat"><span>Hearts left</span><b>${hearts}/${CUR.hearts}</b></div>

@@ -931,3 +931,9 @@ html.dark .wp-alt{background:#2a2414;border-color:#8a6a24;color:#f0cf86}
 .m1-no{margin:4px 0 2px;padding:12px 14px;border-radius:14px;background:#fdf1ef;border:1px solid #f3c9c2;color:var(--ink);font-size:15.5px;line-height:1.5}
 .m1-no b{color:#c8321f}
 html.dark .m1-no{background:#2c1b19;border-color:#5a2c26}
+/* out of hearts: buy one back */
+.rescue{margin-top:6px;padding:16px 18px;border-radius:18px;background:#fff8ec;border:1px solid #f1d49a;display:grid;gap:10px}
+.rescue-h{margin:0;font-weight:600;font-size:17px;color:#8a5a06}
+.rescue .body{margin:0}
+.rescue-end{display:grid;gap:10px;margin-top:8px}
+html.dark .rescue{background:#2a2414;border-color:#5a4720}html.dark .rescue-h{color:#f0cf86}

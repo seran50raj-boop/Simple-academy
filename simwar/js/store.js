@@ -57,7 +57,9 @@ function merge(local, remote) {
   out.seen = [...new Set([...(local.seen || []), ...(remote.seen || [])])];
   const pk = new Set([...Object.keys(local.practice || {}), ...Object.keys(remote.practice || {})]);
   pk.forEach(id => { out.practice[id] = better(local.practice?.[id], remote.practice?.[id]); });
-  out.xp = Math.max(local.xp || 0, remote.xp || 0);
+  // XP: earned (largest copy) minus spent (largest copy), so a heart bought on one phone isn't undone by another
+  out.xpSpent = Math.max(local.xpSpent || 0, remote.xpSpent || 0);
+  out.xp = Math.max(0, Math.max((local.xp || 0) + (local.xpSpent || 0), (remote.xp || 0) + (remote.xpSpent || 0)) - out.xpSpent);
   // first time the certificate was saved or printed (kept so faculty can see it)
   const cs = [local.certSaved, remote.certSaved].filter(Boolean).sort();
   if (cs.length) out.certSaved = cs[0];
@@ -234,6 +236,12 @@ export const store = {
   saveCaseStep(n) {
     if (n <= (data.caseSteps || 0)) return;
     data.caseSteps = n; data.updated = Date.now(); writeLocal(); emit(); soon();
+  },
+  /* spend XP (a heart bought back in a case); false if there isn't enough */
+  spendXp(n) {
+    if ((data.xp || 0) < n) return false;
+    data.xp -= n; data.xpSpent = (data.xpSpent || 0) + n; data.updated = Date.now();
+    writeLocal(); emit(); soon(); return true;
   },
   retry: () => push(),
 
