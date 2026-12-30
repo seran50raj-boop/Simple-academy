@@ -185,6 +185,37 @@ root.addEventListener("touchend", e => {
   if (dx > 70 && Math.abs(dy) < 50) { const p = root.querySelector("[data-prev]"); if (p) { p.click(); return; } }
   if (dx < -70 && Math.abs(dy) < 50) { const n = root.querySelector("[data-reveal]") || root.querySelector("[data-next]:not([disabled])"); if (n) n.click(); }
 }, { passive: true });
+/* wrong answer: a pop-up with the explanation and one clear next step. Closing it leaves the same feedback under the question. */
+function wrongPop(opt = {}) {
+  document.querySelector(".wp-back")?.remove();
+  const scr = root.querySelector(".screen"); if (!scr) return;
+  const fb = scr.querySelector(".feedback.no");
+  const why = opt.why ?? (fb?.querySelector("p")?.textContent || "");
+  const recall = scr.querySelector("[data-recall]"), review = scr.querySelector("[data-review]");
+  const alt = recall ? { el: recall, t: "Read “" + (recall.querySelector("span:last-child")?.lastChild?.textContent || "the card") + "” again", n: "You'll come straight back to this question." }
+    : review ? { el: review, t: review.textContent.replace(/^\s*Unsure\?\s*/, "").replace(/^Review\s+Lesson\s*·\s*/i, "Review the lesson: ").trim() || "Review the lesson", n: "You'll come back to this decision." } : null;
+  const back = document.createElement("div"); back.className = "wp-back"; back.setAttribute("role", "dialog"); back.setAttribute("aria-modal", "true"); back.setAttribute("aria-labelledby", "wpT");
+  back.innerHTML = `<div class="wp"><div class="wp-ic" aria-hidden="true">✕</div>
+    <h2 id="wpT">${esc(opt.title || "Not quite")}</h2>${why ? `<p class="wp-why">${esc(why)}</p>` : ""}
+    <p class="wp-next">${esc(opt.next || "Pick another answer. This explanation stays under the question.")}</p>
+    <button class="btn wp-ok" data-wpok>OK, try again</button>
+    ${alt ? `<button class="wp-alt" data-wpalt>${esc(alt.t)}<small>${esc(alt.n)}</small></button>` : ""}</div>`;
+  document.body.appendChild(back);
+  const close = () => { back.remove(); document.removeEventListener("keydown", key); const o = root.querySelector(".screen .opt:not([disabled])") || root.querySelector(".screen .do-chips button:not([disabled]), .screen .m1-tiles button:not([disabled])"); if (o) { o.scrollIntoView({ block: "center", behavior: "smooth" }); o.focus({ preventScroll: true }); } };
+  const key = e => { if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); close(); } };
+  document.addEventListener("keydown", key);
+  back.querySelector("[data-wpok]").onclick = close;
+  back.onclick = e => { if (e.target === back) close(); };
+  if (alt) back.querySelector("[data-wpalt]").onclick = () => { back.remove(); document.removeEventListener("keydown", key); alt.el.click(); };
+  setTimeout(() => back.querySelector("[data-wpok]")?.focus(), 60);
+}
+/* while a question is unanswered after a wrong try, the greyed-out button says what to do */
+function nudgeNext() {
+  const scr = root.querySelector(".screen"), nx = scr?.querySelector("[data-next][disabled]");
+  if (!nx || nx.textContent.trim() !== "Continue") return;
+  if (scr.querySelector(".feedback.no")) nx.textContent = scr.querySelector(".opts") ? "Choose another answer to go on" : "Have another go to continue";
+  else if (scr.querySelector(".opts, .do-chips, .m1-tiles, .scl, .bud, .spot, .pz, .bld-say")) nx.textContent = "Answer above to go on";
+}
 function pop(text, cls = "xp-pop") {
   if (calm()) return;
   const el = document.createElement("div"); el.className = cls; el.textContent = text; document.body.appendChild(el);
@@ -297,7 +328,7 @@ function dailyCard() {
     <h1 class="md">${esc(c.q)}</h1>
     <div class="opts">${order.map(k => { const o = c.options[k], cls = picked.includes(k) ? (o.ok ? "right" : "wrong") : solved && o.ok ? "right" : "";
       return `<button class="opt ${cls}" data-opt="${k}" ${picked.includes(k) || solved ? "disabled" : ""}>${esc(o.t)}</button>`; }).join("")}</div>
-    ${last ? `<div class="feedback ${last.ok ? "ok" : "no"}" role="status"><b>${last.ok ? "Correct." : "Not quite. Try again."}</b><p>${esc(last.why)}</p></div>` : ""}
+    ${last ? `<div class="feedback ${last.ok ? "ok" : "no"}" role="status"><b>${last.ok ? "Correct." : "Not quite. Pick another answer above."}</b><p>${esc(last.why)}</p></div>` : ""}
     <div class="spacer"></div>
     <button class="btn" data-next ${solved ? "" : "disabled"}>${i + 1 < qs.length ? "Next question" : "Finish today's round"}</button>`);
   $("[data-back]").onclick = () => home();
@@ -306,8 +337,10 @@ function dailyCard() {
     if (D.picked[i].length === 1 && c.options[k].ok) D.firstOk++;
     c.options[k].ok ? sound.right() : (sound.wrong(), shake(".opts"));
     dailyCard();
+    if (!c.options[k].ok) wrongPop();
   });
   $("[data-next]").onclick = () => { if (i + 1 < qs.length) { D.i++; dailyCard(); } else dailyDone(); };
+  nudgeNext();
 }
 function dailyDone() {
   const before = store.daily.last === dayStr();
@@ -1014,7 +1047,7 @@ function card() {
         const cls = picked.includes(k) ? (o.ok ? "right" : "wrong") : solved ? "dim" : "";
         return `<button class="opt ${cls}" data-opt="${k}" ${picked.includes(k) || solved ? "disabled" : ""}>${esc(o.t)}</button>`;
       }).join("")}</div>
-      ${last ? `<div class="feedback ${last.ok ? "ok" : "no"}" role="status"><b>${last.ok && L.practice ? "Correct." : last.ok ? `Correct. +${triesXp(QXP, picked.length)} XP${picked.length > 1 ? ` <small>(try ${picked.length})</small>` : ""}` : `Not quite. Try again${picked.length < 2 && !L.practice ? " for +5 XP" : ""}.`}</b><p>${esc(last.why)}</p></div>` : ""}
+      ${last ? `<div class="feedback ${last.ok ? "ok" : "no"}" role="status"><b>${last.ok && L.practice ? "Correct." : last.ok ? `Correct. +${triesXp(QXP, picked.length)} XP${picked.length > 1 ? ` <small>(try ${picked.length})</small>` : ""}` : `Not quite. Pick another answer above${picked.length < 2 && !L.practice ? " for +5 XP" : ""}.`}</b><p>${esc(last.why)}</p></div>` : ""}
       ${solved ? whyOthers(c.options, picked, picked.length > 1) : ""}
       <div class="spacer"></div>
       <button class="btn" data-next ${solved ? "" : "disabled"}>Continue</button>`;
@@ -1023,6 +1056,7 @@ function card() {
   show(head + body + guide(kindOf(c), lessonTrack(l, i, curDone)), null, !L.stay);
   L.fresh = -1;
   L.stay = false;
+  nudgeNext();
   $("[data-back]").onclick = () => leaveLesson();
   if (c.type === "idea") { const key = `${c.scene || l.id}:${L.tab}`; sound.scene(key); wireSound(() => sound.scene(key)); } else { sound.stopScene(); wireSound(); }
   wireStar();
@@ -1031,7 +1065,7 @@ function card() {
   const next = $("[data-next]");
   if (next && i > 0) {
     const row = document.createElement("div"); row.className = "nav-row";
-    const prev = document.createElement("button"); prev.className = "btn ghost"; prev.dataset.prev = ""; prev.setAttribute("aria-label", "Previous card"); prev.innerHTML = "← Back";
+    const prev = document.createElement("button"); prev.className = "btn ghost"; prev.dataset.prev = ""; prev.setAttribute("aria-label", "Previous card"); prev.innerHTML = "← Previous card";
     next.before(row); row.append(prev, next);
     prev.onclick = () => { clearInterval(cntTimer); navDir = "back"; L.i--; L.tab = 0; L.seen = new Set([0]); L.rv = 1; L.rcur = null; L.fresh = -1; card(); };
   }
@@ -1083,7 +1117,7 @@ function card() {
     (L.picked[i] = L.picked[i] || []).push(k);
     if (L.picked[i].length === 1) L.results[i] = !!c.options[k].ok;
     L.stay = true; card();
-    if (c.options[k].ok) { sound.right(); if (!L.practice) { pop(`+${triesXp(QXP, L.picked[i].length)} XP`); sound.xp(); } } else { sound.wrong(); shake(".opts"); }
+    if (c.options[k].ok) { sound.right(); if (!L.practice) { pop(`+${triesXp(QXP, L.picked[i].length)} XP`); sound.xp(); } } else { sound.wrong(); shake(".opts"); wrongPop(); }
     $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
 }
@@ -1261,7 +1295,7 @@ function doCard(c, i, before) {
   return `<p class="eyebrow" style="display:flex;align-items:center;gap:8px">Question ${before + 1} <span class="mode learn">Hands-on · ${DO_LABEL[c.kind]}</span></p>
     <h1 class="md">${esc(c.q)}</h1>
     ${area}
-    ${t.length ? `<div class="feedback ${lastOk ? "ok" : "no"}" role="status"><b>${lastOk && L.practice ? "Correct." : lastOk ? `Correct. +${triesXp(QXP, t.length)} XP${t.length > 1 ? ` <small>(try ${t.length})</small>` : ""}` : `Not quite. Try again${t.length < 2 && !L.practice ? " for +5 XP" : ""}.`}</b><p>${esc(last || "")}</p></div>` : ""}
+    ${t.length ? `<div class="feedback ${lastOk ? "ok" : "no"}" role="status"><b>${lastOk && L.practice ? "Correct." : lastOk ? `Correct. +${triesXp(QXP, t.length)} XP${t.length > 1 ? ` <small>(try ${t.length})</small>` : ""}` : `Not quite. ${c.options ? "Pick another answer above" : "Have another go above"}${t.length < 2 && !L.practice ? " for +5 XP" : ""}.`}</b><p>${esc(last || "")}</p></div>` : ""}
     <div class="spacer"></div>
     <button class="btn" data-next ${solved || cprOpen ? "" : "disabled"}>Continue</button>`;
 }
@@ -1272,7 +1306,7 @@ function judgeDo(i, ok, why) {
   if (L.tries[i].length === 1) L.results[i] = ok;
   L.doWhy = L.doWhy || {}; L.doWhy[i] = why;
   L.stay = true; card();
-  if (ok) { sound.right(); if (!L.practice) { pop(`+${triesXp(QXP, L.tries[i].length)} XP`); sound.xp(); } } else { sound.wrong(); shake(".do-svg, .do-chips, .opts, .do-dial, .cpr-res"); }
+  if (ok) { sound.right(); if (!L.practice) { pop(`+${triesXp(QXP, L.tries[i].length)} XP`); sound.xp(); } } else { setTimeout(() => wrongPop(root.querySelector(".screen .opts") ? {} : { next: "Have another go. This explanation stays on the card." }), 0); sound.wrong(); shake(".do-svg, .do-chips, .opts, .do-dial, .cpr-res"); }
   $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 let cntTimer = null;
@@ -1315,7 +1349,7 @@ function wireDo(c, i) {
   if (c.kind === "match" && c.mode === "one") {
     $$("[data-m1]").forEach(b => b.onclick = () => {
       const k = b.dataset.m1, line = c.lines[st.order[st.at]];
-      if (k !== line.k) { st.miss++; st.wrong = k; sound.wrong(); L.stay = true; card(); shake(".m1-say"); return; }
+      if (k !== line.k) { st.miss++; st.wrong = k; sound.wrong(); L.stay = true; card(); shake(".m1-say"); wrongPop({ why: root.querySelector(".screen .m1-say")?.textContent?.trim() || "", next: "Read it again and choose another." }); return; }
       st.wrong = null; st.at++; sound.right();
       if (st.at < c.lines.length) { L.stay = true; card(); return; }
       if (st.miss && !(L.tries[i] || []).length) { L.tries[i] = [false]; L.results[i] = false; }
@@ -1546,7 +1580,7 @@ function heartsHtml() {
 }
 function liveVitals(v) {
   stopTraces?.(); const heart = root.querySelector(".mon .beat");
-  stopTraces = monitorTraces(root, v, () => { sound.beep?.(); if (heart) { heart.classList.remove("on"); void heart.offsetWidth; heart.classList.add("on"); } });
+  stopTraces = monitorTraces(root, v, () => { sound.qrs?.(); if (heart) { heart.classList.remove("on"); void heart.offsetWidth; heart.classList.add("on"); } });
   if (!v) return;
   const hr = root.querySelector('[data-v="HR"]'), sp = root.querySelector('[data-v="SpO2"]');
   vitalsTimer = setInterval(() => {
@@ -1614,7 +1648,7 @@ function step() {
     if (C.hearts <= 0) sound.lose();
     if (C.hearts <= 0) return caseEnd(false);
     C.stay = true; step();
-    if (s.options[k].ok) { if (CUR.main) store.saveCaseStep(C.step + 1); pop(C.practice ? "Good call" : `Good call · +${triesXp(SXP, C.picked[C.step].length)} XP`); sound.right(); } else { sound.heartLost(); shake(".opts"); pop("♥", "heart-break"); root.querySelector(".screen")?.classList.add("flash-red"); }
+    if (s.options[k].ok) { if (CUR.main) store.saveCaseStep(C.step + 1); pop(C.practice ? "Good call" : `Good call · +${triesXp(SXP, C.picked[C.step].length)} XP`); sound.right(); } else { sound.heartLost(); shake(".opts"); setTimeout(() => wrongPop({ title: "That cost a heart", next: "Choose another option. This explanation stays under the question." }), 650); pop("♥", "heart-break"); root.querySelector(".screen")?.classList.add("flash-red"); }
     $(".feedback")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
 }
