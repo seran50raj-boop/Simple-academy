@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#f1f3ff"/><stop offset=".45" stop-color="#c9d0ff"/><stop offset=".75" stop-color="#6f7fe8"/><stop offset="1" stop-color="#2a3399"/></linearGradient>
+    <radialGradient id="glow" cx=".66" cy=".62" r=".42"><stop offset="0" stop-color="#ffffff" stop-opacity=".6"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b47b8"/><stop offset="1" stop-color="#161c5e"/></linearGradient>
+    <linearGradient id="bed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cdd4f8"/></linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+  <path d="M0 700C300 660 600 650 900 660S1400 690 1600 680V900H0Z" fill="url(#floor)"/>
+  <!-- control-room window, top right -->
+  <rect x="1180" y="120" width="300" height="180" rx="18" fill="#ffffff" fill-opacity=".55" stroke="#ffffff" stroke-width="5"/>
+  <circle cx="1330" cy="196" r="28" fill="#3b4bb8"/><path d="M1290 270c0-30 18-46 40-46s40 16 40 46z" fill="#3b4bb8"/>
+  <circle cx="1214" cy="150" r="8" fill="#e5432d"/>
+  <!-- bed and manikin -->
+  <ellipse cx="960" cy="760" rx="330" ry="30" fill="#0b0f3a" opacity=".5" filter="url(#soft)"/>
+  <rect x="660" y="600" width="600" height="56" rx="24" fill="url(#bed)"/>
+  <path d="M700 656v96M1220 656v96" stroke="#e3e7ff" stroke-width="16" stroke-linecap="round"/>
+  <rect x="740" y="540" width="440" height="70" rx="35" fill="#6f86ea"/>
+  <circle cx="750" cy="552" r="52" fill="#f6e3d6" stroke="#1a1f52" stroke-width="6"/>
+  <path d="M730 546h14M760 546h14" stroke="#1a1f52" stroke-width="5" stroke-linecap="round"/>
+  <!-- monitor -->
+  <path d="M1330 520v230" stroke="#e3e7ff" stroke-width="10"/>
+  <rect x="1220" y="350" width="230" height="170" rx="22" fill="#0f1430" stroke="#ffffff" stroke-width="6"/>
+  <path d="M1240 450h46l12-34 18 64 14-30h100" fill="none" stroke="#5dffa0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1270" y="400" font-family="Jost,Arial,sans-serif" font-size="30" font-weight="500" fill="#5dffa0">HR 112</text>
+  <!-- facilitator with clipboard -->
+  <circle cx="560" cy="520" r="40" fill="#f6e3d6" stroke="#1a1f52" stroke-width="6"/>
+  <path d="M490 700c0-90 30-130 70-130s70 40 70 130z" fill="#8a5ae8"/>
+  <rect x="600" y="600" width="44" height="58" rx="6" fill="#ffffff" stroke="#1a1f52" stroke-width="5"/><path d="M610 620h24M610 636h24" stroke="#1a1f52" stroke-width="4"/>
+  <!-- word tiles -->
+  <g font-family="Jost,Arial,sans-serif" font-weight="500">
+    <g transform="translate(760 330) rotate(-5)"><rect width="230" height="66" rx="33" fill="#ffffff"/><text x="115" y="44" text-anchor="middle" font-size="31" fill="#2a3399">Manikin</text></g>
+    <g transform="translate(1010 250) rotate(4)"><rect width="200" height="66" rx="33" fill="#ffb86b"/><text x="100" y="44" text-anchor="middle" font-size="31" fill="#4a2600">In situ</text></g>
+    <g transform="translate(870 440) rotate(3)"><rect width="260" height="66" rx="33" fill="#8ff0d8"/><text x="130" y="44" text-anchor="middle" font-size="31" fill="#06443a">Debriefing</text></g>
+    <g transform="translate(560 390) rotate(-4)"><rect width="190" height="66" rx="33" fill="#ff9aa8"/><text x="95" y="44" text-anchor="middle" font-size="31" fill="#5c0d1c">Hybrid</text></g>
+  </g>
+</svg>
