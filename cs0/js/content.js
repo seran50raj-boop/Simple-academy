@@ -1,6 +1,8 @@
 /* CS ZERO · The language of simulation — course content.
-   A bare-bones first step before CS ONE: the shared words of healthcare simulation, anchored on the
-   Healthcare Simulation Dictionary (SSH / AHRQ, 3rd edition). Teaching is in our own words; the dictionary is cited, not copied.
+   A bare-bones first step before CS ONE: the shared words of healthcare simulation, taught from the wider
+   simulation literature (Gaba; INACSL and ASPE standards; Rudolph, Dieckmann, Hamstra and others), all in our own words.
+   The SSH Healthcare Simulation Dictionary is listed as one reference among several; nothing is copied from it.
+   CS ZERO is free, for ever, and is not part of any paid package.
    Part 1: four lessons (ways to simulate; who's in the room; how a session runs; what it's for).
    Part 2: your first day in a sim centre, naming what you see. Part 3: describe a simulation you know, in the right words. */
 
@@ -22,7 +24,7 @@ export const COURSE = {
   roles: ["Faculty / consultant", "Postgraduate / resident", "Intern", "Nurse educator", "Nurse", "Paramedic / EMT", "Medical student", "Other"],
   roleLabel: "Your role",
   boardOptIn: true,
-  source: "Built on the Healthcare Simulation Dictionary, 3rd edition (Society for Simulation in Healthcare and AHRQ, 2025). Explanations are our own; see the dictionary for its exact definitions.",
+  source: "Explanations are our own, drawn from the simulation literature cited in each lesson. Free, for ever.",
 };
 
 export const ART = {};
@@ -31,7 +33,7 @@ export const LESSONS = [
   /* ================= 1 · Ways to simulate ================= */
   {
     id: "modes", letter: "1", title: "Ways to simulate", short: "Modalities",
-    refs: [DICT, "Gaba DM. The future vision of simulation in health care. Qual Saf Health Care, 2004.", "Lewis KL et al. The Association of Standardized Patient Educators (ASPE) Standards of Best Practice. Adv Simul, 2017.", "Patterson MD et al. In situ simulation: detection of safety threats and teamwork training in a high risk emergency department. BMJ Qual Saf, 2013."],
+    refs: ["Gaba DM. The future vision of simulation in health care. Qual Saf Health Care, 2004.", "Lewis KL et al. The Association of Standardized Patient Educators (ASPE) Standards of Best Practice. Adv Simul, 2017.", "Patterson MD et al. In situ simulation: detection of safety threats and teamwork training in a high risk emergency department. BMJ Qual Saf, 2013.", "INACSL Standards Committee. Healthcare Simulation Standards of Best Practice. Clin Simul Nurs, 2021.", DICT],
     testOut: [
       { q: "Interns practise lumbar punctures on a plastic model of the lower back. What is that model called?",
         options: [
@@ -55,9 +57,9 @@ export const LESSONS = [
     cards: [
       { type: "idea", scene: "mod",
         headline: "Five ways to make it real.",
-        lead: "The dictionary calls these modalities: the kind of simulation you use. Pick the one that fits what learners need to practise, not the most expensive one in the building.",
+        lead: "Simulation educators call these modalities: the kind of simulation you use. Pick the one that fits what learners need to practise, not the most expensive one in the building.",
         tabs: { prompt: "The main modalities", items: [
-          { label: "Manikin", title: "A whole-body model of a patient.", body: "From a simple CPR torso to a computer-driven manikin that breathes, talks and has a pulse. The dictionary spells it ‘manikin’. Best for whole-patient care: assessment, resuscitation, teamwork." },
+          { label: "Manikin", title: "A whole-body model of a patient.", body: "From a simple CPR torso to a computer-driven manikin that breathes, talks and has a pulse. Simulation papers usually spell it ‘manikin’. Best for whole-patient care: assessment, resuscitation, teamwork." },
           { label: "Task trainer", title: "Part of the body, for one skill.", body: "An IV arm, an airway head, a lumbar puncture back, a suture pad. It lets a learner repeat one procedure until it's smooth, without a whole patient in the way." },
           { label: "Simulated participant", title: "A trained person in a role.", body: "An actor, volunteer or colleague trained to portray a patient, relative or staff member. You'll also hear ‘standardised patient’. Best for history, examination, communication and breaking bad news." },
           { label: "Hybrid", title: "Two modalities joined together.", body: "A simulated participant wearing a task trainer, so a learner can talk to a real person while cannulating a model arm strapped to them. It keeps the human contact and the hands-on skill together." },
@@ -101,7 +103,7 @@ export const LESSONS = [
   /* ================= 2 · Who's in the room ================= */
   {
     id: "people", letter: "2", title: "Who's in the room", short: "Roles",
-    refs: [DICT, "Dieckmann P, Gaba D, Rall M. Deepening the theoretical foundations of patient simulation as social practice. Simul Healthc, 2007.", "Nestel D et al. Simulated participant methodologies: maintaining humanism in practice. Med Teach, 2015.", "O'Regan S et al. Observer roles that optimise learning in healthcare simulation education: a systematic review. Adv Simul, 2016."],
+    refs: ["Dieckmann P, Gaba D, Rall M. Deepening the theoretical foundations of patient simulation as social practice. Simul Healthc, 2007.", "Nestel D et al. Simulated participant methodologies: maintaining humanism in practice. Med Teach, 2015.", "O'Regan S et al. Observer roles that optimise learning in healthcare simulation education: a systematic review. Adv Simul, 2016.", "INACSL Standards Committee. Healthcare Simulation Standards of Best Practice. Clin Simul Nurs, 2021.", DICT],
     testOut: [
       { q: "In a scenario, a nurse who is really a member of faculty plays the ward nurse and quietly prompts the team when they get stuck. What's her role called?",
         options: [
@@ -168,7 +170,7 @@ export const LESSONS = [
   /* ================= 3 · How a session runs ================= */
   {
     id: "session", letter: "3", title: "How a session runs", short: "Session structure",
-    refs: [DICT, "Rudolph JW, Raemer DB, Simon R. Establishing a safe container for learning in simulation: the role of the presimulation briefing. Simul Healthc, 2014.", "Edmondson A. Psychological safety and learning behavior in work teams. Adm Sci Q, 1999.", "Eppich W, Cheng A. Promoting Excellence and Reflective Learning in Simulation (PEARLS). Simul Healthc, 2015.", "INACSL Standards Committee. Healthcare Simulation Standards of Best Practice. Clin Simul Nurs, 2021."],
+    refs: ["Rudolph JW, Raemer DB, Simon R. Establishing a safe container for learning in simulation: the role of the presimulation briefing. Simul Healthc, 2014.", "Edmondson A. Psychological safety and learning behavior in work teams. Adm Sci Q, 1999.", "Eppich W, Cheng A. Promoting Excellence and Reflective Learning in Simulation (PEARLS). Simul Healthc, 2015.", "INACSL Standards Committee. Healthcare Simulation Standards of Best Practice. Clin Simul Nurs, 2021.", DICT],
     testOut: [
       { q: "Before the scenario, the facilitator shows learners the manikin, explains the ground rules and agrees that everyone will treat it as real. What is this?",
         options: [
@@ -239,7 +241,7 @@ export const LESSONS = [
   /* ================= 4 · What it's for ================= */
   {
     id: "purpose", letter: "4", title: "What it's for", short: "Purpose",
-    refs: [DICT, "Rudolph JW, Simon R, Raemer DB. Which reality matters? Questions on the path to high engagement in healthcare simulation. Simul Healthc, 2007.", "Hamstra SJ et al. Reconsidering fidelity in simulation-based training. Acad Med, 2014.", "Patterson MD et al. In situ simulation: detection of safety threats and teamwork training in a high risk emergency department. BMJ Qual Saf, 2013.", "Gaba DM. The future vision of simulation in health care. Qual Saf Health Care, 2004."],
+    refs: ["Rudolph JW, Simon R, Raemer DB. Which reality matters? Questions on the path to high engagement in healthcare simulation. Simul Healthc, 2007.", "Hamstra SJ et al. Reconsidering fidelity in simulation-based training. Acad Med, 2014.", "Patterson MD et al. In situ simulation: detection of safety threats and teamwork training in a high risk emergency department. BMJ Qual Saf, 2013.", "Gaba DM. The future vision of simulation in health care. Qual Saf Health Care, 2004.", "INACSL Standards Committee. Healthcare Simulation Standards of Best Practice. Clin Simul Nurs, 2021.", DICT],
     testOut: [
       { q: "A weekly simulation where interns practise, get feedback and aren't graded is…",
         options: [
@@ -268,7 +270,7 @@ export const LESSONS = [
           { label: "Formative", title: "For learning.", body: "Practice with feedback, and no decision riding on it. Mistakes are expected and welcome. Most simulation should be formative." },
           { label: "Summative", title: "For a decision.", body: "The result counts: a pass, a grade, a sign-off. It needs clear standards and trained assessors, and learners must know in advance." },
           { label: "High-stakes", title: "A big consequence.", body: "A summative assessment with serious consequences, such as qualifying, licensing or a job. It needs the strongest evidence that the test is fair and consistent." },
-          { label: "Testing the system", title: "The place and processes, not the people.", body: "Running scenarios to find hidden problems before patients meet them: a new unit, a new pathway, missing kit. The dictionary groups this under systems integration and probing." },
+          { label: "Testing the system", title: "The place and processes, not the people.", body: "Running scenarios to find hidden problems before patients meet them: a new unit, a new pathway, missing kit. You'll see this called systems integration or systems probing." },
         ] } },
       { type: "do", kind: "match", mode: "one", unit: "Session", ask: "What's this session for?",
         q: "Name the purpose of each session.",
