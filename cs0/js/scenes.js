@@ -99,10 +99,10 @@ const safe = k => {
     `${person(100, 140, PURPLE, 1.05)}${person(220, 140, TEAL, 1.05)}<g class="c-pulse"><path d="M140 112c10-8 30-8 40 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/></g>
       ${q(0, chip(30, 46, 120, "As real as we can", { fill: "#f2ecfd", color: PURPLE, size: 10.5 }))}${q(1, chip(170, 46, 120, "Treat it as real", { fill: "#e3f4f1", color: TEAL, size: 10.5 }))}`,
     `<path d="M160 44l40 14v26c0 26-18 42-40 52-22-10-40-26-40-52V58z" fill="#e3f4f1" stroke="${TEAL}" stroke-width="2.4"/><path class="c-pulse" d="M144 92l12 12 22-24" fill="none" stroke="${TEAL}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
-    `${[110, 160, 210].map((x, i) => person(x, 146, [TEAL, GREEN, AMBER][i], .9)).join("")}${q(0, chip(70, 48, 180, "Capable · trying their best", { fill: "#fff4dc", color: AMBER, size: 10.5 }))}`,
+    `${[110, 160, 210].map((x, i) => person(x, 146, [TEAL, GREEN, AMBER][i], .9)).join("")}${q(0, chip(70, 48, 180, "Able · want to get better", { fill: "#fff4dc", color: AMBER, size: 10.5 }))}`,
     `<rect x="132" y="70" width="56" height="48" rx="6" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M144 70v-12a16 16 0 0 1 32 0v12" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="160" cy="92" r="5" fill="${INK}"/><path d="M160 96v10" stroke="${INK}" stroke-width="3"/>`,
   ][k];
-  return svg(`Making it safe: ${SAFE[k]}`, strip(SAFE, k, TEAL) + pic + cap(["Faculty make it real; learners treat it as real", "Safe to speak up and to get it wrong", "Everyone here is capable and wants to improve", "Who sees it, and what stays in the room"][k]));
+  return svg(`Making it safe: ${SAFE[k]}`, strip(SAFE, k, TEAL) + pic + cap(["Faculty make it real; learners treat it as real", "Safe to speak up and to get it wrong", "The people here are able and want to get better", "Who sees it, and what stays in the room"][k]));
 };
 
 /* ---------- lesson 4 · what it's for ---------- */

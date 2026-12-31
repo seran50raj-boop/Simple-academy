@@ -43,7 +43,7 @@ export const LESSONS = [
         ] },
       { q: "A trained actor plays an anxious mother whose child has a fever, and a resident practises explaining the plan. What's the modality?",
         options: [
-          { t: "A simulated participant (often called a standardised patient)", ok: true, why: "A person trained to portray a patient or relative is a simulated participant." },
+          { t: "A simulated participant", ok: true, why: "A person trained to portray a patient or relative is a simulated participant." },
           { t: "Role play between colleagues", ok: false, why: "Close, but the actor is trained to portray the role consistently. That's the simulated participant modality." },
           { t: "A screen-based simulation", ok: false, why: "Nothing here is on a screen: it's a live person." },
         ] },
@@ -61,7 +61,7 @@ export const LESSONS = [
         tabs: { prompt: "The main modalities", items: [
           { label: "Manikin", title: "A whole-body model of a patient.", body: "From a simple CPR torso to a computer-driven manikin that breathes, talks and has a pulse. Simulation papers usually spell it ‘manikin’. Best for whole-patient care: assessment, resuscitation, teamwork." },
           { label: "Task trainer", title: "Part of the body, for one skill.", body: "An IV arm, an airway head, a lumbar puncture back, a suture pad. It lets a learner repeat one procedure until it's smooth, without a whole patient in the way." },
-          { label: "Simulated participant", title: "A trained person in a role.", body: "An actor, volunteer or colleague trained to portray a patient, relative or staff member. You'll also hear ‘standardised patient’. Best for history, examination, communication and breaking bad news." },
+          { label: "Simulated participant", title: "A trained person in a role.", body: "An actor, volunteer or colleague trained to portray a patient, relative or staff member. You'll also hear ‘standardised patient’. The term covers embedded participants too (lesson 2). Best for history, examination, communication and breaking bad news." },
           { label: "Hybrid", title: "Two modalities joined together.", body: "A simulated participant wearing a task trainer, so a learner can talk to a real person while cannulating a model arm strapped to them. It keeps the human contact and the hands-on skill together." },
           { label: "Screen-based", title: "On a computer, tablet or headset.", body: "Virtual patients, serious games and virtual or augmented reality. Easy to repeat and to reach many learners, though hands-on skills still need something to touch." },
         ] } },
@@ -86,9 +86,9 @@ export const LESSONS = [
         ] } },
       { type: "check", q: "Your district hospital's new massive transfusion pathway keeps stalling, and you suspect the problem is where things are kept and who phones whom. Which fits best?",
         options: [
-          { t: "An in situ simulation in the real ED with the team on shift, noting every hold-up", ok: true, why: "In situ tests the real place and the real team, which is exactly where the hold-ups are." },
-          { t: "A centre-based scenario on your best manikin", ok: false, why: "The sim centre is a different room with different kit, so it can't show you what's wrong in your ED." },
-          { t: "A screen-based virtual patient for each nurse", ok: false, why: "Good for individual knowledge, but it can't find problems in the real place or the team's phone calls." },
+          { t: "An in situ drill in your own ED, with the team on shift", ok: true, why: "In situ tests the real place and the real team, which is exactly where the hold-ups are." },
+          { t: "A centre-based scenario in the sim lab, on your best manikin", ok: false, why: "The sim centre is a different room with different kit, so it can't show you what's wrong in your ED." },
+          { t: "A screen-based virtual patient for each nurse to do alone", ok: false, why: "Good for individual knowledge, but it can't find problems in the real place or the team's phone calls." },
         ] },
       { type: "rules", headline: "Choosing a modality",
         items: [
@@ -103,13 +103,13 @@ export const LESSONS = [
   /* ================= 2 · Who's in the room ================= */
   {
     id: "people", letter: "2", title: "Who's in the room", short: "Roles",
-    refs: ["Dieckmann P, Gaba D, Rall M. Deepening the theoretical foundations of patient simulation as social practice. Simul Healthc, 2007.", "Nestel D et al. Simulated participant methodologies: maintaining humanism in practice. Med Teach, 2015.", "O'Regan S et al. Observer roles that optimise learning in healthcare simulation education: a systematic review. Adv Simul, 2016.", "INACSL Standards Committee. Healthcare Simulation Standards of Best Practice. Clin Simul Nurs, 2021.", DICT],
+    refs: ["Dieckmann P, Gaba D, Rall M. Deepening the theoretical foundations of patient simulation as social practice. Simul Healthc, 2007.", "Nestel D, McNaughton N, Smith C, Schlegel C, Tierney T. Values and value in simulated participant methodology: a global perspective on contemporary practices. Med Teach, 2018.", "O'Regan S et al. Observer roles that optimise learning in healthcare simulation education: a systematic review. Adv Simul, 2016.", "INACSL Standards Committee. Healthcare Simulation Standards of Best Practice. Clin Simul Nurs, 2021.", DICT],
     testOut: [
       { q: "In a scenario, a nurse who is really a member of faculty plays the ward nurse and quietly prompts the team when they get stuck. What's her role called?",
         options: [
           { t: "An embedded participant", ok: true, why: "Someone placed inside the scenario in a role, to help it run or to steer it, is an embedded participant. Older papers say ‘confederate’." },
-          { t: "A learner", ok: false, why: "She isn't there to learn: she's part of the scenario, working for the faculty." },
-          { t: "The operator", ok: false, why: "The operator runs the manikin or software, usually from outside the room." },
+          { t: "A learner in the scenario", ok: false, why: "She isn't there to learn: she's part of the scenario, working for the faculty." },
+          { t: "The simulation operator", ok: false, why: "The operator runs the manikin or software, usually from outside the room." },
         ] },
       { q: "Who guides learners through the session and leads the debrief?",
         options: [
@@ -119,9 +119,9 @@ export const LESSONS = [
         ] },
       { q: "Two of eight learners are in the scenario. What are the other six?",
         options: [
-          { t: "Observers, ideally each with a specific thing to watch for", ok: true, why: "Observers learn too, especially with a task, and they bring what they saw to the debrief." },
+          { t: "Observers", ok: true, why: "Observers learn too, especially when each has a specific thing to watch for, and they bring what they saw to the debrief." },
           { t: "Embedded participants", ok: false, why: "Embedded participants are inside the scenario playing a role. Watching from outside makes you an observer." },
-          { t: "Facilitators", ok: false, why: "Watching doesn't make them faculty. They're still learners." },
+          { t: "Co-facilitators", ok: false, why: "Watching doesn't make them faculty. They're still learners." },
         ] },
     ],
     cards: [
@@ -131,8 +131,8 @@ export const LESSONS = [
         tabs: { prompt: "The people in a simulation", items: [
           { label: "Learner", title: "The person the session is for.", body: "Also called the participant. Learners are inside the scenario, making the decisions, or watching it as observers." },
           { label: "Facilitator", title: "The person who makes learning happen.", body: "Plans the session, runs the prebriefing, keeps the room safe, and leads the debrief. A facilitator guides; they don't lecture." },
-          { label: "Simulated participant", title: "A trained person portraying a role.", body: "A patient, relative or colleague. They follow a script and character brief, stay consistent from one learner to the next, and may give feedback from their character's point of view." },
-          { label: "Embedded participant", title: "A role inside the scenario, working for the faculty.", body: "A ‘nurse’ or ‘doctor’ placed in the scenario to make it run, to give information, or to add a planned challenge. Older papers call this a confederate." },
+          { label: "Simulated participant", title: "A trained person portraying a role.", body: "A patient, relative or colleague. It's the umbrella term for anyone trained to portray a role. They follow a script and character brief, stay consistent from one learner to the next, and may give feedback from the patient's or relative's point of view." },
+          { label: "Embedded participant", title: "A simulated participant inside the scenario, working for the faculty.", body: "A ‘nurse’ or ‘doctor’ placed in the scenario to make it run, to give information, or to add a planned challenge. Older papers call this a confederate." },
           { label: "Operator", title: "The person running the technology.", body: "Changes the manikin's vital signs, plays sounds and records the session, usually from a control room. Sometimes the facilitator does this too." },
         ] } },
       { type: "do", kind: "match", mode: "one", unit: "Person", ask: "What's this person's role?",
@@ -147,15 +147,15 @@ export const LESSONS = [
         why: "Learners decide, the facilitator guides and debriefs, embedded participants work inside the scenario for the faculty, and the operator runs the technology." },
       { type: "check", q: "A simulated participant playing a grieving daughter is asked to give feedback after the session. What's the most useful way?",
         options: [
-          { t: "Speaking from her character: how the doctor's words made the daughter feel", ok: true, why: "That's what a simulated participant can offer that no one else in the room can: the patient or relative's side." },
-          { t: "Marking the doctor's clinical management", ok: false, why: "That's for the facilitator. Her expertise is how it felt to be on the receiving end." },
-          { t: "Staying silent, so she doesn't break the scenario", ok: false, why: "The scenario is over. Her view is valuable, as long as it's planned and given with care." },
+          { t: "From the patient's side: how the doctor's words felt to receive", ok: true, why: "That's what a simulated participant offers that no one else can: the patient's or relative's side. Programmes differ on whether SPs say it in role or step out of role first; either way, plan it and keep it kind." },
+          { t: "By marking the doctor's clinical management against a checklist", ok: false, why: "That's for the facilitator. Her expertise is how it felt to be on the receiving end." },
+          { t: "By staying silent, so the scenario's realism isn't broken", ok: false, why: "The scenario is over. Her view is valuable, as long as it's planned and given with care." },
         ] },
       { type: "check", q: "In the scenario, the embedded nurse keeps solving problems for the team, so the learners never have to decide. What's gone wrong?",
         options: [
-          { t: "She's taken over the learners' decisions; embedded participants should support the scenario, not do the learners' thinking", ok: true, why: "An embedded participant can prompt when learners are stuck, as planned. Doing the work removes the learning." },
-          { t: "Nothing: the patient got better, so it worked", ok: false, why: "The patient isn't real. What matters is whether the learners practised deciding." },
-          { t: "She should have left the room", ok: false, why: "The role was useful. The fix is a clearer brief on when and how much to help." },
+          { t: "She's doing the learners' thinking for them, which removes their practice", ok: true, why: "An embedded participant can prompt when learners are stuck, as planned. Doing the work removes the learning." },
+          { t: "Nothing, because the patient improved and the case ran on time", ok: false, why: "The patient isn't real. What matters is whether the learners practised deciding." },
+          { t: "She should have left the room once the handover was done", ok: false, why: "The role was useful. The fix is a clearer brief on when and how much to help." },
         ] },
       { type: "rules", headline: "Know who's who",
         items: [
@@ -170,7 +170,7 @@ export const LESSONS = [
   /* ================= 3 · How a session runs ================= */
   {
     id: "session", letter: "3", title: "How a session runs", short: "Session structure",
-    refs: ["Rudolph JW, Raemer DB, Simon R. Establishing a safe container for learning in simulation: the role of the presimulation briefing. Simul Healthc, 2014.", "Edmondson A. Psychological safety and learning behavior in work teams. Adm Sci Q, 1999.", "Eppich W, Cheng A. Promoting Excellence and Reflective Learning in Simulation (PEARLS). Simul Healthc, 2015.", "INACSL Standards Committee. Healthcare Simulation Standards of Best Practice. Clin Simul Nurs, 2021.", DICT],
+    refs: ["Rudolph JW, Raemer DB, Simon R. Establishing a safe container for learning in simulation: the role of the presimulation briefing. Simul Healthc, 2014.", "Edmondson A. Psychological safety and learning behavior in work teams. Adm Sci Q, 1999.", "Rudolph JW, Simon R, Dufresne RL, Raemer DB. There's no such thing as ‘nonjudgmental’ debriefing: a theory and method for debriefing with good judgment. Simul Healthc, 2006. (The Basic Assumption® is a registered trademark of the Center for Medical Simulation, Boston.)", "Eppich W, Cheng A. Promoting Excellence and Reflective Learning in Simulation (PEARLS). Simul Healthc, 2015.", "INACSL Standards Committee. Healthcare Simulation Standards of Best Practice. Clin Simul Nurs, 2021.", DICT],
     testOut: [
       { q: "Before the scenario, the facilitator shows learners the manikin, explains the ground rules and agrees that everyone will treat it as real. What is this?",
         options: [
@@ -180,15 +180,15 @@ export const LESSONS = [
         ] },
       { q: "What's the main difference between debriefing and feedback?",
         options: [
-          { t: "Debriefing is a guided conversation where learners reflect and work out what to do next; feedback is information given to them about their performance", ok: true, why: "Feedback can be part of a debrief, but debriefing is the wider, two-way reflection." },
-          { t: "They mean the same thing", ok: false, why: "They overlap, but feedback is one-way information; debriefing is a guided, two-way reflection." },
-          { t: "Feedback is longer and more detailed than debriefing", ok: false, why: "Length isn't the difference. The difference is telling versus reflecting together." },
+          { t: "A debrief is a two-way reflection; feedback is information given to the learner", ok: true, why: "Feedback can be part of a debrief, but debriefing is the wider, two-way reflection." },
+          { t: "They are the same thing, and the two words can be used either way", ok: false, why: "They overlap, but feedback is one-way information; debriefing is a guided, two-way reflection." },
+          { t: "Feedback is the longer, more detailed version of a debrief", ok: false, why: "Length isn't the difference. The difference is telling versus reflecting together." },
         ] },
       { q: "What is the ‘fiction contract’?",
         options: [
-          { t: "An agreement that faculty make it as real as they can, and learners agree to treat it as real despite its limits", ok: true, why: "Both sides commit: faculty to realism and honesty about the limits, learners to engage as if it were real." },
-          { t: "A form saying the session is confidential", ok: false, why: "Confidentiality is usually agreed in the prebriefing too, but it's a separate thing." },
-          { t: "A promise that nothing will go wrong in the scenario", ok: false, why: "Things are meant to go wrong in a scenario. The contract is about engaging with it as real." },
+          { t: "A two-way agreement: faculty make it real, learners treat it as real", ok: true, why: "Both sides commit: faculty to realism and honesty about the limits, learners to engage as if it were real." },
+          { t: "A signed form promising the session will stay confidential", ok: false, why: "Confidentiality is usually agreed in the prebriefing too, but it's a separate thing." },
+          { t: "A promise from faculty that nothing will go wrong in the case", ok: false, why: "Things are meant to go wrong in a scenario. The contract is about engaging with it as real." },
         ] },
     ],
     cards: [
@@ -197,7 +197,7 @@ export const LESSONS = [
         lead: "Most sessions follow the same shape. Knowing the name of each phase helps you plan time for it, especially the parts that are easy to cut.",
         tabs: { prompt: "The phases of a session", items: [
           { label: "Prebriefing", title: "Setting up before the scenario.", body: "Welcome, introductions, objectives, ground rules, confidentiality and an orientation to the room, the manikin and the kit. It's where you build the trust the rest depends on." },
-          { label: "Briefing", title: "The information for this case.", body: "Just before the scenario: who the patient is, where you are, what you've been told, and what roles people have. Short and specific." },
+          { label: "Briefing", title: "The information for this case.", body: "Just before the scenario: who the patient is, where you are, what you've been told, and what roles people have. Short and specific. Some centres, and the INACSL standards, count this as the last part of prebriefing." },
           { label: "Scenario", title: "The simulated case itself.", body: "The planned story the learners work through: a patient, a problem, and changes that unfold as they act. It's written to serve the objectives." },
           { label: "Debriefing", title: "Reflecting together afterwards.", body: "A guided conversation where learners look back at what happened, why, and what they'll do next time. Most of the learning happens here." },
         ] } },
@@ -210,7 +210,7 @@ export const LESSONS = [
         tabs: { prompt: "Making it safe", items: [
           { label: "Fiction contract", title: "A two-way agreement about realism.", body: "Faculty make the scenario as real as they can and say honestly where it falls short; learners agree to treat it as real anyway. Naming it helps when a manikin can't sweat or blush." },
           { label: "Psychological safety", title: "Feeling safe to speak up and make mistakes.", body: "The shared sense that no one will be shamed for an error or a question. Without it, learners play safe and say little in the debrief." },
-          { label: "Basic assumption", title: "Everyone is trying their best.", body: "Many centres open with a version of this: everyone here is intelligent, capable and wants to improve. It sets the tone for a curious, not critical, debrief." },
+          { label: "Basic assumption", title: "Assume good intent.", body: "Many centres open with a statement of good faith, best known as the Center for Medical Simulation's Basic Assumption®: the people in the room are able, care about their work and want to get better. It sets the tone for a curious, not critical, debrief." },
           { label: "Confidentiality", title: "What happens here stays here.", body: "Learners need to know who will see their performance, and that the debrief isn't gossip on the ward tomorrow. If it's recorded, say who watches and when it's deleted." },
         ] } },
       { type: "do", kind: "tf", q: "Debriefing or feedback? True or false for each statement, then check.",
@@ -218,15 +218,15 @@ export const LESSONS = [
         lines: [
           { k: "T", t: "Feedback can be one part of a debrief.", why: "True. A debrief often includes feedback, inside a wider reflection." },
           { k: "F", t: "A debrief is the facilitator listing what went wrong.", why: "False. That's one-way feedback. A debrief is a guided, two-way conversation." },
-          { k: "T", t: "Debriefing usually starts by letting people say how they feel.", why: "True. Clearing the emotions first helps people think clearly about what happened." },
+          { k: "T", t: "Many debriefs start by letting people say how they feel.", why: "True. Many debriefing models open with reactions: clearing the emotions first helps people think clearly about what happened." },
           { k: "F", t: "If time is short, the debrief is the part to cut.", why: "False. Most of the learning happens in the debrief. Cut scenario time instead." },
         ],
         why: "Feedback tells; debriefing reflects. Give feedback inside a debrief, and protect debriefing time." },
       { type: "check", q: "A learner says, ‘This is silly, a real patient would be sweating.’ What's the best reply?",
         options: [
-          { t: "‘You're right, it can't sweat. If you were here, what would you expect, and what would you do?’ Then carry on", ok: true, why: "It respects the fiction contract: admit the limit honestly, and invite them back into the case." },
-          { t: "‘Just pretend it's real.’", ok: false, why: "Dismissive. It breaks trust instead of honouring both sides of the agreement." },
-          { t: "Stop the scenario and explain how the manikin works", ok: false, why: "That pulls everyone out of the case. A one-line acknowledgement is usually enough." },
+          { t: "‘You're right, it can't sweat. What would you expect to see?’", ok: true, why: "It respects the fiction contract: admit the limit honestly, and invite them back into the case." },
+          { t: "‘Please just pretend it's real and carry on with the case.’", ok: false, why: "Dismissive. It breaks trust instead of honouring both sides of the agreement." },
+          { t: "Pause the scenario to explain how the manikin works", ok: false, why: "That pulls everyone out of the case. A one-line acknowledgement is usually enough." },
         ] },
       { type: "rules", headline: "Run it in the right order",
         items: [
@@ -251,15 +251,15 @@ export const LESSONS = [
         ] },
       { q: "A department runs a scenario in its new resus room before opening, to find problems with the layout and equipment. What purpose is that?",
         options: [
-          { t: "Testing the system (often called systems probing or systems integration)", ok: true, why: "Here simulation tests the place and the processes, not the people." },
-          { t: "Summative assessment of the staff", ok: false, why: "No one is being graded: it's the room and the processes under test." },
-          { t: "A skills session", ok: false, why: "Learning may happen, but the main aim is finding the system's problems before patients do." },
+          { t: "Testing the system, to find latent safety threats", ok: true, why: "Here simulation tests the place and the processes, not the people: it looks for latent safety threats, hidden problems waiting to hurt a patient." },
+          { t: "A summative assessment of the staff who work there", ok: false, why: "No one is being graded: it's the room and the processes under test." },
+          { t: "A skills session for the new theatre team", ok: false, why: "Learning may happen, but the main aim is finding the system's problems before patients do." },
         ] },
       { q: "Which kind of realism matters most for learning a team skill?",
         options: [
-          { t: "Whether learners engage with it as real and the task works the way it would, more than how lifelike the equipment looks", ok: true, why: "A cheap set-up that learners take seriously can teach as well as an expensive one. Engagement and a believable task matter most." },
-          { t: "The most lifelike, expensive manikin available", ok: false, why: "It can help, but on its own it doesn't make learning happen." },
-          { t: "Using real drugs and real equipment", ok: false, why: "Realistic kit helps some objectives, but it's not what makes a team skill stick." },
+          { t: "Whether the task works as it would and learners engage with it", ok: true, why: "A cheap set-up that learners take seriously can teach as well as an expensive one. Engagement and a believable task matter most." },
+          { t: "Having the most lifelike and expensive manikin available", ok: false, why: "It can help, but on its own it doesn't make learning happen." },
+          { t: "Using real drugs and real equipment in the scenario", ok: false, why: "Realistic kit helps some objectives, but it's not what makes a team skill stick." },
         ] },
     ],
     cards: [
@@ -270,7 +270,7 @@ export const LESSONS = [
           { label: "Formative", title: "For learning.", body: "Practice with feedback, and no decision riding on it. Mistakes are expected and welcome. Most simulation should be formative." },
           { label: "Summative", title: "For a decision.", body: "The result counts: a pass, a grade, a sign-off. It needs clear standards and trained assessors, and learners must know in advance." },
           { label: "High-stakes", title: "A big consequence.", body: "A summative assessment with serious consequences, such as qualifying, licensing or a job. It needs the strongest evidence that the test is fair and consistent." },
-          { label: "Testing the system", title: "The place and processes, not the people.", body: "Running scenarios to find hidden problems before patients meet them: a new unit, a new pathway, missing kit. You'll see this called systems integration or systems probing." },
+          { label: "Testing the system", title: "The place and processes, not the people.", body: "Running scenarios to find hidden problems before patients meet them: a new unit, a new pathway, missing kit. The usual names are systems testing or finding latent safety threats. (‘Systems integration’ means something bigger: simulation built into a hospital's safety and quality work.)" },
         ] } },
       { type: "do", kind: "match", mode: "one", unit: "Session", ask: "What's this session for?",
         q: "Name the purpose of each session.",
@@ -286,16 +286,16 @@ export const LESSONS = [
         headline: "Realism comes in more than one kind.",
         lead: "People often judge a simulation by how lifelike the equipment is. But learners can be fully engaged by a simple set-up, and bored by an expensive one. You'll see this idea called ‘fidelity’ in many papers.",
         tabs: { prompt: "Kinds of realism", items: [
-          { label: "Physical", title: "Does it look and feel real?", body: "The manikin, the monitor, the room, the sounds. It helps, especially for hands-on skills, but it's only one part." },
-          { label: "Conceptual", title: "Does it make sense clinically?", body: "If the patient is bleeding, does the blood pressure fall and the heart rate rise? A case that follows real physiology is believable even on cheap kit." },
-          { label: "Emotional", title: "Does it feel like the real thing?", body: "Time pressure, a worried relative, a team that must work together. When learners care what happens, they engage." },
-          { label: "Match it to the goal", title: "Enough realism for the objective.", body: "A cardboard box can teach a team to call for help. An expensive manikin can't fix a scenario that doesn't make clinical sense. Spend your effort where the objective needs it." },
+          { label: "Physical", title: "Does it look and feel real?", body: "Rudolph, Simon and Raemer call this physical realism: the manikin, the monitor, the room, the sounds. It helps, especially for hands-on skills, but it's only one part." },
+          { label: "Conceptual", title: "Does it make sense clinically?", body: "They call it semantical realism. If the patient is bleeding, does the blood pressure fall and the heart rate rise? A case that follows real physiology is believable even on cheap kit." },
+          { label: "Emotional", title: "Does it feel like the real thing?", body: "Their word is phenomenal realism: time pressure, a worried relative, a team that must work together. When learners care what happens, they engage." },
+          { label: "Match it to the goal", title: "Enough realism for the objective.", body: "A cardboard box can teach a team to call for help. An expensive manikin can't fix a scenario that doesn't make clinical sense. What matters most is what Hamstra and colleagues call functional task alignment: the task works the way the real one does, even if the kit looks simple." },
         ] } },
       { type: "check", q: "Your head of department wants the monthly practice sessions to decide who's ready for night duty. What's the best reply?",
         options: [
-          { t: "Keep the practice sessions formative, and set up a separate, announced assessment with clear standards for the night-duty decision", ok: true, why: "Mixing the two harms both: learners stop taking risks in practice, and the judgement isn't fair." },
+          { t: "Keep practice formative; set up a separate, announced assessment", ok: true, why: "Mixing the two harms both: learners stop taking risks in practice, and the judgement isn't fair." },
           { t: "Agree, and start scoring the practice sessions quietly", ok: false, why: "Grading without telling learners breaks trust and makes the sessions unsafe to learn in." },
-          { t: "Refuse: simulation should never be used to assess", ok: false, why: "Too absolute. Summative simulation is fine when it's separate, announced and well designed." },
+          { t: "Refuse, since simulation should never be used to assess", ok: false, why: "Too absolute. Summative simulation is fine when it's separate, announced and well designed." },
         ] },
       { type: "rules", headline: "Say what it's for",
         items: [
@@ -325,25 +325,25 @@ export const CASE = {
       text: "8 am. Six interns sit at a table, each with a plastic shin bone. They're practising inserting an intraosseous needle, again and again.",
       q: "‘What are they using?’ asks the coordinator.",
       options: [
-        { t: "Task trainers: models of part of the body for one skill", ok: true, why: "A model shin for practising one procedure is a task trainer." },
+        { t: "Task trainers", ok: true, why: "A model of part of the body, here a shin, for practising one procedure is a task trainer." },
         { t: "Manikins", ok: false, why: "A manikin is a whole-body patient. These are parts of a body for one skill." },
-        { t: "A hybrid simulation", ok: false, why: "Hybrid joins two modalities, such as a person and a model. Here it's models alone." },
+        { t: "Hybrid simulation", ok: false, why: "Hybrid joins two modalities, such as a person and a model. Here it's models alone." },
       ] },
     { letter: "Modalities · Simulated participant", lesson: "modes", room: "sp",
       meters: { Words: [22, 0], Confidence: [30, 0], "Day done": [25, 0] },
       text: "9.30 am. In a quiet room, a trained volunteer plays a man whose wife has just died in the ED. A resident is practising how to tell him.",
       q: "‘And the volunteer is a…?’",
       options: [
-        { t: "Simulated participant, sometimes called a standardised patient", ok: true, why: "A trained person portraying a role is a simulated participant." },
-        { t: "Embedded participant", ok: false, why: "Close, but he's the person the learner talks to, the centre of the case, not a team member placed to help run it." },
-        { t: "Observer", ok: false, why: "He isn't watching: he's playing the relative." },
+        { t: "A simulated participant", ok: true, why: "A trained person portraying a role is a simulated participant." },
+        { t: "An embedded participant", ok: false, why: "Close: embedded participants are simulated participants too, but they're placed in the scenario to help run it. He's the person the learner is there to talk to." },
+        { t: "An observer", ok: false, why: "He isn't watching: he's playing the relative." },
       ] },
     { letter: "Modalities · Hybrid", lesson: "modes", room: "hybrid",
       meters: { Words: [34, 0], Confidence: [40, 0], "Day done": [37, 0] },
       text: "10.30 am. An actor with a suture pad strapped to her forearm chats nervously while a student closes the ‘wound’.",
       q: "‘What do we call this set-up?’",
       options: [
-        { t: "Hybrid: a simulated participant and a task trainer together", ok: true, why: "Two modalities joined, so the student practises the skill and the conversation at once." },
+        { t: "Hybrid simulation", ok: true, why: "A simulated participant and a task trainer joined, so the student practises the skill and the conversation at once." },
         { t: "A task trainer", ok: false, why: "There is a task trainer, but the live person makes it hybrid." },
         { t: "Screen-based simulation", ok: false, why: "Nothing here is on a screen." },
       ] },
@@ -352,9 +352,9 @@ export const CASE = {
       text: "11.30 am. In the manikin room, a ‘staff nurse’ hands over a breathless patient. She's really a facilitator, and she's been told to mention the late antibiotics if no one asks.",
       q: "‘What's her role?’",
       options: [
-        { t: "Embedded participant: inside the scenario, working for the faculty", ok: true, why: "She's placed in the scenario to feed in planned information. Older papers call this a confederate." },
-        { t: "Learner", ok: false, why: "She isn't there to learn. She's helping the faculty run the case." },
-        { t: "Operator", ok: false, why: "The operator runs the manikin from the control room. She's in the scenario." },
+        { t: "An embedded participant", ok: true, why: "She's inside the scenario, working for the faculty, to feed in planned information. Older papers call this a confederate." },
+        { t: "A learner in the team", ok: false, why: "She isn't there to learn. She's helping the faculty run the case." },
+        { t: "The simulation operator", ok: false, why: "The operator runs the manikin from the control room. She's in the scenario." },
       ] },
     { letter: "Session · Prebriefing", lesson: "session", room: "prebrief",
       meters: { Words: [58, 0], Confidence: [60, 0], "Day done": [62, 0] },
@@ -370,17 +370,17 @@ export const CASE = {
       text: "2.10 pm. The facilitator says: ‘The manikin can't sweat or go pale, so I'll tell you. In return, please treat it as a real patient.’",
       q: "‘What's she setting up?’",
       options: [
-        { t: "The fiction contract: faculty are honest about the limits, learners agree to engage as if it's real", ok: true, why: "A two-way agreement, named out loud." },
-        { t: "Confidentiality", ok: false, why: "She covered that earlier. This is about how real the scenario will be." },
-        { t: "Feedback", ok: false, why: "Nothing has happened yet to give feedback on." },
+        { t: "The fiction contract", ok: true, why: "A two-way agreement, named out loud: faculty are honest about the limits, learners agree to engage as if it's real." },
+        { t: "The confidentiality rules", ok: false, why: "She covered that earlier. This is about how real the scenario will be." },
+        { t: "Early feedback", ok: false, why: "Nothing has happened yet to give feedback on." },
       ] },
     { letter: "Session · Debriefing", lesson: "session", room: "debrief",
       meters: { Words: [82, 0], Confidence: [80, 0], "Day done": [86, 0] },
       text: "3 pm. The scenario is over. For twenty minutes the facilitator asks open questions, and the team works out why the antibiotics were late and what they'll do next time.",
       q: "‘Feedback or debriefing?’",
       options: [
-        { t: "Debriefing: a guided, two-way reflection on what happened and what to do next", ok: true, why: "The team does the thinking, guided by the facilitator. Feedback may be part of it." },
-        { t: "Feedback: the facilitator telling them how they did", ok: false, why: "She's asking, not telling. That makes it a debrief." },
+        { t: "Debriefing", ok: true, why: "A guided, two-way reflection on what happened and what to do next. The team does the thinking; feedback may be part of it." },
+        { t: "Feedback", ok: false, why: "She's asking, not telling. That makes it a debrief." },
         { t: "Summative assessment", ok: false, why: "No one is being graded. It's a conversation for learning." },
       ] },
     { letter: "Purpose · Summative", lesson: "purpose", room: "summative",
@@ -388,9 +388,9 @@ export const CASE = {
       text: "4.30 pm. The head of department asks whether tomorrow's sessions could be used to decide which interns are safe for night duty.",
       q: "‘What would that make the sessions, and what do we need?’",
       options: [
-        { t: "Summative: so it should be a separate, announced assessment with clear standards, not hidden in practice sessions", ok: true, why: "A decision about the learner makes it summative. Learners must know, and practice stays formative." },
+        { t: "Summative, so it needs a separate, announced assessment", ok: true, why: "A decision about the learner makes it summative. It needs clear standards and must be announced, and the practice sessions stay formative." },
         { t: "Still formative, because it's only one decision", ok: false, why: "Any decision about the learner makes it summative." },
-        { t: "Testing the system", ok: false, why: "It's the interns being judged, not the place or process." },
+        { t: "Testing the system, because it's about rota safety", ok: false, why: "It's the interns being judged, not the place or the rota." },
       ] },
   ],
   outro: {
