@@ -1,4 +1,4 @@
-import { COURSE, ART, LESSONS, CASE, PRACTICE, CAPSTONE } from "./content.js";
+import { COURSE, ART, LESSONS, CASE, PRACTICE, CAPSTONE, CHECK } from "./content.js";
 import { auth, store, sb } from "./store.js";
 import { SCENES, bedside, wardBed, simRoom } from "./scenes.js";
 import { sound } from "./sound.js";
@@ -618,9 +618,9 @@ const LIKERT = [
   ["overall", "Overall, how good was this course?"],
   ["clear", "The ideas were clear and easy to follow"],
   ["visuals", "The pictures and animations helped me understand"],
-  ["hands", "The hands-on cards tested real teaching judgement"],
+  ["hands", "The practice cards helped me use the words correctly"],
   ["case", "The first sim day felt realistic"],
-  ["confident", "I feel more confident planning and running a simulation session"],
+  ["confident", "I feel more confident using simulation terms with my team"],
 ];
 function survey() {
   const ans = {};
@@ -657,6 +657,7 @@ function survey() {
     const short = ["liked", "improve"].filter(k => ans[k].replace(/\s+/g, " ").length < MIN_TEXT);
     if (short.length) { short.forEach(k => $(`[data-txt="${k}"]`).classList.add("missing")); $("#err").textContent = `Please write at least a few words for questions 9 and 10 (${MIN_TEXT} characters or more).`; $(`#${short[0]}`).focus(); return; }
     const btn = $("#sv .btn"); btn.disabled = true; btn.textContent = "Sending…";
+    ans.check = { pre: store.pre?.score ?? null, post: store.post?.score ?? null, of: CHECK.length };
     try { await store.saveSurvey(ans); await store.certificate(); certificate(); }
     catch (ex) { btn.disabled = false; btn.textContent = "Submit and get my certificate"; $("#err").textContent = /not completed/.test(ex.message || "") ? "Finish every lesson, the first sim day and your own sim in words first." : friendly(ex); }
   };
@@ -679,7 +680,7 @@ function bonusReminder() {
 async function openCertificate(skipBonus = false) {
   if (!courseComplete()) return home();
   if (store.cert) return certificate();
-  if (!store.surveyDone) return !skipBonus && PRACTICE.some(pc => !store.earned("case:" + pc.id)) ? bonusReminder() : survey();
+  if (!store.surveyDone) return !store.post ? knowCheck("post") : !skipBonus && PRACTICE.some(pc => !store.earned("case:" + pc.id)) ? bonusReminder() : survey();
   try { await store.certificate(); certificate(); } catch (_) { survey(); }
 }
 /* guilloche: interlaced sine rosettes, the fine-line pattern used on banknotes */
@@ -803,7 +804,7 @@ function gameMap({ lessonDone, cardsIn, nextIdx, caseNext, caseFilled, best, nCa
     <div class="gworld" style="width:${W}px;height:${H}px">
       <svg class="groad" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
         ${reg(0, LESSONS.length - 1, "p1", "PART 1 · LESSONS  ·  ● Teach  ◆ Practice")}
-        ${reg(LESSONS.length, LESSONS.length + 1, "p2", "PART 2 · YOUR SESSION · YOUR PLAN")}
+        ${reg(LESSONS.length, LESSONS.length + 1, "p2", "PART 2 · YOUR SIM DAY · YOUR SIM IN WORDS")}
         ${reg(n - 1, n - 1, "p3", "CERTIFICATE")}
         <g class="hills">${P.map(([x, y], i) => `<path d="M${x - 70} ${y + (i % 2 ? -54 : 70)}q18-14 36 0t36 0" /><circle cx="${x + (i % 2 ? 58 : -60)}" cy="${y + (i % 2 ? 46 : -44)}" r="3"/>`).join("")}</g>
         <path class="road-bed" d="${d}"/>
@@ -823,7 +824,48 @@ function gameMap({ lessonDone, cardsIn, nextIdx, caseNext, caseFilled, best, nCa
   </div>
   <p class="gmap-hint">Swipe the map sideways · tap a stop to open it</p>`;
 }
+/* ---------- the before-and-after check: five questions, no marks ---------- */
+let K = null;
+function knowCheck(which) {
+  K = { which, i: 0, picks: [], order: CHECK.map(c => shuffled(c.options.length)) };
+  knowCard();
+}
+function knowCard() {
+  const c = CHECK[K.i], pre = K.which === "pre", pick = K.picks[K.i];
+  show(`
+    <div class="bar"><span class="bar-title">${pre ? "Before you start" : "Before your feedback"}</span>
+      <div class="track" role="progressbar" aria-valuenow="${Math.round(K.i / CHECK.length * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="Quick check progress"><i style="width:${K.i / CHECK.length * 100}%"></i></div>
+      <span class="xp">${K.i + 1} of ${CHECK.length}</span></div>
+    <p class="eyebrow">${pre ? "Quick check · no marks" : "The same five questions again"}</p>
+    <h1 class="md">${esc(c.q)}</h1>
+    <div class="opts">${K.order[K.i].map(k => { const o = c.options[k], cls = !pre && pick !== undefined ? (o.ok ? "right" : k === pick ? "wrong" : "") : ""; return `<button class="opt ${cls}" data-kopt="${k}" ${pick !== undefined ? "disabled" : ""}>${esc(o.t)}</button>`; }).join("")}</div>
+    ${!pre && pick !== undefined ? `<div class="feedback ${c.options[pick].ok ? "ok" : "no"}" role="status"><b>${c.options[pick].ok ? "Correct." : "Not this time."}</b><p>${esc(c.options.find(o => o.ok).why)}</p></div>` : ""}
+    <div class="spacer"></div>
+    ${pre ? `<p class="note">Answer what you know, or your best guess. Nothing here counts. It shows us, and you, what the course teaches: you'll see the same questions at the end.</p>` : ""}
+    ${!pre && pick !== undefined ? `<button class="btn" data-knext>${K.i + 1 < CHECK.length ? "Next question" : "See how you did"}</button>` : ""}`);
+  $$("[data-kopt]").forEach(b => b.onclick = () => {
+    K.picks[K.i] = +b.dataset.kopt; sound.tap();
+    if (pre) { if (K.i + 1 < CHECK.length) { K.i++; knowCard(); } else knowDone(); } else knowCard();
+  });
+  const nx = $("[data-knext]");
+  if (nx) nx.onclick = () => { if (K.i + 1 < CHECK.length) { K.i++; knowCard(); } else knowDone(); };
+}
+function knowDone() {
+  const score = K.picks.filter((p, i) => CHECK[i].options[p]?.ok).length, pre = K.which === "pre";
+  const before = store.pre?.score;
+  store.setCheck(K.which, { score, of: CHECK.length, picks: K.picks });
+  show(`
+    <div class="bar"><span class="bar-title">${pre ? "Before you start" : "Before your feedback"}</span></div>
+    <p class="eyebrow red">${pre ? "Thanks" : "How far you've come"}</p>
+    <h1>${!pre && before !== undefined ? `${before} → ${score}` : score}<small style="font-size:.5em"> of ${CHECK.length}</small></h1>
+    <p class="body">${pre ? "That's your starting point. Don't worry about the score: the course teaches all five. You'll answer the same questions at the end, just before your feedback." : before !== undefined ? `You started on ${before} and finished on ${score}. ${score === CHECK.length ? "Full marks." : score > before ? "That's the course at work." : "The explanations show where to look again."}` : "Thanks: that's recorded."}</p>
+    <div class="spacer"></div>
+    <button class="btn" data-kgo>${pre ? "Start the course" : "Go to your feedback"}</button>`);
+  $("[data-kgo]").onclick = () => pre ? home() : openCertificate();
+}
+
 function home() {
+  if (!store.pre) return knowCheck("pre");
   const p = auth.profile;
   const best = store.caseBest;
   const nCase = CASE.steps.length;
@@ -1000,8 +1042,8 @@ function lessonGate(id) {
   show(`<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">Lesson ${esc(l.letter)}</span></div>
     <p class="eyebrow red" style="margin:0">Part 1 · Lesson ${esc(l.letter)}</p>
     <h1 class="md">${esc(l.title)}</h1>
-    <p class="body">${l.cards.length} cards · about ${lessonMins(l)} minutes. What's inside:</p>
-    <ul class="gate-list">${ideas.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
+    <p class="body">${l.cards.length} cards · about ${lessonMins(l)} minutes. ${l.objectives ? "By the end you can:" : "What's inside:"}</p>
+    <ul class="gate-list ${l.objectives ? "obj" : ""}">${(l.objectives || ideas).map(h => `<li>${esc(h)}</li>`).join("")}</ul>
     <button class="btn" data-startl>Start the lesson</button>
     <div class="gate-skip"><b>Already teach this?</b><p class="body">Take a 3-question check. Get all three right first time and the lesson counts as done. You can still open it whenever you like.</p>
       <button class="btn ghost" data-testout>Take the quick check</button></div>`);

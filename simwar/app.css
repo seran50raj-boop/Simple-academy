@@ -937,3 +937,6 @@ html.dark .m1-no{background:#2c1b19;border-color:#5a2c26}
 .rescue .body{margin:0}
 .rescue-end{display:grid;gap:10px;margin-top:8px}
 html.dark .rescue{background:#2a2414;border-color:#5a4720}html.dark .rescue-h{color:#f0cf86}
+
+/* learning objectives on a lesson's start screen */
+.gate-list{margin:4px 0 14px;padding-left:20px;display:grid;gap:6px;font-size:16px;line-height:1.4;color:var(--muted)}.gate-list.obj{list-style:none;padding-left:0}.gate-list.obj li{position:relative;padding-left:26px;color:var(--ink)}.gate-list.obj li::before{content:"";position:absolute;left:2px;top:.32em;width:14px;height:8px;border-left:2.4px solid #1f7a4d;border-bottom:2.4px solid #1f7a4d;transform:rotate(-45deg)}

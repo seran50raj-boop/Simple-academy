@@ -46,6 +46,7 @@ function merge(local, remote) {
     out.cards[id] = !a ? b : !b ? a : (b.n > a.n ? { n: b.n, r: { ...a.r, ...b.r } } : { n: a.n, r: { ...b.r, ...a.r } });
   });
   out.caseSteps = Math.max(local.caseSteps || 0, remote.caseSteps || 0);
+  out.pre = local.pre || remote.pre || null; out.post = local.post || remote.post || null;
   out.capstone = local.capstone || remote.capstone || null;
   out.bestXp = { ...(remote.bestXp || {}) };
   Object.entries(local.bestXp || {}).forEach(([k, v]) => { if (!(k in out.bestXp)) out.bestXp[k] = v; });
@@ -254,6 +255,10 @@ export const store = {
     data.surveyDone = true; writeLocal();
   },
   get surveyDone() { return !!data.surveyDone; },
+  /* the before-and-after check: kept with progress, so it follows the learner to any device */
+  get pre() { return data.pre || null; },
+  get post() { return data.post || null; },
+  setCheck(which, rec) { data[which] = { ...rec, at: new Date().toISOString() }; data.updated = Date.now(); writeLocal(); emit(); soon(); },
   /* Part 3: the learner's own teaching plan, saved where course faculty can read it */
   get capstone() { return data.capstone || null; },
   async loadCapstone() {

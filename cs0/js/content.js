@@ -9,6 +9,7 @@
 const DICT = "Lioce L (Ed.), Lopreiato J (Founding Ed.), et al. Healthcare Simulation Dictionary, 3rd edition. Rockville, MD: Agency for Healthcare Research and Quality, 2025. A project of the Society for Simulation in Healthcare.";
 
 export const COURSE = {
+  objectives: ["Name the main simulation modalities and settings, and choose one to fit a learning objective", "Identify the roles in a simulation and say what each person is there for", "Describe the phases of a session and what makes it safe to learn", "Tell formative, summative and systems-testing simulation apart, and match realism to the goal", "Describe a simulation you know using the correct terms"],
   id: "cs-zero",
   event: "CS ZERO",
   kicker: "Critical Sim Zero",
@@ -33,6 +34,7 @@ export const LESSONS = [
   /* ================= 1 · Ways to simulate ================= */
   {
     id: "modes", letter: "1", title: "Ways to simulate", short: "Modalities",
+    objectives: ["Name five simulation modalities and what each is best for", "Tell centre-based, in situ and telesimulation apart", "Choose a modality to fit a learning objective"],
     refs: ["Gaba DM. The future vision of simulation in health care. Qual Saf Health Care, 2004.", "Lewis KL et al. The Association of Standardized Patient Educators (ASPE) Standards of Best Practice. Adv Simul, 2017.", "Patterson MD et al. In situ simulation: detection of safety threats and teamwork training in a high risk emergency department. BMJ Qual Saf, 2013.", "INACSL Standards Committee. Healthcare Simulation Standards of Best Practice. Clin Simul Nurs, 2021.", DICT],
     testOut: [
       { q: "Interns practise lumbar punctures on a plastic model of the lower back. What is that model called?",
@@ -63,7 +65,7 @@ export const LESSONS = [
           { label: "Task trainer", title: "Part of the body, for one skill.", body: "An IV arm, an airway head, a lumbar puncture back, a suture pad. It lets a learner repeat one procedure until it's smooth, without a whole patient in the way." },
           { label: "Simulated participant", title: "A trained person in a role.", body: "An actor, volunteer or colleague trained to portray a patient, relative or staff member. You'll also hear ‘standardised patient’. The term covers embedded participants too (lesson 2). Best for history, examination, communication and breaking bad news." },
           { label: "Hybrid", title: "Two modalities joined together.", body: "A simulated participant wearing a task trainer, so a learner can talk to a real person while cannulating a model arm strapped to them. It keeps the human contact and the hands-on skill together." },
-          { label: "Screen-based", title: "On a computer, tablet or headset.", body: "Virtual patients, serious games and virtual or augmented reality. Easy to repeat and to reach many learners, though hands-on skills still need something to touch." },
+          { label: "Screen-based", title: "On a computer, tablet or headset.", body: "Virtual patients, serious games and virtual or augmented reality. Easy to repeat and to reach many learners, though hands-on skills still need something to touch. Many frameworks count virtual reality as a modality of its own." },
         ] } },
       { type: "do", kind: "match", mode: "one", unit: "Session", ask: "Which modality is this?",
         q: "Name the modality for each session.",
@@ -79,8 +81,8 @@ export const LESSONS = [
         headline: "Where you simulate matters too.",
         lead: "The same scenario can run in a sim centre, on the ward or over a video link. Each place teaches something different.",
         tabs: { prompt: "Where simulation happens", items: [
-          { label: "Centre-based", title: "A dedicated sim centre or lab.", body: "Controlled, repeatable, often with recording and a control room. Good for first exposures, where you want calm and fewer surprises." },
-          { label: "In situ", title: "In the real place of work.", body: "In the real resus bay or ward, with the real kit and usually the real team. Good for teamwork, and it often finds hidden problems: missing equipment, a door that won't open, a pathway nobody knows." },
+          { label: "Centre-based", title: "A dedicated sim centre or lab.", body: "Controlled, repeatable, often with recording and a control room. Good for first exposures, where you want calm and fewer surprises. In India, medical colleges are required to have a skills lab under the NMC's competency-based curriculum." },
+          { label: "In situ", title: "In the real place of work.", body: "In the real resus bay or ward, with the real kit and usually the real team. Good for teamwork, and it often finds hidden problems: missing equipment, a door that won't open, a pathway nobody knows. Don't confuse it with on-site: a sim room inside your hospital, but away from the clinical area." },
           { label: "Telesimulation", title: "Learners and faculty in different places.", body: "Connected by video. One centre can run sessions for district hospitals that have no faculty of their own." },
           { label: "Distance and online", title: "Simulation reached remotely.", body: "Screen-based cases and virtual patients that learners do on their own time. Useful practice between face-to-face sessions." },
         ] } },
@@ -103,6 +105,7 @@ export const LESSONS = [
   /* ================= 2 · Who's in the room ================= */
   {
     id: "people", letter: "2", title: "Who's in the room", short: "Roles",
+    objectives: ["Name the roles in a simulation, from learner to operator", "Explain what simulated and embedded participants are for", "Spot when an embedded participant is doing the learners' thinking"],
     refs: ["Dieckmann P, Gaba D, Rall M. Deepening the theoretical foundations of patient simulation as social practice. Simul Healthc, 2007.", "Nestel D, McNaughton N, Smith C, Schlegel C, Tierney T. Values and value in simulated participant methodology: a global perspective on contemporary practices. Med Teach, 2018.", "O'Regan S et al. Observer roles that optimise learning in healthcare simulation education: a systematic review. Adv Simul, 2016.", "INACSL Standards Committee. Healthcare Simulation Standards of Best Practice. Clin Simul Nurs, 2021.", DICT],
     testOut: [
       { q: "In a scenario, a nurse who is really a member of faculty plays the ward nurse and quietly prompts the team when they get stuck. What's her role called?",
@@ -170,7 +173,8 @@ export const LESSONS = [
   /* ================= 3 · How a session runs ================= */
   {
     id: "session", letter: "3", title: "How a session runs", short: "Session structure",
-    refs: ["Rudolph JW, Raemer DB, Simon R. Establishing a safe container for learning in simulation: the role of the presimulation briefing. Simul Healthc, 2014.", "Edmondson A. Psychological safety and learning behavior in work teams. Adm Sci Q, 1999.", "Rudolph JW, Simon R, Dufresne RL, Raemer DB. There's no such thing as ‘nonjudgmental’ debriefing: a theory and method for debriefing with good judgment. Simul Healthc, 2006. (The Basic Assumption® is a registered trademark of the Center for Medical Simulation, Boston.)", "Eppich W, Cheng A. Promoting Excellence and Reflective Learning in Simulation (PEARLS). Simul Healthc, 2015.", "INACSL Standards Committee. Healthcare Simulation Standards of Best Practice. Clin Simul Nurs, 2021.", DICT],
+    objectives: ["Put prebriefing, briefing, scenario and debriefing in order", "Explain the fiction contract and psychological safety", "Tell debriefing from feedback", "Use the terms objectives, cues, moulage and pause and discuss"],
+    refs: ["Dieckmann P, Gaba D, Rall M. Deepening the theoretical foundations of patient simulation as social practice. Simul Healthc, 2007. (The origin of the ‘fiction contract’.)", "Rudolph JW, Raemer DB, Simon R. Establishing a safe container for learning in simulation: the role of the presimulation briefing. Simul Healthc, 2014.", "Edmondson A. Psychological safety and learning behavior in work teams. Adm Sci Q, 1999.", "Rudolph JW, Simon R, Dufresne RL, Raemer DB. There's no such thing as ‘nonjudgmental’ debriefing: a theory and method for debriefing with good judgment. Simul Healthc, 2006. (The Basic Assumption® is a registered trademark of the Center for Medical Simulation, Boston.)", "Eppich W, Cheng A. Promoting Excellence and Reflective Learning in Simulation (PEARLS). Simul Healthc, 2015.", "INACSL Standards Committee. Healthcare Simulation Standards of Best Practice. Clin Simul Nurs, 2021.", DICT],
     testOut: [
       { q: "Before the scenario, the facilitator shows learners the manikin, explains the ground rules and agrees that everyone will treat it as real. What is this?",
         options: [
@@ -202,14 +206,14 @@ export const LESSONS = [
           { label: "Debriefing", title: "Reflecting together afterwards.", body: "A guided conversation where learners look back at what happened, why, and what they'll do next time. Most of the learning happens here." },
         ] } },
       { type: "do", kind: "order", q: "Put the parts of today's session in order.",
-        items: ["Introductions, ground rules and the agreement to treat it as real", "Orientation to the manikin, monitor and kit", "‘You're the ED team. A 58-year-old man arrives with chest pain…’", "The team assesses and treats the patient", "A guided conversation about what happened and what to do next time"],
-        why: "Prebriefing first (ground rules, then orientation), then the briefing for the case, the scenario, and the debriefing. Cutting the prebriefing to save time usually costs the debrief." },
+        items: ["Introductions, ground rules, the fiction contract and a tour of the manikin and kit", "‘You're the ED team. A 58-year-old man arrives with chest pain…’", "The team assesses and treats the patient", "A guided conversation about what happened and what to do next time"],
+        why: "Prebriefing first (centres differ on whether the tour or the ground rules come first), then the briefing for the case, the scenario, and the debriefing. Cutting the prebriefing to save time usually costs the debrief." },
       { type: "idea", scene: "safe",
         headline: "Three ideas that make it safe to learn.",
         lead: "People only take risks and talk honestly about mistakes when they feel safe to. These three ideas, set up in the prebriefing, make that possible.",
         tabs: { prompt: "Making it safe", items: [
           { label: "Fiction contract", title: "A two-way agreement about realism.", body: "Faculty make the scenario as real as they can and say honestly where it falls short; learners agree to treat it as real anyway. Naming it helps when a manikin can't sweat or blush." },
-          { label: "Psychological safety", title: "Feeling safe to speak up and make mistakes.", body: "The shared sense that no one will be shamed for an error or a question. Without it, learners play safe and say little in the debrief." },
+          { label: "Psychological safety", title: "Feeling safe to speak up and make mistakes.", body: "The shared sense that no one will be shamed for an error or a question. Without it, learners play safe and say little in the debrief. In teams with a steep hierarchy, as in many Indian hospitals, juniors may stay quiet in front of seniors even in a sim, so say out loud that every voice counts." },
           { label: "Basic assumption", title: "Assume good intent.", body: "Many centres open with a statement of good faith, best known as the Center for Medical Simulation's Basic Assumption®: the people in the room are able, care about their work and want to get better. It sets the tone for a curious, not critical, debrief." },
           { label: "Confidentiality", title: "What happens here stays here.", body: "Learners need to know who will see their performance, and that the debrief isn't gossip on the ward tomorrow. If it's recorded, say who watches and when it's deleted." },
         ] } },
@@ -228,9 +232,25 @@ export const LESSONS = [
           { t: "‘Please just pretend it's real and carry on with the case.’", ok: false, why: "Dismissive. It breaks trust instead of honouring both sides of the agreement." },
           { t: "Pause the scenario to explain how the manikin works", ok: false, why: "That pulls everyone out of the case. A one-line acknowledgement is usually enough." },
         ] },
+      { type: "idea", scene: "more",
+        headline: "Five more words you'll hear in the room.",
+        lead: "These come up in almost every session, from planning the scenario to the last minute of the debrief.",
+        tabs: { prompt: "Words behind a scenario", items: [
+          { label: "Learning objectives", title: "What learners should be able to do by the end.", body: "Written before the scenario, with a verb you could watch: ‘recognise shock and give a fluid bolus within five minutes’. Everything else, from modality to debrief, is chosen to serve them." },
+          { label: "Cues", title: "Information fed in to keep the scenario on track.", body: "A monitor alarm, a lab result, a relative's question, a ‘nurse’ saying ‘his lips look blue’. Planned cues help learners notice what the objectives need them to notice." },
+          { label: "Moulage", title: "Make-up and props that make a body look real.", body: "Wounds, rashes, bruises, sweat, blood. A little moulage can do more for realism than an expensive manikin." },
+          { label: "Pause and discuss", title: "Stopping mid-scenario to teach.", body: "The facilitator pauses, gives feedback or a quick lesson, then rewinds and the team tries again. It's the heart of rapid cycle deliberate practice, which you'll meet in CS ONE." },
+          { label: "Debriefing approaches", title: "Not every debrief is led by faculty.", body: "Facilitator-led after the scenario is the most common, but there's also peer and self-debriefing, often with a checklist or video, and debriefing within the scenario, as in pause and discuss." },
+        ] } },
+      { type: "check", q: "Mid-scenario, the facilitator says: ‘Stop. Let's look at that compression depth, then rewind thirty seconds.’ What is she doing?",
+        options: [
+          { t: "Pause and discuss, debriefing within the scenario", ok: true, why: "She stops the case to teach, then the team tries again straight away. That's pause and discuss, the engine of rapid cycle deliberate practice." },
+          { t: "Breaking the fiction contract, so the case is lost", ok: false, why: "Pausing is planned and agreed in the prebriefing, so it doesn't break the contract. The team goes straight back in." },
+          { t: "Giving a summative mark for compression depth", ok: false, why: "Nothing is being decided about the learner. It's coaching, in the moment." },
+        ] },
       { type: "rules", headline: "Run it in the right order",
         items: [
-          { t: "Prebrief properly", d: "Ground rules, the fiction contract, then the room and kit." },
+          { t: "Prebriefing first", d: "Ground rules, the fiction contract, the room and kit." },
           { t: "Brief the case", d: "Who, where, what they know, who does what." },
           { t: "Let the scenario run", d: "Written to serve the objectives." },
           { t: "Protect the debrief", d: "That's where most of the learning happens." },
@@ -241,6 +261,7 @@ export const LESSONS = [
   /* ================= 4 · What it's for ================= */
   {
     id: "purpose", letter: "4", title: "What it's for", short: "Purpose",
+    objectives: ["Tell formative, summative and high-stakes simulation apart", "Recognise when simulation is testing a system, not people", "Match physical, conceptual and emotional realism to the goal"],
     refs: ["Rudolph JW, Simon R, Raemer DB. Which reality matters? Questions on the path to high engagement in healthcare simulation. Simul Healthc, 2007.", "Hamstra SJ et al. Reconsidering fidelity in simulation-based training. Acad Med, 2014.", "Patterson MD et al. In situ simulation: detection of safety threats and teamwork training in a high risk emergency department. BMJ Qual Saf, 2013.", "Gaba DM. The future vision of simulation in health care. Qual Saf Health Care, 2004.", "INACSL Standards Committee. Healthcare Simulation Standards of Best Practice. Clin Simul Nurs, 2021.", DICT],
     testOut: [
       { q: "A weekly simulation where interns practise, get feedback and aren't graded is…",
@@ -321,7 +342,7 @@ export const CASE = {
   hearts: 3,
   steps: [
     { letter: "Modalities · Task trainer", lesson: "modes", room: "trainer",
-      meters: { Words: [10, 0], Confidence: [20, 0], "Day done": [12, 0] },
+      meters: { Words: [10, 0], Confidence: [14, 0], "Day done": [10, 0] },
       text: "8 am. Six interns sit at a table, each with a plastic shin bone. They're practising inserting an intraosseous needle, again and again.",
       q: "‘What are they using?’ asks the coordinator.",
       options: [
@@ -330,7 +351,7 @@ export const CASE = {
         { t: "Hybrid simulation", ok: false, why: "Hybrid joins two modalities, such as a person and a model. Here it's models alone." },
       ] },
     { letter: "Modalities · Simulated participant", lesson: "modes", room: "sp",
-      meters: { Words: [22, 0], Confidence: [30, 0], "Day done": [25, 0] },
+      meters: { Words: [19, 0], Confidence: [23, 0], "Day done": [19, 0] },
       text: "9.30 am. In a quiet room, a trained volunteer plays a man whose wife has just died in the ED. A resident is practising how to tell him.",
       q: "‘And the volunteer is a…?’",
       options: [
@@ -339,7 +360,7 @@ export const CASE = {
         { t: "An observer", ok: false, why: "He isn't watching: he's playing the relative." },
       ] },
     { letter: "Modalities · Hybrid", lesson: "modes", room: "hybrid",
-      meters: { Words: [34, 0], Confidence: [40, 0], "Day done": [37, 0] },
+      meters: { Words: [28, 0], Confidence: [32, 0], "Day done": [28, 0] },
       text: "10.30 am. An actor with a suture pad strapped to her forearm chats nervously while a student closes the ‘wound’.",
       q: "‘What do we call this set-up?’",
       options: [
@@ -347,8 +368,17 @@ export const CASE = {
         { t: "A task trainer", ok: false, why: "There is a task trainer, but the live person makes it hybrid." },
         { t: "Screen-based simulation", ok: false, why: "Nothing here is on a screen." },
       ] },
+    { letter: "Modalities · Choosing one", lesson: "modes", room: "plan",
+      meters: { Words: [38, 0], Confidence: [42, 0], "Day done": [38, 0] },
+      text: "11 am. The coordinator hands you a request: four interns need to practise breaking bad news, in twenty minutes, next Tuesday.",
+      q: "‘You plan it. What would you set up?’",
+      options: [
+        { t: "A simulated participant in a quiet room", ok: true, why: "The objective is a conversation, so a trained person to talk to is the right modality, and a quiet room matches where bad news is really given." },
+        { t: "A manikin scenario in the resus room", ok: false, why: "A manikin can't react the way a grieving relative does. The objective is the conversation, not resuscitation." },
+        { t: "A screen-based virtual patient on a laptop", ok: false, why: "Useful practice on their own, but breaking bad news needs a live person who reacts." },
+      ] },
     { letter: "Roles · Embedded participant", lesson: "people", room: "embedded",
-      meters: { Words: [46, 0], Confidence: [50, 0], "Day done": [50, 0] },
+      meters: { Words: [48, 0], Confidence: [52, 0], "Day done": [48, 0] },
       text: "11.30 am. In the manikin room, a ‘staff nurse’ hands over a breathless patient. She's really a facilitator, and she's been told to mention the late antibiotics if no one asks.",
       q: "‘What's her role?’",
       options: [
@@ -357,7 +387,7 @@ export const CASE = {
         { t: "The simulation operator", ok: false, why: "The operator runs the manikin from the control room. She's in the scenario." },
       ] },
     { letter: "Session · Prebriefing", lesson: "session", room: "prebrief",
-      meters: { Words: [58, 0], Confidence: [60, 0], "Day done": [62, 0] },
+      meters: { Words: [57, 0], Confidence: [61, 0], "Day done": [57, 0] },
       text: "2 pm. Before the afternoon scenario, the facilitator sets ground rules, says what's confidential, shows the team the manikin and agrees they'll treat it as real.",
       q: "‘What's this part called?’",
       options: [
@@ -366,7 +396,7 @@ export const CASE = {
         { t: "The briefing for the case", ok: false, why: "The case briefing comes next: who the patient is and where they are. This is the wider set-up." },
       ] },
     { letter: "Session · Fiction contract", lesson: "session", room: "contract",
-      meters: { Words: [70, 0], Confidence: [70, 0], "Day done": [74, 0] },
+      meters: { Words: [66, 0], Confidence: [70, 0], "Day done": [66, 0] },
       text: "2.10 pm. The facilitator says: ‘The manikin can't sweat or go pale, so I'll tell you. In return, please treat it as a real patient.’",
       q: "‘What's she setting up?’",
       options: [
@@ -375,7 +405,7 @@ export const CASE = {
         { t: "Early feedback", ok: false, why: "Nothing has happened yet to give feedback on." },
       ] },
     { letter: "Session · Debriefing", lesson: "session", room: "debrief",
-      meters: { Words: [82, 0], Confidence: [80, 0], "Day done": [86, 0] },
+      meters: { Words: [76, 0], Confidence: [80, 0], "Day done": [76, 0] },
       text: "3 pm. The scenario is over. For twenty minutes the facilitator asks open questions, and the team works out why the antibiotics were late and what they'll do next time.",
       q: "‘Feedback or debriefing?’",
       options: [
@@ -383,8 +413,17 @@ export const CASE = {
         { t: "Feedback", ok: false, why: "She's asking, not telling. That makes it a debrief." },
         { t: "Summative assessment", ok: false, why: "No one is being graded. It's a conversation for learning." },
       ] },
+    { letter: "Purpose · Testing the system", lesson: "purpose", room: "trolley",
+      meters: { Words: [86, 0], Confidence: [90, 0], "Day done": [86, 0] },
+      text: "3.30 pm. The ED nurse in charge stops by: the new sepsis trolley keeps going missing during real emergencies.",
+      q: "‘Can simulation help with that?’",
+      options: [
+        { t: "Yes: an in situ drill to test the system", ok: true, why: "Run a sepsis case in the real ED with the team on shift and watch where the trolley goes. It tests the place and the process, and finds latent safety threats." },
+        { t: "Yes: a summative assessment of the nurses", ok: false, why: "The problem is the system, not the nurses. Grading them won't find where the trolley goes." },
+        { t: "No: simulation is only for teaching skills", ok: false, why: "Simulation is also used to test places and processes, often in situ, before patients meet the problem." },
+      ] },
     { letter: "Purpose · Summative", lesson: "purpose", room: "summative",
-      meters: { Words: [94, 0], Confidence: [90, 0], "Day done": [96, 0] },
+      meters: { Words: [95, 0], Confidence: [95, 0], "Day done": [95, 0] },
       text: "4.30 pm. The head of department asks whether tomorrow's sessions could be used to decide which interns are safe for night duty.",
       q: "‘What would that make the sessions, and what do we need?’",
       options: [
@@ -417,5 +456,39 @@ export const CAPSTONE = {
     "Did you say what the session was for?",
   ],
 };
+
+/* the same five questions before the course and at the end: shows what the course taught */
+export const CHECK = [
+  { q: "Nurses practise inserting a urinary catheter on a model pelvis. What modality is that?",
+    options: [
+      { t: "A task trainer", ok: true, why: "A model of part of the body, for practising one procedure." },
+      { t: "A hybrid simulation", ok: false, why: "Hybrid joins two modalities, usually a person and a model. This is a model on its own." },
+      { t: "A full-body manikin", ok: false, why: "A manikin is a whole-body patient. A model pelvis is part of a body." },
+    ] },
+  { q: "A faculty member plays the ward nurse inside the scenario and feeds in planned information. What is her role?",
+    options: [
+      { t: "An embedded participant", ok: true, why: "She's inside the scenario, in a role, working for the faculty." },
+      { t: "The simulation operator", ok: false, why: "The operator runs the technology, usually from the control room." },
+      { t: "An observer in the room", ok: false, why: "Observers watch from outside the scenario. She's in it." },
+    ] },
+  { q: "In which part of a session does most of the learning usually happen?",
+    options: [
+      { t: "The debriefing", ok: true, why: "Reflecting together afterwards is where most of the learning happens." },
+      { t: "The prebriefing", ok: false, why: "The prebriefing sets up trust and the ground rules. The learning mostly comes later." },
+      { t: "The case briefing", ok: false, why: "The briefing gives the case details. The learning mostly comes in the debrief." },
+    ] },
+  { q: "The facilitator says she'll be honest about what the manikin can't do, and learners agree to treat it as real. What is this called?",
+    options: [
+      { t: "The fiction contract", ok: true, why: "A two-way agreement: faculty are honest about the limits, learners engage as if it's real." },
+      { t: "The basic assumption", ok: false, why: "That's the statement that everyone in the room is able and wants to get better." },
+      { t: "Psychological safety", ok: false, why: "Related, but psychological safety is the feeling of being safe to speak up. The agreement itself is the fiction contract." },
+    ] },
+  { q: "End-of-posting simulation stations that decide whether interns pass are…",
+    options: [
+      { t: "Summative", ok: true, why: "A decision about the learner makes it summative." },
+      { t: "Formative", ok: false, why: "Formative is for learning, with nothing riding on it." },
+      { t: "Systems testing", ok: false, why: "Systems testing checks the place and the processes, not the learner." },
+    ] },
+];
 
 export const PRACTICE = [];

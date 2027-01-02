@@ -863,7 +863,7 @@ function home() {
     <div class="home-btns"><button class="theme-btn" data-tour>Quick guide</button></div>
     <p class="footer-note credits">Sounds: real recordings from SPRSound (SJTU, CC BY 4.0) and ESC-50 / Freesound (CC0). <a href="audio/CREDITS.md" target="_blank" rel="noopener">Credits</a></p>
     ${guide(null)}`);
-  $$("[data-lesson]").forEach(b => b.onclick = () => lesson(b.dataset.lesson));
+  $$("[data-lesson]").forEach(b => b.onclick = () => lessonStart(b.dataset.lesson));
   $("[data-case]").onclick = () => caseIntro();
   $("[data-cert]") && ($("[data-cert]").onclick = () => openCertificate());
   $("[data-sheet]").onclick = () => cheatSheet();
@@ -976,6 +976,19 @@ function tour(which, force = false) {
 
 /* ================= lesson player ================= */
 let L = null; // { l, i, results:{}, seenTabs:Set, xp, start, returnTo }
+/* before a lesson: what you'll be able to do by the end (shown until the lesson is started) */
+function lessonStart(id) {
+  const l = LESSONS.find(x => x.id === id);
+  if (!l.objectives || store.lesson(id) || (store.cards?.(id)?.n || 0) > 0) return lesson(id);
+  show(`<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</span></div>
+    <p class="eyebrow red" style="margin:0">Part 1 · ${l.letter ? esc(l.letter) + " · " : ""}${esc(l.title)}</p>
+    <h1 class="md">${esc(l.title)}</h1>
+    <p class="body">${l.cards.length} cards · about ${lessonMins(l)} minutes. By the end you can:</p>
+    <ul class="gate-list obj">${l.objectives.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
+    <button class="btn" data-startl>Start the lesson</button>`);
+  $("[data-back]").onclick = () => home();
+  $("[data-startl]").onclick = () => lesson(id);
+}
 function lesson(id, returnTo = null) {
   const l = LESSONS.find(x => x.id === id);
   // pick up where the student left off (card by card), unless the lesson is already finished

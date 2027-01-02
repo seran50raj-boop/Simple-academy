@@ -8,6 +8,7 @@
    AGLS adds the DIAMOND checklist to it. */
 
 export const COURSE = {
+  objectives: ["Recognise how illness presents differently in older adults, using the GEMS Diamond", "Adapt resuscitation and drug doses for older adults", "Screen for delirium with the 4AT, look for its causes and assess capacity", "Assess falls and frailty, and plan what happens before discharge", "Spot harmful medicines and elder abuse, and plan a safe discharge", "Hold a goals-of-care conversation and use the 4Ms for every older patient"],
   id: "agls",
   event: "AGLS",
   kicker: "Advanced Geriatric Life Support",
@@ -31,6 +32,7 @@ export const LESSONS = [
   /* ================= 1 · The older patient ================= */
   {
     id: "survey", letter: "1", title: "The older patient", short: "GEMS DIAMOND",
+    objectives: ["Explain why the same illness hits older adults harder and shows less", "Look beyond a vague complaint and a positive urine dip", "Use the GEMS Diamond and DIAMOND checks"],
     refs: [
       "ACEP, AGS, ENA and SAEM. Geriatric Emergency Department Guidelines, 2014, and the GED Guidelines 2.0 update.",
       "NAEMT. Geriatric Education for EMS (GEMS), 3rd ed.: the GEMS Diamond.",
@@ -155,6 +157,7 @@ export const LESSONS = [
   /* ================= 2 · Resuscitation ================= */
   {
     id: "resus", letter: "2", title: "Resuscitating the older adult", short: "Resuscitation",
+    objectives: ["Adapt the A to E approach for age", "Approach cardiac arrest in older adults, including the conversation", "Dose medicines with ‘start low, go slow’, but not too slow"],
     refs: [
       "Resuscitation Council UK. Adult basic and advanced life support guidelines, 2021; AHA Guidelines for CPR and ECC, 2020 and later updates.",
       "Evans L et al. Surviving Sepsis Campaign: international guidelines, 2021.",
@@ -254,6 +257,7 @@ export const LESSONS = [
   /* ================= 3 · Delirium, dementia and capacity ================= */
   {
     id: "mind", letter: "3", title: "Delirium, dementia and capacity", short: "Delirium",
+    objectives: ["Tell delirium, dementia and depression apart", "Screen with the 4AT and look for the causes of delirium", "Manage agitation safely and assess capacity for one decision"],
     refs: [
       "Inouye SK et al. Clarifying confusion: the Confusion Assessment Method. Ann Intern Med, 1990.",
       "Tieges Z et al. Diagnostic accuracy of the 4AT for delirium detection. Age Ageing, 2021. The 4AT is free to use: www.the4at.com.",
@@ -377,6 +381,7 @@ export const LESSONS = [
   /* ================= 4 · Falls, frailty and injury ================= */
   {
     id: "falls", letter: "4", title: "Falls, frailty and injury", short: "Falls",
+    objectives: ["Treat every fall as a medical event until proven otherwise", "Look for high-energy injuries after a low-energy fall, and measure lying and standing BP", "Use frailty, not age, to guide decisions, and screen before discharge"],
     refs: [
       "World Falls Guidelines. Montero-Odasso M et al. World guidelines for falls prevention and management for older adults. Age Ageing, 2022.",
       "CDC. STEADI (Stopping Elderly Accidents, Deaths and Injuries) toolkit for health care providers.",
@@ -492,6 +497,7 @@ export const LESSONS = [
   /* ================= 5 · Medicines ================= */
   {
     id: "meds", letter: "5", title: "Medicines that harm", short: "Medicines",
+    objectives: ["Recognise medicines as a cause of the problem you're seeing", "Name the drugs to avoid and add up the anticholinergic load", "Manage sulfonylurea hypoglycaemia and new warfarin interactions"],
     refs: [
       "2023 American Geriatrics Society Beers Criteria® Update Expert Panel. J Am Geriatr Soc, 2023;71(7):2052-81. Summarised here; see the original tables.",
       "O'Mahony D et al. STOPP/START criteria version 3. Eur Geriatr Med, 2023.",
@@ -601,6 +607,7 @@ export const LESSONS = [
   /* ================= 6 · Safety and safe discharge ================= */
   {
     id: "safety", letter: "6", title: "Elder abuse and safe discharge", short: "Safety",
+    objectives: ["Recognise the signs of elder abuse, and ask directly and alone", "Know what to do about elder abuse in India", "Plan a safe discharge with the 8Ps, and check understanding with teach back"],
     refs: [
       "Yon Y et al. Elder abuse prevalence in community settings: systematic review. Lancet Glob Health, 2017 (about 1 in 6 people aged 60+).",
       "Maintenance and Welfare of Parents and Senior Citizens Act, 2007 (India), and its later amendments.",
@@ -726,6 +733,7 @@ export const LESSONS = [
   /* ================= 7 · Goals of care ================= */
   {
     id: "eol", letter: "7", title: "Goals of care and the end of life", short: "Goals of care",
+    objectives: ["Recognise who needs a goals-of-care conversation", "Lead the conversation using REMAP", "Treat comfort as active care, and apply the 4Ms"],
     refs: [
       "Childers JW, Back AL, Tulsky JA, Arnold RM. REMAP: a framework for goals of care conversations. J Oncol Pract, 2017.",
       "Common Cause v Union of India, Supreme Court of India, 2018; modified by the Supreme Court in January 2023 (advance medical directives and withdrawal of life support).",

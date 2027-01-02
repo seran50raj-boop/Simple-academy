@@ -4,6 +4,7 @@
    Surviving Sepsis / NICE sepsis timing. Written for undergraduate MBBS students. */
 
 export const COURSE = {
+  objectives: ["Assess any acutely unwell patient in the same order: safety, signs of life, then x-ABCDE", "Recognise and treat the life threats at each step as you find them", "Re-evaluate after every intervention, and call for help early", "Hand over clearly using SBAR", "Manage a deteriorating trauma patient through to the surgeons"],
   id: "primary-survey-v2",
   event: "OSMECON 2026 SimWar",
   kicker: "SimWar 2026 · Pre-course",
@@ -25,6 +26,7 @@ export const ART = {
 export const LESSONS = [
   {
     id: "approach", letter: "", title: "The approach", short: "Approach",
+    objectives: ["Follow the same order for every patient", "Check for signs of life and start CPR when they're absent", "Evaluate, identify and intervene, then evaluate again", "Stop exsanguinating bleeding before the airway"],
     cards: [
       { type: "idea", art: "approach",
         headline: "Same order, every patient, every time.",
@@ -106,6 +108,7 @@ export const LESSONS = [
 
   {
     id: "airway", letter: "A", title: "Airway", short: "Airway",
+    objectives: ["Recognise a blocked or threatened airway by looking and listening", "Take the first steps to open it", "Set oxygen correctly for a reservoir mask"],
     cards: [
       { type: "idea", art: "airway",
         headline: "A blocked airway can kill within minutes.",
@@ -143,6 +146,7 @@ export const LESSONS = [
 
   {
     id: "breathing", letter: "B", title: "Breathing", short: "Breathing",
+    objectives: ["Count the breathing rate and recognise abnormal breath sounds", "Explain V/Q mismatch and why too much oxygen can harm a patient with COPD", "Recognise a tension pneumothorax and know where a chest drain goes"],
     cards: [
       { type: "idea", art: "breathing",
         headline: "Count the breaths. Rate is the first sign to change.",
@@ -226,6 +230,7 @@ export const LESSONS = [
 
   {
     id: "circulation", letter: "C", title: "Circulation", short: "Circulation",
+    objectives: ["Recognise shock before the blood pressure falls", "Think through the causes of shock, with the heart as a pump", "Find the five places a trauma patient can bleed, and give a first fluid bolus"],
     cards: [
       { type: "idea", art: "circulation",
         headline: "Shock is easy to miss until it is late.",
@@ -284,6 +289,7 @@ export const LESSONS = [
 
   {
     id: "disability", letter: "D", title: "Disability", short: "Disability",
+    objectives: ["Check glucose in every patient, and treat hypoglycaemia", "Assess the level of response and the pupils", "Protect the injured brain's pressure and oxygen"],
     cards: [
       { type: "idea", art: "disability",
         headline: "Don't ever forget glucose.",
@@ -327,6 +333,7 @@ export const LESSONS = [
 
   {
     id: "exposure", letter: "E", title: "Exposure", short: "Exposure",
+    objectives: ["Examine everywhere, then keep the patient warm", "Log roll without moving the spine", "Reassess and hand over using SBAR"],
     cards: [
       { type: "idea", art: "exposure",
         headline: "Look everywhere. Then cover them up.",

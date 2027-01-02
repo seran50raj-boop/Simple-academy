@@ -998,8 +998,8 @@ function lessonGate(id) {
   show(`<div class="bar"><button class="icon-btn" aria-label="Back" data-back>${ICON.back}</button><span class="bar-title">Lesson ${esc(l.letter)}</span></div>
     <p class="eyebrow red" style="margin:0">Part 1 · Lesson ${esc(l.letter)}</p>
     <h1 class="md">${esc(l.title)}</h1>
-    <p class="body">${l.cards.length} cards · about ${lessonMins(l)} minutes. What's inside:</p>
-    <ul class="gate-list">${ideas.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
+    <p class="body">${l.cards.length} cards · about ${lessonMins(l)} minutes. ${l.objectives ? "By the end you can:" : "What's inside:"}</p>
+    <ul class="gate-list ${l.objectives ? "obj" : ""}">${(l.objectives || ideas).map(h => `<li>${esc(h)}</li>`).join("")}</ul>
     <button class="btn" data-startl>Start the lesson</button>
     <div class="gate-skip"><b>Already teach this?</b><p class="body">Take a 3-question check. Get all three right first time and the lesson counts as done. You can still open it whenever you like.</p>
       <button class="btn ghost" data-testout>Take the quick check</button></div>`);

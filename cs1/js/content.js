@@ -4,6 +4,7 @@
    Written for experienced clinicians and faculty: questions test judgement, wrong options are things good teachers really do. */
 
 export const COURSE = {
+  objectives: ["Apply adult learning principles when you plan simulation, and say where they fall short", "Use Kolb's cycle and reflection to structure a three-phase debrief", "Build a safe container in the prebriefing, and respond when it's tested", "Run deliberate practice with rapid cycle deliberate practice", "Write a teaching plan for a simulation session of your own"],
   id: "cs-one",
   event: "CS ONE",
   kicker: "Critical Sim One",
@@ -29,6 +30,7 @@ export const LESSONS = [
   /* ================= 1 · How adults learn ================= */
   {
     id: "adults", letter: "1", title: "How adults learn", short: "Adult learning",
+    objectives: ["Describe Knowles' assumptions about how adults learn", "Use them to plan a session around the learners in front of you", "Decide how much to let learners direct their own learning", "Say where andragogy falls short"],
     refs: ["Knowles MS, Holton EF, Swanson RA. The Adult Learner, 9th ed. Routledge, 2020.", "Merriam SB. Andragogy and self-directed learning: pillars of adult learning theory. New Dir Adult Contin Educ, 2001.", "Grow GO. Teaching learners to be self-directed. Adult Educ Q, 1991.", "Kalyuga S et al. The expertise reversal effect. Educ Psychol, 2003.", "Loeng S. Various meanings of andragogy. Cogent Education, 2018."],
     testOut: [
       { q: "A consultant on your course asks to skip the step-by-step demonstration and go straight to practice. Most of the group are new to the skill. What's the best design?",
@@ -159,6 +161,7 @@ export const LESSONS = [
   /* ================= 2 · Learning from experience ================= */
   {
     id: "experience", letter: "2", title: "Learning from experience", short: "Debriefing",
+    objectives: ["Describe the four stages of Kolb's experiential learning cycle", "Tell reflection in action from reflection on action", "Structure a debrief in three phases", "Say where Kolb's model falls short"],
     refs: ["Kolb DA. Experiential Learning. Prentice Hall, 1984.", "Schön DA. The Reflective Practitioner. Basic Books, 1983.", "Rudolph JW et al. There's no such thing as ‘nonjudgmental’ debriefing. Simul Healthc, 2006.", "Eppich W, Cheng A. Promoting Excellence and Reflective Learning in Simulation (PEARLS). Simul Healthc, 2015.", "Kirschner PA. Stop propagating the learning styles myth. Computers & Education, 2017."],
     testOut: [
       { q: "Which debrief question is an example of advocacy-inquiry?",
@@ -274,6 +277,7 @@ export const LESSONS = [
   /* ================= 3 · The safe container ================= */
   {
     id: "safety", letter: "3", title: "The safe container", short: "Safe container",
+    objectives: ["Explain the safe container and how a prebriefing builds it", "Tell psychological safety from comfort", "Respond when a learner tests the container"],
     refs: ["Rudolph JW, Raemer DB, Simon R. Establishing a safe container for learning in simulation. Simul Healthc, 2014.", "Edmondson A. Psychological safety and learning behavior in work teams. Adm Sci Q, 1999.", "INACSL Standards Committee. Healthcare Simulation Standards of Best Practice: Prebriefing. Clin Simul Nurs, 2021.", "Kolbe M et al. Managing psychological safety in debriefings: a dynamic balancing act. BMJ STEL, 2020."],
     testOut: [
       { q: "Which belongs in the fiction contract of a prebrief?",
@@ -381,6 +385,7 @@ export const LESSONS = [
   /* ================= 4 · Deliberate practice and RCDP ================= */
   {
     id: "rcdp", letter: "4", title: "Deliberate practice and RCDP", short: "Deliberate practice",
+    objectives: ["Describe what makes deliberate practice work", "Run the RCDP loop: pause, coach, rewind, try again", "Make interruptions feel like coaching, not failure"],
     refs: ["Ericsson KA. Deliberate practice and acquisition of expert performance. Acad Emerg Med, 2008.", "McGaghie WC et al. A critical review of simulation-based mastery learning. Acad Med, 2014.", "Hunt EA et al. Pediatric resident resuscitation skills improve after RCDP. Resuscitation, 2014.", "Taras J, Everett T. RCDP in medical education: a systematic review. Cureus, 2017.", "Ng C et al. RCDP in healthcare simulation: a scoping review. Med Sci Educ, 2021."],
     testOut: [
       { q: "Which learning goal suits rapid cycle deliberate practice best?",

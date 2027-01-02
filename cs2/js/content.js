@@ -4,6 +4,7 @@
    Follows CS ONE. Written for experienced clinicians and faculty: questions test judgement, wrong options are things good teachers really do. */
 
 export const COURSE = {
+  objectives: ["Pitch a scenario's challenge using cognitive load, the zone of proximal development and stress", "Use observation and the team around learners to widen what they learn", "Design for motivation, and use game elements without backfiring", "Choose assessments that test what matters, and evaluate a programme's effect", "Plan a simulation programme for a department"],
   id: "cs-two",
   event: "CS TWO",
   kicker: "Critical Sim Two",
@@ -29,6 +30,7 @@ export const LESSONS = [
   /* ================= 1 · How adults learn ================= */
   {
     id: "challenge", letter: "1", title: "Pitching the challenge", short: "Cognitive load",
+    objectives: ["Explain why working memory limits what learners can take in", "Pitch a scenario just beyond what learners can do alone", "Set stress high enough to engage, not so high it swamps"],
     refs: ["Sweller J, van Merriënboer JJG, Paas F. Cognitive architecture and instructional design: 20 years later. Educ Psychol Rev, 2019.", "Fraser KL, Ayres P, Sweller J. Cognitive load theory for the design of medical simulations. Simul Healthc, 2015.", "Vygotsky LS. Mind in Society. Harvard University Press, 1978.", "Bjork EL, Bjork RA. Making things hard on yourself, but in a good way: desirable difficulties. 2011.", "LeBlanc VR. The effects of acute stress on performance: implications for health professions education. Acad Med, 2009."],
     testOut: [
       { q: "First-year residents freeze in a complex trauma scenario, and the debrief goes nowhere. What's the most likely cause?",
@@ -116,6 +118,7 @@ export const LESSONS = [
   /* ================= Learning from others ================= */
   {
     id: "others", letter: "2", title: "Learning from others", short: "Social learning",
+    objectives: ["Explain how people learn by watching others", "Use observers and the workplace community in your sessions"],
     refs: ["Bandura A. Self-efficacy: The Exercise of Control. Freeman, 1997.", "O'Regan S et al. Observer roles that optimise learning in healthcare simulation education: a systematic review. Adv Simul, 2016.", "Lave J, Wenger E. Situated Learning: Legitimate Peripheral Participation. Cambridge University Press, 1991.", "Patterson MD et al. In situ simulation: detection of safety threats and teamwork training. BMJ Qual Saf, 2013.", "Mezirow J. Transformative Dimensions of Adult Learning. Jossey-Bass, 1991."],
     testOut: [
       { q: "Only two of eight learners can be in the scenario. What gets the most learning from the other six?",
@@ -197,6 +200,7 @@ export const LESSONS = [
   /* ================= 3 · The safe container ================= */
   {
     id: "motivation", letter: "3", title: "Motivation and games", short: "Motivation",
+    objectives: ["Name the three needs that keep people learning", "Choose game elements that help, and avoid the ones that backfire"],
     refs: ["Ryan RM, Deci EL. Self-determination theory and the facilitation of intrinsic motivation. Am Psychol, 2000.", "ten Cate OTJ, Kusurkar RA, Williams GC. How self-determination theory can assist our understanding of teaching and learning in medical education. AMEE Guide 59. Med Teach, 2011.", "van Gaalen AEJ et al. Gamification of health professions education: a systematic review. Adv Health Sci Educ, 2021.", "Hanus MD, Fox J. Assessing the effects of gamification in the classroom. Computers & Education, 2015."],
     testOut: [
       { q: "Self-determination theory names three basic needs. Which set is it?",
@@ -276,6 +280,7 @@ export const LESSONS = [
   /* ================= Assessment and outcomes ================= */
   {
     id: "assessment", letter: "4", title: "Assessment and outcomes", short: "Assessment",
+    objectives: ["Match an assessment to what you actually want to test", "Evaluate a programme at four levels of evidence", "Keep formative and summative assessment apart"],
     refs: ["Miller GE. The assessment of clinical skills/competence/performance. Acad Med, 1990.", "Kirkpatrick DL, Kirkpatrick JD. Evaluating Training Programs, 3rd ed. Berrett-Koehler, 2006.", "INACSL Standards Committee. Healthcare Simulation Standards of Best Practice: Evaluation of Learning and Performance. Clin Simul Nurs, 2021.", "McGaghie WC et al. Translational educational research: a necessity for effective health-care improvement. Chest, 2012.", "Ilgen JS et al. A systematic review of validity evidence for checklists versus global rating scales in simulation-based assessment. Med Educ, 2015."],
     testOut: [
       { q: "Where does simulation sit on Miller's pyramid?",
