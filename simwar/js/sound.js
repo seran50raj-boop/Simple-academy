@@ -211,7 +211,8 @@ export const sound = {
     else if (kind === "hyper") { knock(500, 0.04, 0.3); tone(92, 0.62, { gain: 0.6, slide: -8 }); tone(184, 0.4, { gain: 0.16 }); tone(276, 0.25, { gain: 0.06 }); }
     else { knock(800, 0.035, 0.3); tone(135, 0.26, { gain: 0.48, slide: -14 }); tone(270, 0.16, { gain: 0.1 }); }
   },
-  beep(accent = false) { tone(accent ? 1760 : 1320, 0.05, { type: "square", gain: accent ? 0.09 : 0.07 }); },
+  /* the CPR practice beat. Not called beep: that name is the synced monitor's, and stopMonitor() clears it */
+  metro(accent = false) { tone(accent ? 1760 : 1320, 0.05, { type: "square", gain: accent ? 0.09 : 0.07 }); },
   /* play one recording for a few seconds (the breath-sounds card); a new clip stops the last one */
   clip(name, secs = 4.5) {
     if (clipStop) { clipStop(); clipStop = null; clearTimeout(clipTimer); }
